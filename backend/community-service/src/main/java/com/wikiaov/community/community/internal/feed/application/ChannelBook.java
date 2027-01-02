@@ -12,17 +12,20 @@ import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 /**
- * The YouTube channels the site lists: the official one of each region, which its organizations' pages link to, and the
- * creators'. The channels are kept by {@link PageChannels}, so reading them here costs no more of the quota than
+ * The YouTube channels the site lists: the official one of each region, which its organizations' pages link to, and
+ * those of people, creators and players. The channels are kept by {@link PageChannels}, so reading them here costs no more of the quota than
  * readers opening the list of channels; it may wait for YouTube, so only a {@link KeptReading} asks for them.
  */
 class ChannelBook {
-    /** Pages of one side read at most, as many as two requests for channels may name. */
-    static final int MAX_PAGES = 200;
+    /** Pages read from the database at once. */
+    static final int PAGE = 200;
     private static final int CHUNK = 100;
     private static final String CREATOR = "CREATOR";
 
@@ -40,13 +43,14 @@ class ChannelBook {
         return listed(Kind.ORGANIZATION, "", true);
     }
 
-    List<ListedChannel> creators() {
-        return listed(Kind.PERSON, CREATOR, false);
+    /** The channels of the creators, then those of the players. */
+    List<ListedChannel> people() {
+        return Stream.concat(listed(Kind.PERSON, CREATOR, false).stream(), listed(Kind.PLAYER, "", false).stream())
+                .toList();
     }
 
     private List<ListedChannel> listed(Kind kind, String role, boolean official) {
-        var ids = pages.search(kind.name(), List.of(kind.name()), "", role, "", true, PageRequest.of(0, MAX_PAGES))
-                .map(PageRecord::getId).getContent();
+        var ids = withChannel(kind, role);
         var cards = profiles.cards(ids);
 
         var found = new ArrayList<ListedChannel>();
@@ -61,9 +65,23 @@ class ChannelBook {
         return List.copyOf(found);
     }
 
+    /** The published pages that link to YouTube; most players' do not. */
+    private List<UUID> withChannel(Kind kind, String role) {
+        var ids = new ArrayList<UUID>();
+        Page<PageRecord> part;
+        int at = 0;
+        do {
+            part = pages.search(kind.name(), List.of(kind.name()), "", role, "", true, true,
+                    PageRequest.of(at++, PAGE));
+            part.stream().map(PageRecord::getId).forEach(ids::add);
+        } while (part.hasNext());
+        return ids;
+    }
+
     private static FeedChannel channel(PageChannel read, PageCard card, boolean official) {
         return new FeedChannel(read.channel().id(), card.name(), picture(card, read.channel().avatarUrl()),
-                read.channel().url(), official, read.pageId(), card.code(), ChannelRegion.of(card.country()));
+                read.channel().url(), official, read.pageId(), card.code(), card.kind(),
+                ChannelRegion.of(card.country()));
     }
 
     /** The picture of a channel's page, or the channel's own where the page has none. */

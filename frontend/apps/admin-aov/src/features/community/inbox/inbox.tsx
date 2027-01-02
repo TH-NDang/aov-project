@@ -1,4 +1,4 @@
-import { BadgeCheck, Flag, PencilLine } from "lucide-react"
+import { BadgeCheck, Flag, PencilLine, TvMinimalPlay } from "lucide-react"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { ErrorState } from "@/components/query-state"
@@ -8,16 +8,25 @@ import { useDetailOpen } from "@/hooks/use-detail-open"
 import { useSearchParam } from "@/hooks/use-search-param"
 import { feedbackApi } from "../api/feedback-api"
 import { pageApi } from "../api/page-api"
+import { ChannelDetail } from "./channel-detail"
 import { ClaimDetail } from "./claim-detail"
 import { FeedbackDetail } from "./feedback-detail"
-import { entryLines, inboxError, KIND_NAMES, reportedName, type InboxEntry, type InboxKind } from "./inbox-model"
+import {
+  entryLines,
+  inboxError,
+  KIND_NAMES,
+  reportedName,
+  suggestedName,
+  type InboxEntry,
+  type InboxKind,
+} from "./inbox-model"
 import { ReportDetail } from "./report-detail"
 import type { Inbox } from "./use-inbox"
 import "./inbox.css"
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" }
 const KINDS = Object.keys(KIND_NAMES) as InboxKind[]
-const ICONS = { claim: BadgeCheck, report: Flag, feedback: PencilLine }
+const ICONS = { claim: BadgeCheck, channel: TvMinimalPlay, report: Flag, feedback: PencilLine }
 const keyOf = (entry: InboxEntry) => entry.key
 
 /** One list of everything people wait to hear back about, whoever sent it; an answer opens the next one. */
@@ -104,6 +113,31 @@ export function InboxPart({ inbox }: { inbox: Inbox }) {
               }
             />
           )
+        if (entry.kind === "channel") {
+          const first = entry.suggestions[0]!
+          const name = suggestedName(first)
+          return (
+            <ChannelDetail
+              key={entry.key}
+              entry={entry}
+              onAnswer={(answer) =>
+                queue.run({
+                  items: [entry],
+                  done: !answer.approve
+                    ? `Đã từ chối kênh của ${name}`
+                    : first.pageId
+                      ? `Đã gắn kênh vào trang ${name}`
+                      : `Đã tạo trang ${answer.page?.name ?? name}`,
+                  write: async () => {
+                    // The service gives everyone who sent this channel the same answer.
+                    await pageApi.answerChannel(first.id, answer)
+                    return {}
+                  },
+                })
+              }
+            />
+          )
+        }
         if (entry.kind === "report")
           return (
             <ReportDetail

@@ -3,6 +3,8 @@
 One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
   "builds":  [{"side", "heroId", "hero", "steps": [...]}]     for participants whose build is empty
   "fights":  [Fight JSON]                                     when the timeline has no fight
+  "objectives": [TimelineEvent JSON]                          towers, monsters and bosses each team took, when the
+                                                              timeline has no event
   "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn; a draft read at its end
                                                               only has no turns: its span fills a draft without marks
   "bans":    [{"side", "heroes"}]                             a side's bans read at the end of the draft, for a side
@@ -267,6 +269,8 @@ def main():
         r = json.load(open(f, encoding="utf-8"))
         if r["fights"]:
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
+        if r.get("objectives"):
+            fills.setdefault(r["gameId"], {})["objectives"] = r["objectives"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
     bands = [r for r in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "band", "*.json")))

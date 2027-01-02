@@ -11,35 +11,30 @@ import { watch } from "../../../components/watch-session"
 import { matchSeriesId, orderedMatchGames, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { matchGamesQuery } from "../../../lib/tournament-api"
-import { seriesTeams } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { cutsOf } from "../../../lib/watch-cuts"
-import { matchBegun, matchOver, recordedScore, roomNext, scoreBefore } from "../../../lib/watch-match"
-import { readWatch, targetOf } from "../../../lib/watch-routes"
+import {
+  gameTeams,
+  matchBegun,
+  matchOver,
+  recordedScore,
+  roomNext,
+  scoreBefore,
+  watchSide,
+} from "../../../lib/watch-match"
+import { roomShows } from "../../../lib/watch-place"
+import { gameHref, readWatch, targetOf, WATCH_KEYS, type WatchAddress } from "../../../lib/watch-routes"
 import { openingOf } from "../../../lib/watch-start"
 import type { WatchView } from "../../../lib/watch-store"
 import { storyOf } from "../../../lib/watch-story"
-import type { Story, WatchLength, WatchMatch, WatchSide, WatchTarget } from "../../../lib/watch-types"
+import type { Story, WatchLength, WatchMatch, WatchTarget } from "../../../lib/watch-types"
 import { roomInside } from "./room-inside"
 import type { Match } from "./use-match"
 import type { RoomFacts } from "./watch-facts"
 
-type Named = { name: string; shortName: string; logoUrl?: string; logoDarkUrl?: string | null }
-
-const watchSide = (id: string | null, { name, shortName, logoUrl, logoDarkUrl }: Named): WatchSide => ({
-  id,
-  name,
-  shortName,
-  logoUrl: logoUrl ?? null,
-  logoDarkUrl: logoDarkUrl ?? null,
-})
-
 /** Both teams of a match as its games name them, or as its plan does while no game is recorded. */
 function teamsOf([game]: PublishedGame[], entry: CompetitionMatch | undefined, locale: string) {
-  if (game) {
-    const [a, b] = seriesTeams(game, locale)
-    return { A: watchSide(a.teamId, a), B: watchSide(b.teamId, b) }
-  }
+  if (game) return gameTeams(game, locale)
   if (!entry) return null
   const [a, b] = matchSides(entry, locale)
   const named = (side: MatchSide) => watchSide(side.teamId, { ...side, name: side.fullName, shortName: side.name })
@@ -55,7 +50,8 @@ function nearsEnd({ place }: WatchView, { chapters }: Story) {
 /**
  * The match as it can be watched, and what its room says of it. `film` is null while its games load, and for a match
  * that has no video or has not begun; `coming` says that the games of a match whose own link is a video are on their way.
- * `address` is the place in it that the address of the page names.
+ * `address` is the place in it that the address of the page names; where the video cannot show what it names,
+ * `elsewhere` is the page of its game, which can.
  */
 export function useMatchWatch(match: Match, { up, mvp, honour }: Pick<RoomFacts, "up" | "mvp" | "honour">) {
   const { languageTag } = useStreamLocale()
@@ -96,6 +92,9 @@ export function useMatchWatch(match: Match, { up, mvp, honour }: Pick<RoomFacts,
 
   const played = live || !!head?.teams.every((team) => team.score != null)
   const address = useMemo(() => film && targetOf(film, readWatch(search), watch.kept()), [film, search])
+  const asked = readWatch(search)
+  const own = asked && list.find((game) => game.content.number === asked.game && !game.drafting)
+  const elsewhere = asked && own && !roomShows(story, asked) ? gameHref(own.id, asked) : null
   const facts: RoomFacts | null = head && {
     up,
     round: head.round,
@@ -106,7 +105,7 @@ export function useMatchWatch(match: Match, { up, mvp, honour }: Pick<RoomFacts,
     next: entry && after ? roomNext(entry, after, nextWatchable, languageTag) : null,
   }
   const coming = !!linkedSeriesId && games.isPending && played && !!source && !!readVideoLink(source)?.providerVideoId
-  return { film, coming, facts, address }
+  return { film, coming, facts, address, elsewhere }
 }
 
 /** What a link that leads to the page of a match asks of it. */
@@ -136,8 +135,9 @@ function show(film: WatchMatch, address: WatchTarget | null) {
 /**
  * The room of a match with a video stands in place of its head: its video is there as the page opens, waiting for a
  * press, a link that was pressed to watch plays it, and a video that was ended from the small player comes back into it.
- * The address then names no place any more. `room` says whether the room holds the video of this match yet; `none`
- * that there is nothing to show, and the page keeps its head.
+ * The address then names no place any more; `named` keeps what it did name, for the room to open there: a player's
+ * build, or the teamfights of a game. `room` says whether the room holds the video of this match yet; `none` that there
+ * is nothing to show, and the page keeps its head.
  */
 export function useRoom(film: WatchMatch | null, address: WatchTarget | null) {
   const { pathname, search, hash, state } = useLocation()
@@ -145,9 +145,12 @@ export function useRoom(film: WatchMatch | null, address: WatchTarget | null) {
   const seriesId = film?.seriesId
   const room = useWatch((view) => !!seriesId && view.match?.seriesId === seriesId)
 
+  const [kept, setKept] = useState<{ seriesId: string; named: WatchAddress } | null>(null)
   const toPlainAddress = () => {
+    const named = readWatch(search)
+    if (seriesId && named) setKept({ seriesId, named })
     const query = new URLSearchParams(search)
-    for (const key of ["game", "at", "second"]) query.delete(key)
+    for (const key of WATCH_KEYS) query.delete(key)
     void navigate({ pathname, search: query.toString(), hash }, { replace: true })
   }
 
@@ -193,5 +196,9 @@ export function useRoom(film: WatchMatch | null, address: WatchTarget | null) {
     }
   }, [seriesId])
 
-  return { room, none: !!seriesId && none === seriesId }
+  return {
+    room,
+    none: !!seriesId && none === seriesId,
+    named: kept?.seriesId === seriesId ? (kept?.named ?? null) : null,
+  }
 }

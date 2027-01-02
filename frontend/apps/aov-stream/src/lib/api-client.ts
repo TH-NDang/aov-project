@@ -18,12 +18,15 @@ const TIMEOUT_MS = 20_000
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  /** What the service adds to some codes, such as the page that has a channel already. */
+  readonly details: Readonly<Record<string, unknown>>
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, details: Record<string, unknown> = {}) {
     super(message)
     this.name = "ApiError"
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -75,7 +78,7 @@ export function createApiRequest({ root, token, describe, fetcher }: ApiClient) 
     })
     if (!response.ok) {
       const problem = (await response.json().catch(() => ({}))) as { code?: string; detail?: string }
-      throw new ApiError(response.status, problem.code ?? "", describe(response.status, problem))
+      throw new ApiError(response.status, problem.code ?? "", describe(response.status, problem), problem)
     }
     const text = await response.text()
     return text ? (JSON.parse(text) as T) : (undefined as T)

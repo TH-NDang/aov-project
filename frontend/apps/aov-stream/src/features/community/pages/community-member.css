@@ -340,8 +340,13 @@
     padding: 0 4px;
   }
   .cp-member-tabs > button {
-    flex: 1;
+    flex: 1 0 auto;
     justify-content: center;
     padding: 0 6px;
+    white-space: nowrap;
+  }
+  /* Four tabs fill a phone's width with their words alone. */
+  .cp-member-tabs > button > svg {
+    display: none;
   }
 }

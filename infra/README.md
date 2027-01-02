@@ -352,7 +352,8 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
 - **`image-reader`**: như `page-reader`, thay thẳng khi `image-reader/` hoặc `compose.yaml` đổi. Không lên được thì trình ghi trận
   báo chưa đọc được ảnh, phần còn lại vẫn chạy.
 - **`share-cards`**: chạy từ image `web` nên thay cùng frontend, sau `wiki-prerender`, và được dựng ở bất kỳ lần cập nhật nào khi
-  máy chưa có container của nó. Không lên được thì link build hiện xem trước chung của Wiki.
+  máy chưa có container của nó. Không lên được thì link build hiện xem trước chung của Wiki, link vào một ván của Stream hiện
+  xem trước của trận, không có ảnh.
 - Trước khi container backend mới chạy migration, `db-backup` dump database như với `up`.
 
 Migration phải để bản cũ vẫn chạy được, vì hai bản cùng chạy một lúc trên schema mới. Xóa hay đổi tên cột, bảng thì làm qua hai lần
@@ -626,7 +627,7 @@ khi doanh thu và vốn dưới 5 triệu USD, xem `image-reader/README.md`). Kh
 docker compose logs --tail 20 image-reader
 ```
 
-## Xem trước của link build
+## Xem trước của link build và của trận
 
 Ứng dụng chat đọc một link build thì Caddy hỏi `share-cards` thay vì file tĩnh, để xem trước hiện đúng tướng, trang bị, phù hiệu,
 ngọc và phụ trợ của build đó (ADR-066). Link một đội hình Cờ Liên Quân (trang Xếp đội hình có `u=`) đi cùng đường, và
@@ -634,10 +635,15 @@ ngọc và phụ trợ của build đó (ADR-066). Link một đội hình Cờ 
 Trang phục) cũng đi đường này, với ảnh của chính trang phục. Link một phần hay một mục của bản cập nhật (`?part=`, `?hero=`…
 trên trang của bản) cũng vậy, và ảnh của mọi bản do service này vẽ (ADR-087). Người mở trang bằng trình duyệt vẫn
 nhận file tĩnh. `share-cards` đọc API công khai, ảnh
-công khai và volume `wiki-site`, không ghi gì. Xem thử như một ứng dụng chat:
+công khai và hai volume `wiki-site`, `web-apps`, không ghi gì.
+
+Với Stream, link vào một ván (`/stream/matches/…?game=`, kèm `player=` cho build của một tuyển thủ hoặc `fight=` cho một giao
+tranh) cũng đi đường này, và ảnh của mọi trang trận (`/share/match/…`, `/share/game/…`) do service này vẽ (ADR-104). Xem thử
+như một ứng dụng chat:
 
 ```bash
 curl -s "$PUBLIC_ORIGIN/vi/kho/build/violet?items=quy-kiem&spell=toc-bien" | grep og:
+curl -s "$PUBLIC_ORIGIN/stream/matches/<id series>?game=1" | grep og:
 docker compose logs --tail 20 share-cards
 ```
 

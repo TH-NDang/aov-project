@@ -20,6 +20,14 @@ const NOTIFICATION_WORDING: Record<NotificationKind, Wording> = {
     "Yêu cầu quản lý trang cần được xem lại.",
     "Your request to manage the page needs another look.",
   ],
+  CHANNEL_SUGGESTION_APPROVED: ({ pageName }) => [
+    `Kênh bạn góp ý đã có trên trang ${pageName}. Cảm ơn bạn!`,
+    `The channel you suggested is on the page of ${pageName} now. Thank you!`,
+  ],
+  CHANNEL_SUGGESTION_REJECTED: ({ pageName }) => [
+    `Kênh bạn góp ý cho ${pageName} chưa được nhận.`,
+    `The channel you suggested for ${pageName} was not taken.`,
+  ],
   PAGE_OWNERSHIP_RECEIVED: () => ["Bạn đã nhận quyền quản trị chính của trang.", "You are now the owner of the page."],
   PAGE_MEMBERSHIP_REVOKED: () => [
     "Quyền quản lý trang của bạn đã được thu hồi.",

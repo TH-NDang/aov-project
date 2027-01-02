@@ -34,7 +34,7 @@ RUN mkdir -p /share/node_modules /share/fonts \
 
 # Three one-shot jobs of Compose run from this image, web-publish (Admin), wiki-prerender (the Wiki) and
 # stream-prerender (Stream, ADR-062), the two prerender jobs needing the API and so unable to render while images
-# build, and one service: share-cards, which describes and draws the links people share.
+# build, and one service: share-cards, which describes and draws the links people share of both apps.
 FROM node:22-bookworm-slim AS web
 WORKDIR /job
 COPY --from=frontend /workspace/frontend/apps/aov-wiki/package.json ./
@@ -51,14 +51,19 @@ RUN mkdir -p node_modules/@aov && ln -s ../../packages/ui node_modules/@aov/ui
 COPY --from=frontend /share/node_modules ./node_modules
 COPY --from=frontend /share/fonts ./fonts
 ENV SHARE_FONTS_DIR=/job/fonts
-# Stream's job keeps the repository's layout, so its scripts reach the Wiki's publish-site.mts as they do there. The
+# Stream's job and share-cards keep the repository's layout, so the scripts of the two apps reach each other as they do
+# there: the job needs the Wiki's publish-site.mts, and share-cards is the Wiki's service with Stream's part. The
 # renderer reads only src/lib and the community contracts, linked the same way as @aov/ui, and React, which @aov/ui's
 # time-zone module imports for its hooks; React has no dependencies, and COPY follows the link of pnpm's layout.
 COPY --from=frontend /workspace/frontend/apps/aov-stream/package.json ./apps/aov-stream/
 COPY --from=frontend /workspace/frontend/apps/aov-stream/dist ./apps/aov-stream/dist
 COPY --from=frontend /workspace/frontend/apps/aov-stream/scripts ./apps/aov-stream/scripts
 COPY --from=frontend /workspace/frontend/apps/aov-stream/src/lib ./apps/aov-stream/src/lib
-COPY --from=frontend /workspace/frontend/apps/aov-wiki/scripts/publish-site.mts ./apps/aov-wiki/scripts/
+# The owl of the top bar, which share-cards draws on Stream's cards.
+COPY --from=frontend /workspace/frontend/apps/aov-stream/src/assets/stream-owl.svg ./apps/aov-stream/src/assets/
+COPY --from=frontend /workspace/frontend/apps/aov-wiki/package.json ./apps/aov-wiki/
+COPY --from=frontend /workspace/frontend/apps/aov-wiki/scripts ./apps/aov-wiki/scripts
+COPY --from=frontend /workspace/frontend/apps/aov-wiki/src ./apps/aov-wiki/src
 COPY --from=frontend /workspace/frontend/packages/community-contracts/package.json ./packages/community-contracts/
 COPY --from=frontend /workspace/frontend/packages/community-contracts/src ./packages/community-contracts/src
 RUN ln -s ../../packages/community-contracts node_modules/@aov/community-contracts

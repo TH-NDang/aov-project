@@ -75,3 +75,9 @@ export function fightStory(content: Pick<GameContent, "timeline">): FightStory {
 
 /** The second a fight is watched from: a little before it began, so its opening is seen. */
 export const fightAt = (fight: Pick<Fight, "fromSeconds">) => Math.max(0, fight.fromSeconds - 5)
+
+/** How a fight went for the side that came out ahead: won where it took more lives, else ahead by what came of it. */
+export const aheadWords = (lives: readonly [own: number, other: number] | null): readonly [string, string] =>
+  lives && lives[0] > lives[1] ? ["thắng", "won"] : ["có lợi", "came out ahead"]
+/** What a fight is called that left neither side ahead. */
+export const EVEN_WORDS = ["Hòa", "Even"] as const

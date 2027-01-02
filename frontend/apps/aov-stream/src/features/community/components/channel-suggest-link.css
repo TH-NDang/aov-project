@@ -1,0 +1,67 @@
+/* The link of a suggested channel, and under it the channel it names. */
+.csl {
+  display: grid;
+  gap: 8px;
+}
+.csl-problem {
+  margin: 0;
+  color: var(--hub-danger);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.csl-note a,
+.csl-problem a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.csl-note {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.csl-channel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-raised);
+}
+.csl-channel > :first-child {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.csl-channel > p {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+}
+.csl-channel strong,
+.csl-channel p > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.csl-channel strong {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.csl-channel p > span {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.csl-channel > svg {
+  flex: none;
+  color: var(--hub-success);
+}

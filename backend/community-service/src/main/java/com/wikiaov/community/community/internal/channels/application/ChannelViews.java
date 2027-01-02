@@ -1,6 +1,8 @@
 package com.wikiaov.community.community.internal.channels.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.wikiaov.community.community.internal.channels.domain.OtherGame;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +11,17 @@ import org.jspecify.annotations.Nullable;
 /** What readers get of a YouTube channel a page links to (03, ADR-034). */
 public final class ChannelViews {
     private ChannelViews() {
+    }
+
+    /** Who a channel is, without its uploads. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record ChannelCard(
+            String id,
+            String title,
+            @Nullable String handle,
+            @Nullable String avatarUrl,
+            @Nullable Long subscriberCount
+    ) {
     }
 
     /**
@@ -37,7 +50,8 @@ public final class ChannelViews {
     /**
      * An upload. {@code durationSeconds}, {@code viewCount} and {@code broadcast} come from the Data API and are absent
      * without it, as does {@code streamed}, which marks a broadcast, on now or ended; {@code shortForm} is known from
-     * the feed and from the channel's list of Shorts.
+     * the feed and from the channel's list of Shorts. {@code otherGame} is read from the title each time, so an answer
+     * kept before a word was added tells it as well.
      */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record Video(
@@ -53,6 +67,12 @@ public final class ChannelViews {
         public Video(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
                 @Nullable Long viewCount, @Nullable Broadcast broadcast, boolean shortForm) {
             this(id, title, publishedAt, durationSeconds, viewCount, broadcast, shortForm, broadcast != null);
+        }
+
+        /** Whether its title names another game than Arena of Valor. */
+        @JsonProperty(value = "otherGame", access = JsonProperty.Access.READ_ONLY)
+        public boolean otherGame() {
+            return OtherGame.named(title);
         }
 
         /** The same upload with its shape told by the list it stands in. */

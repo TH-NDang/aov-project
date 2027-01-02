@@ -11,11 +11,9 @@
   gap: 14px;
   padding: 16px;
 }
-.tn-loadout-card > header > small {
+.tn-loadout-card > header > .tn-loadout-share {
   align-self: start;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 24px;
+  margin: -4px -6px 0 -6px;
 }
 .tn-loadout-face {
   --side: var(--hub-blue);
@@ -28,49 +26,53 @@
 .tn-loadout-face[data-side="RED"] {
   --side: var(--hub-red);
 }
+/* The items first, then what goes with them in one row. */
+.tn-loadout-items,
 .tn-loadout-card > dl {
-  margin: 0;
-  padding: 0 16px 6px;
-}
-.tn-loadout-card > dl > div {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 0;
+  margin: 0 16px;
+  padding: 14px 0;
   border-top: 1px solid var(--hub-border);
 }
-/* Lines as wide as the card stand under their name, which keeps a line of its own. */
-.tn-loadout-card > dl > [data-whole] {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
+/* One thin line frames every item, so the colours are the items' own. */
+.tn-loadout-items {
+  --aov-gear-rim: var(--hub-border-strong);
 }
-.tn-loadout-card [data-whole] > dt {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tn-loadout-card [data-whole] > dt > small {
+.tn-loadout-items > p {
   margin: 0;
-}
-/* The lines of the card; the arcana page card among them lays out its own (arcana-page-card.css). */
-.tn-loadout-card dt:not(.aov-arcana-card *) {
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 32px;
-}
-.tn-loadout-card dt:not(.aov-arcana-card *) > small {
-  display: block;
-  margin-top: -6px;
   color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
 }
-.tn-loadout-card dd:not(.aov-arcana-card *) {
+.tn-loadout-items > p:not(:only-child) {
+  margin-bottom: 10px;
+}
+.tn-loadout-card > dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.tn-loadout-card > dl > [data-whole] {
+  flex-basis: 100%;
+}
+.tn-loadout-card > dl > div > dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-loadout-card > dl > div > dd {
+  display: flex;
   min-width: 0;
+  min-height: 36px;
+  align-items: center;
   margin: 0;
+}
+.tn-loadout-caveat {
+  display: flex;
+  cursor: help;
 }
 .tn-loadout-card dd > p,
 .tn-loadout-nothing {
@@ -79,49 +81,25 @@
   font-size: 13px;
   line-height: 18px;
 }
-.tn-loadout-card dd > p:first-child {
-  line-height: 32px;
-}
-.tn-loadout-card dd > ul + p {
-  margin: 2px 0 4px;
-}
 .tn-loadout-nothing {
   padding: 0 16px 18px;
 }
-.tn-loadout-card ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tn-loadout-card li:not(.aov-arcana-card *) {
-  --reference-size: 28px;
-  --build-item: 28px;
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 10px;
-}
-.tn-loadout-card li:is([data-kind="spells"], [data-kind="enchantments"], [data-kind="arcana"]) {
+.tn-loadout-talent {
+  --reference-size: 30px;
   --reference-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.tn-loadout-card li:not(.aov-arcana-card *) > span:nth-child(2) {
-  min-width: 0;
-  flex: 1;
-}
-.tn-loadout-card li:not(.aov-arcana-card *) b {
+.tn-loadout-talent > b {
   font-weight: 600;
-}
-.tn-loadout-card li:not(.aov-arcana-card *) small {
-  margin-left: 6px;
-  color: var(--hub-muted);
-  font-size: 13px;
 }
 /* The emblems as the lineup draws them, larger, their names beside them; the main emblem alone keeps a line's size. */
 .tn-loadout-emblems {
-  --emblem-mini: 14px;
+  --emblem-mini: 13px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .tn-loadout-emblems[data-whole] {
   --emblem-mini: 24px;
@@ -144,17 +122,12 @@
 .tn-loadout-emblems b {
   color: var(--hub-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tn-loadout-emblems small {
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 600;
-}
-.tn-loadout-card time {
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 /* Under the sheet, the pages a name would open where there is room to press it. */
 .tn-loadout-doors {
@@ -176,26 +149,16 @@
 @media (max-width: 899.98px) {
   /* The sheet has edges of its own. */
   .tn-loadout-card > header {
-    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     padding: 0 0 16px;
   }
+  .tn-loadout-card > header > .tn-loadout-share {
+    align-self: center;
+    margin: 0;
+  }
+  .tn-loadout-items,
   .tn-loadout-card > dl {
-    padding: 0;
-  }
-  .tn-loadout-card li:not(.aov-arcana-card *) {
-    --reference-size: 32px;
-    --build-item: 32px;
-    min-height: 40px;
-  }
-  .tn-loadout-card dt:not(.aov-arcana-card *),
-  .tn-loadout-card dd > p:first-child {
-    line-height: 40px;
-  }
-  .tn-loadout-card dt:not(.aov-arcana-card *) > small {
-    margin-top: -9px;
-  }
-  .tn-loadout-card [data-continued] > dt > small {
-    margin-top: 12px;
+    margin: 0;
   }
   .tn-loadout-nothing {
     padding: 0 0 16px;

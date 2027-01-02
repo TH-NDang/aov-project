@@ -47,9 +47,11 @@ const OBJECTIVE_KEYS: Record<string, [Side, ObjectiveKind]> = {
   "1": ["BLUE", "TURRET"],
   "2": ["BLUE", "ABYSSAL_DRAGON"],
   "3": ["BLUE", "DARK_SLAYER"],
+  "4": ["BLUE", "BOSS"],
   "7": ["RED", "TURRET"],
   "8": ["RED", "ABYSSAL_DRAGON"],
   "9": ["RED", "DARK_SLAYER"],
+  "0": ["RED", "BOSS"],
 }
 /** Moments recorded in a form: objectives only, since teamfights took the place of kills and notes. */
 const FORM_KEYS: Record<string, TimelineKind | undefined> = {

@@ -76,6 +76,8 @@ import "../components/community-profile.css"
 import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
+import { MissingChannel, useSilence } from "../components/channel-rest"
+import { restOf } from "../model/channel-activity"
 import { compactCount } from "../model/channel-model"
 
 export function CommunityProfilePage() {
@@ -277,6 +279,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     queryFn: () => communityApi.pagePostCount(profile.id),
   })
   const youtube = useProfileChannel(profile)
+  const showsChannel = profile.kind === "PLAYER" || !!content.personRoles?.includes("CREATOR")
   const channel = useChannelPage(profile, youtube)
   const writer = ["OWNER", "EDITOR"].includes(viewer.data?.role || "")
   // Posts get a tab once the page's own people speak on it: a claimed page with posts, or its writers before the first.
@@ -329,6 +332,11 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         },
       ]
     : []
+  const rest = restOf(youtube.channel, now)
+  const silent = useSilence()
+  // Right after the subscribers: many follow a channel that puts nothing out any more.
+  if (rest?.since && rest.state !== "elsewhere")
+    subscribers.push({ value: silent(rest.since), label: text("chưa đăng video", "without a new video") })
   const figures = [
     // A channel is known by how many follow it there and how much it put out.
     ...(channel ? [...subscribers, ...figure(youtube.channel?.videoCount ?? undefined, text("video", "videos"))] : []),
@@ -413,7 +421,12 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         figuresPending={!!channel && youtube.pending}
         channels={
           content.links.length > 0 && (
-            <ProfileSocials pageId={profile.id} links={content.links} shown={channel && youtube.link} />
+            <ProfileSocials
+              pageId={profile.id}
+              links={content.links}
+              shown={channel && youtube.link}
+              resting={rest && youtube.link}
+            />
           )
         }
         actions={
@@ -471,15 +484,15 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             channel={
               channel ? (
                 <ChannelOverview profile={profile} page={channel} open={openTab} />
+              ) : youtube.link ? (
+                <ProfileChannel
+                  profile={profile}
+                  link={youtube.link}
+                  channel={youtube.channel}
+                  pending={youtube.pending}
+                />
               ) : (
-                youtube.link && (
-                  <ProfileChannel
-                    pageId={profile.id}
-                    link={youtube.link}
-                    channel={youtube.channel}
-                    pending={youtube.pending}
-                  />
-                )
+                showsChannel && <MissingChannel profile={profile} />
               )
             }
             posts={speaks ? (posts.data?.totalElements ?? 0) : 0}

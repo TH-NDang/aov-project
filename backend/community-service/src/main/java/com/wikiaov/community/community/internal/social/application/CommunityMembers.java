@@ -1,8 +1,10 @@
 package com.wikiaov.community.community.internal.social.application;
 
 import com.wikiaov.community.community.internal.application.PageChecks;
+import com.wikiaov.community.community.internal.application.PageViews.MemberCard;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
+import com.wikiaov.community.community.internal.collections.persistence.MemberCollectionRepository;
 import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
@@ -43,10 +45,11 @@ public class CommunityMembers {
     private final CommentLikeRepository commentLikes;
     private final MemberFollowRepository follows;
     private final PageProfiles profiles;
+    private final MemberCollectionRepository collections;
 
     public CommunityMembers(CommunityMemberRepository members, CommunityPostRepository posts,
             CommunityCommentRepository comments, PostLikeRepository postLikes, CommentLikeRepository commentLikes,
-            MemberFollowRepository follows, PageProfiles profiles) {
+            MemberFollowRepository follows, PageProfiles profiles, MemberCollectionRepository collections) {
         this.follows = follows;
         this.profiles = profiles;
         this.members = members;
@@ -54,6 +57,7 @@ public class CommunityMembers {
         this.comments = comments;
         this.postLikes = postLikes;
         this.commentLikes = commentLikes;
+        this.collections = collections;
     }
 
     /** Records that the account wrote as itself, keeping the name it wrote under. */
@@ -90,11 +94,34 @@ public class CommunityMembers {
         return authors(List.of(actor)).get(actor);
     }
 
+    /** The name an account last wrote under, its page hidden or not; null for one that never wrote. */
+    @Transactional(readOnly = true)
+    public @Nullable String nameOf(String actor) {
+        return members.findByActor(actor).map(CommunityMember::getName).orElse(null);
+    }
+
+    /** The member behind an account that has a page, hidden or not, as lists of members show it. */
+    @Transactional(readOnly = true)
+    public MemberCard card(String actor) {
+        return card(members.findByActor(actor).orElseThrow(PageAccess::missing), null);
+    }
+
+    static MemberCard card(CommunityMember member, @Nullable Boolean followed) {
+        return new MemberCard(member.getId(), member.getName(), member.getRegion(),
+                MemberProfileKey.of(member.getActor()), followed);
+    }
+
     /** The account behind a member page that is on show. */
     @Transactional(readOnly = true)
     public CommunityMember shown(UUID id) {
+        return shown(id, null);
+    }
+
+    /** The same, where {@code reader} also reaches their own page while it is hidden. */
+    @Transactional(readOnly = true)
+    public CommunityMember shown(UUID id, @Nullable CommunityActor reader) {
         var member = members.findById(id).orElseThrow(PageAccess::missing);
-        if (member.getHidden()) {
+        if (member.getHidden() && (reader == null || !reader.key().equals(member.getActor()))) {
             throw PageAccess.missing();
         }
         return member;
@@ -117,7 +144,8 @@ public class CommunityMembers {
 
         return new PublicMember(member.getId(), member.getName(), member.getRegion(),
                 MemberProfileKey.of(member.getActor()), member.getCreatedAt(), postCount,
-                commentCount, likesReceived, following, followerCount(member), followed);
+                commentCount, likesReceived, following, followerCount(member), followed,
+                collections.countOnShow(member.getActor()));
     }
 
     /** How many members, on show, follow the member. */

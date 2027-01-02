@@ -121,8 +121,7 @@ export function PostDraftActions({ post, onEdit }: { post: CommunityPost; onEdit
 }
 
 /**
- * Reports a post, or one of its comments when `commentId` is given, to the page's moderators. Once sent it says so in
- * place of the form.
+ * Reports a post, or one of its comments when `commentId` is given, to the page's moderators.
  */
 export function PostReportForm({
   post,
@@ -134,10 +133,32 @@ export function PostReportForm({
   onClose: () => void
 }) {
   const { text } = useStreamLocale()
+  return (
+    <ReportForm
+      legend={
+        commentId
+          ? text("Lý do báo cáo bình luận", "Reason for reporting the comment")
+          : text("Lý do báo cáo bài viết", "Reason for reporting the post")
+      }
+      send={(reason) => communityApi.reportPost(post, { ...(commentId ? { commentId } : {}), reason })}
+      onClose={onClose}
+    />
+  )
+}
+
+/** Why something should be taken down: one of the usual reasons or the reader's own words. Once sent it says so. */
+export function ReportForm({
+  legend,
+  send,
+  onClose,
+}: {
+  legend: string
+  send: (reason: string) => Promise<unknown>
+  onClose: () => void
+}) {
+  const { text } = useStreamLocale()
   const [reason, setReason] = useState("")
-  const report = useMutation({
-    mutationFn: () => communityApi.reportPost(post, { ...(commentId ? { commentId } : {}), reason }),
-  })
+  const report = useMutation({ mutationFn: () => send(reason) })
   if (report.isSuccess)
     return (
       <p className="cp-success" role="status">
@@ -154,11 +175,7 @@ export function PostReportForm({
         }}
       >
         <fieldset>
-          <legend>
-            {commentId
-              ? text("Lý do báo cáo bình luận", "Reason for reporting the comment")
-              : text("Lý do báo cáo bài viết", "Reason for reporting the post")}
-          </legend>
+          <legend>{legend}</legend>
           <div className="hub-pills">
             {REPORT_REASONS.map((names) => text(...names)).map((option) => (
               <button type="button" key={option} aria-pressed={reason === option} onClick={() => setReason(option)}>

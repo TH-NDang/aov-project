@@ -19,12 +19,16 @@ public enum NotificationKind {
     PAGE_CLAIM_APPROVED,
     /** An administrator rejected the reader's claim to manage the page. */
     PAGE_CLAIM_REJECTED,
+    /** The channel the reader suggested is on the page now; a person they nominated has that page. */
+    CHANNEL_SUGGESTION_APPROVED(NotificationKind.PAGE_NAME),
+    /** The channel the reader suggested for the page or the person was not taken; the account tells why. */
+    CHANNEL_SUGGESTION_REJECTED(NotificationKind.PAGE_NAME),
     /** The reader became the owner of the page, by a handover code or a transfer. */
     PAGE_OWNERSHIP_RECEIVED,
     /** The reader no longer manages the page. */
     PAGE_MEMBERSHIP_REVOKED;
 
-    /** The page's published name when the notification was sent. */
+    /** The page's published name when the notification was sent, or that of a nominated person without a page. */
     public static final String PAGE_NAME = "pageName";
 
     /** The title of a live broadcast. */

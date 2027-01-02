@@ -24,7 +24,8 @@ import "./hero-video-hub.css"
  * for the hero's history, so an old spotlight never shows for a moment before it moves away.
  */
 function useHeroLibrary(heroId: string, wikiCount: number, outdated: OutdatedVideos, holderId?: string) {
-  const query = useQuery(libraryHeroQuery(heroId, holderId))
+  const { locale } = useWikiContext()
+  const query = useQuery(libraryHeroQuery(heroId, holderId, locale))
   return heroShelves(outdated.pending ? undefined : query.data, wikiCount, (video) => !!outdated.library(video))
 }
 
@@ -85,8 +86,8 @@ function Rail({
 }
 
 /**
- * Every video of the hero in one section: the official channels' spotlights and guides first, then their Shorts and
- * other videos, then the videos the Wiki's editors picked, one tab each, and last the spotlights and guides that show
+ * Every video of the hero in one section: the official channels' spotlights and guides first, then what players did with
+ * the hero through their own eyes, their Shorts and other videos, then the videos the Wiki's editors picked, one tab each, and last the spotlights and guides that show
  * the hero as it was before its abilities changed. Every player stays mounted, so a shortcut elsewhere on the page or a
  * shared link opens its video whichever tab is showing.
  */
@@ -119,7 +120,7 @@ export function HeroVideoHub({
   const [chosen, setChosen] = useState<VideoShelf | null>(null)
   if (!shelves.length) return null
   const shown = chosen && shelves.includes(chosen) ? chosen : shelves[0]!
-  const official = [...library.guides, ...library.more, ...library.old]
+  const official = [...library.guides, ...library.views, ...library.more, ...library.old]
   const tabId = (shelf: VideoShelf) => `${ids}-tab-${shelf}`
   const panelId = (shelf: VideoShelf) => `${ids}-panel-${shelf}`
   const panel = (shelf: VideoShelf) => ({
@@ -179,6 +180,21 @@ export function HeroVideoHub({
             label={`${text(...SHELF_NAMES.GUIDES)} · ${heroName}`}
             faces={faces}
             about={about}
+            onOpen={(video) => watch.open(video.id)}
+          />
+        </div>
+      )}
+      {counts.VIEWS > 0 && (
+        <div {...panel("VIEWS")}>
+          <Rail
+            videos={library.views}
+            count={counts.VIEWS}
+            rest={libraryPath("player_view")}
+            shape="wide"
+            label={`${text(...SHELF_NAMES.VIEWS)} · ${heroName}`}
+            faces={faces}
+            about={about}
+            showCategory={false}
             onOpen={(video) => watch.open(video.id)}
           />
         </div>

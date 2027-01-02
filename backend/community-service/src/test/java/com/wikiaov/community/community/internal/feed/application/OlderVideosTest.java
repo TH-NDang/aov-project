@@ -28,7 +28,7 @@ class OlderVideosTest {
     private static final String ID = "CCCCCCCCCCC";
     private static final Instant NOW = Instant.parse("2026-12-28T05:00:00Z");
     private static final FeedChannel THAI = new FeedChannel("UCthai", "RoV Thailand", null,
-            "https://youtube.com/channel/UCthai", true, null, "garena-rov-thailand", "TH");
+            "https://youtube.com/channel/UCthai", true, null, "garena-rov-thailand", null, "TH");
 
     private final YouTubeSource source = mock(YouTubeSource.class);
     private final YouTubeBudget budget = mock(YouTubeBudget.class);

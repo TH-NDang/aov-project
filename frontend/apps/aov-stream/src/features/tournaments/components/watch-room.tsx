@@ -7,6 +7,7 @@ import { showRoom } from "../../../components/video-place"
 import { watch } from "../../../components/watch-session"
 import { chatMissing, chatVideo, useChatRoom } from "../../../lib/use-live-chat"
 import { turnedOver, wholeScreen } from "../../../lib/watch-shape"
+import type { WatchAddress } from "../../../lib/watch-routes"
 import type { RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { roomInside } from "./room-inside"
 import { useRoomShape } from "./use-room-shape"
@@ -50,7 +51,16 @@ function useTurned(room: RefObject<HTMLElement | null>, width: number, height: n
  * The room a match is watched in, in the place of its head: the video as large as the window allows, beside it what is
  * happening, and under both the story of the match. The video itself stands in the frame of the app, over its place.
  */
-export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFacts }): ReactNode {
+export function WatchRoom({
+  match,
+  facts,
+  named = null,
+}: {
+  match: WatchMatch
+  facts: RoomFacts
+  /** What the link that led here named, which the room opens as it comes in. */
+  named?: WatchAddress | null
+}): ReactNode {
   const { text } = useStreamLocale()
   const failed = useWatch((view) => view.failure != null)
   // A stream that is on has the room's chat, unless the site keeps none for its video.
@@ -93,7 +103,7 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
         waiting={<WatchStandIn shape={shape} />}
         failed={(again) => <WatchStandIn shape={shape} again={again} />}
       >
-        {(Inside) => <Inside match={match} facts={facts} kind={kind} shape={shape} width={width} />}
+        {(Inside) => <Inside match={match} facts={facts} kind={kind} shape={shape} width={width} named={named} />}
       </OnDemandPart>
     </section>
   )

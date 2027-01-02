@@ -4,6 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MoreRows } from "../../../components/more-rows"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { shortsLead } from "../model/channel-model"
+import { ChannelRestNote, RegionPicks } from "./channel-rest"
 import { FeedPart } from "./feed-part"
 import { LiveSpotlight } from "./live-spotlight"
 import { OfficialLead, OfficialLeadGhost } from "./official-lead"
@@ -30,11 +31,12 @@ export type ChannelTab = Extract<ProfileTab, "videos" | "shorts" | "replays">
 /**
  * A channel at a glance: what it broadcasts now and next, its newest videos, its Shorts and its recent broadcasts, each
  * with the way to all of them. The newest uploads together are mostly Shorts, so every kind has a part of its own; the
- * Shorts of a channel that hardly makes anything else come before its videos.
+ * Shorts of a channel that hardly makes anything else come before its videos. One that rests says so first and ends with
+ * others of its region.
  */
 export function ChannelOverview({
   profile,
-  page: { live, upcoming, asking, lists },
+  page: { rest, live, upcoming, asking, lists },
   open,
 }: {
   profile: CommunityProfile
@@ -78,6 +80,7 @@ export function ChannelOverview({
   )
   return (
     <>
+      {rest && <ChannelRestNote profile={profile} activity={rest} />}
       {live.map((video) => (
         <LiveSpotlight key={video.id} video={video} by={false} />
       ))}
@@ -96,6 +99,7 @@ export function ChannelOverview({
           ))}
         </SlidePart>
       )}
+      {rest && <RegionPicks profile={profile} />}
     </>
   )
 }

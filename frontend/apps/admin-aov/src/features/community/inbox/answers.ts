@@ -56,6 +56,37 @@ export const OWNED_OUTCOMES: Outcome[] = [
   },
 ]
 
+const CHANNEL_REFUSED: Outcome = {
+  key: "no",
+  label: "Từ chối",
+  reasons: [
+    { label: "Không phải kênh của họ", text: "Kênh này không phải của người bạn nhắc tới." },
+    { label: "Kênh không còn đăng", text: "Kênh này cũng đã lâu không đăng video." },
+    { label: "Không về Liên Quân", text: "Kênh này không làm nội dung về Liên Quân." },
+    { label: "Đã có trên web", text: "Người này đã có trang với kênh của họ." },
+  ],
+}
+
+/** The answer to a channel suggested for a page; the sender reads it on Stream. */
+export const CHANNEL_OUTCOMES: Outcome[] = [
+  {
+    key: "yes",
+    label: "Gắn kênh",
+    reasons: [{ label: "Đúng kênh của họ", text: "Cảm ơn bạn, kênh đã có trên trang." }],
+  },
+  CHANNEL_REFUSED,
+]
+
+/** The answer to a nominated person: yes makes and publishes their page. */
+export const NOMINATION_OUTCOMES: Outcome[] = [
+  {
+    key: "yes",
+    label: "Tạo trang",
+    reasons: [{ label: "Đúng người, đúng kênh", text: "Cảm ơn bạn, người này đã có trang." }],
+  },
+  CHANNEL_REFUSED,
+]
+
 /** The answer to a reported post or comment. Only the staff read it. */
 export const CONTENT_OUTCOMES: Outcome[] = [
   {

@@ -444,7 +444,7 @@
   gap: 2px;
   min-width: 0;
 }
-.ac-claim-words > a {
+.ac-claim-words > :is(a, strong) {
   overflow: hidden;
   color: var(--hub-text);
   font-size: 14px;

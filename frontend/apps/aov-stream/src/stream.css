@@ -13,6 +13,8 @@
  */
 :root {
   color-scheme: light;
+  /* A player's share sheet opens from the card of their seat and stands over it. */
+  --aov-picture-share-layer: 65;
   --aov-bg: light-dark(var(--aov-stream-mist), var(--aov-stream-night));
   /* The shared palette has no plain white of the Stream's own; cards and menus are white on the light page. */
   --aov-surface: light-dark(#fff, var(--aov-stream-dusk));
@@ -714,6 +716,11 @@ html[data-room] .hub-topbar {
     background-color 160ms,
     border-color 160ms,
     color 160ms;
+}
+/* Chips that answer a question of a form are as tall as its fields. */
+.hub-pills[data-field] > button {
+  height: 40px;
+  font-size: 13px;
 }
 .hub-pills > button:hover {
   border-color: var(--hub-accent-border);

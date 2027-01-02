@@ -50,3 +50,9 @@
     line-height: 24px;
   }
 }
+/* On the narrowest phones a name keeps to one line longer. */
+@container tn-lineup (max-width: 330px) {
+  .tn-loadout-names > strong {
+    font-size: 13px;
+  }
+}

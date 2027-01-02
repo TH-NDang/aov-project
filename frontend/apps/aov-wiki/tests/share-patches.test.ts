@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import { cardStore } from "../scripts/share/card-store.mts"
 import type { ShareCatalog } from "../scripts/share/catalog.mts"
 import { registerFonts } from "../scripts/share/canvas.mts"
 import { sharePatches } from "../scripts/share/patches.mts"
@@ -88,7 +89,7 @@ async function serve(t: TestContext, onTest?: readonly object[]) {
     heroArtOf: () => Promise.resolve(null),
     guideOf: () => Promise.resolve(null),
     patches: sharePatches(base, () => Promise.resolve(catalog)),
-    picture: () => Promise.resolve(null),
+    cards: cardStore(() => Promise.resolve(null)),
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   t.after(() => new Promise((resolve) => server.close(resolve)))

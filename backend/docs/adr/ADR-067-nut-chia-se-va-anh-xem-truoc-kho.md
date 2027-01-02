@@ -26,7 +26,8 @@ chia sẻ link (22/12/2026). Lúc đó:
     địa chỉ không có bộ lọc của danh sách.
   - Stream (`StreamShareButton`): đầu trang giải đấu, trận, ván, đội, tuyển thủ, nhân sự (cạnh "Theo dõi"), hàng nút
     của mỗi bài viết (chia sẻ trang riêng của bài), và hàng tiện ích của video kênh (link YouTube, thẻ của YouTube).
-    Nút "Sao chép liên kết" trong phòng xem trận giữ nguyên: link đó phát từ đúng giây đang xem.
+    Nút "Sao chép liên kết" trong phòng xem trận giữ nguyên: link đó phát từ đúng giây đang xem. Từ
+    ADR-104 nút này là bảng chia sẻ chung, cho chọn cả trận, ván, giao tranh hay giây đang xem.
 - **Ảnh vẽ riêng cho từng mục kho**: `share-cards` (ADR-066) trả thêm `/share/entry/<phần>/<vi|en>/<mã>.jpg?v=…`, ảnh
   1200×630 gồm icon lớn bên trái, tên phần, tên mục, tối đa bốn dòng chỉ số (trang bị, ngọc) hoặc mô tả (phù hiệu, phụ
   trợ; trang bị chỉ có hiệu ứng thì hiện mô tả). Trang tĩnh ghi sẵn trỏ `og:image` tới ảnh này (`PageMeta.card`); dữ

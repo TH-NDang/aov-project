@@ -41,7 +41,7 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
           {cell && (
             <span className="tn-pool-cell">
               <ReferenceArt catalog={cell.game.catalog} kind="heroes" selection={cell.hero} />
-              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} compact />}
+              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} />}
             </span>
           )}
         </td>

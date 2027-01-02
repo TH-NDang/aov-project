@@ -14,6 +14,10 @@ const PROBLEMS: Record<string, [string, string]> = {
     "Thông tin chưa hợp lệ hoặc trạng thái đã thay đổi. Hãy kiểm tra lại trước khi gửi.",
     "Some details are not valid, or the status has changed. Please check again before sending.",
   ],
+  COLLECTION_FULL: [
+    "Đã đủ chỗ: mỗi bộ sưu tập giữ tối đa 200 mục, mỗi tài khoản 50 bộ.",
+    "No room left: a collection holds up to 200 items, an account up to 50 collections.",
+  ],
   TRANSLATION_RATE_LIMITED: [
     "Bạn đã dịch nhiều bài trong giờ qua. Thử lại sau nhé.",
     "You have translated many posts in the last hour. Try again later.",
@@ -22,6 +26,19 @@ const PROBLEMS: Record<string, [string, string]> = {
   TRANSLATION_FAILED: [
     "Chưa dịch được bài này. Thử lại sau nhé.",
     "This post could not be translated. Try again later.",
+  ],
+  CHANNEL_SUGGESTION_NO_CHANNEL: [
+    "Link này không dẫn tới một kênh YouTube.",
+    "This link does not lead to a YouTube channel.",
+  ],
+  CHANNEL_SUGGESTION_LISTED: ["Kênh này đã có trên web.", "The site has this channel already."],
+  CHANNEL_SUGGESTION_WAITING: [
+    "Bạn đã gửi kênh này và đang chờ trả lời.",
+    "You have already sent this channel and it is waiting for an answer.",
+  ],
+  CHANNEL_SUGGESTION_TOO_MANY: [
+    "Bạn có 10 góp ý đang chờ trả lời. Có kết quả rồi hãy gửi tiếp nhé.",
+    "You have 10 suggestions waiting. Send more once they are answered.",
   ],
   LIVE_CHAT_TOO_FAST: ["Chậm lại chút rồi gửi tiếp nhé.", "Slow down a little, then send again."],
   LIVE_CHAT_MUTED: ["Bạn đang bị tạm khóa chat.", "You cannot chat for a while."],

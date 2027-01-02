@@ -121,7 +121,7 @@ function ObjectiveLine({
 /** A fight: its number and the minutes it took, how it went, where, and what each team took in it. */
 function FightBody({ chapter, match, fight }: { chapter: Chapter; match: WatchMatch; fight: WatchFight }) {
   const { text } = useStreamLocale()
-  const { outcome, count } = fightOutcome(fight, match, text)
+  const { outcome, did, count } = fightOutcome(fight, match, text)
   const place = fightPlace(fight.place)
   const taken = fight.taken.flatMap(({ kind, ...item }) => (isObjective(kind) ? [{ ...item, kind }] : []))
   return (
@@ -134,7 +134,7 @@ function FightBody({ chapter, match, fight }: { chapter: Chapter; match: WatchMa
       </p>
       <p className="tn-watch-staff-card-outcome" data-side={(fight.team && chapter.sides[fight.team]) || undefined}>
         {fight.team && <TeamName match={match} chapter={chapter} team={fight.team} />}
-        <b>{fight.team ? text("có lợi", "came out ahead") : outcome}</b>
+        <b>{did ?? outcome}</b>
         {count && <span>{text(`${count} mạng`, `${count} kills`)}</span>}
       </p>
       {(place || fight.place) && (

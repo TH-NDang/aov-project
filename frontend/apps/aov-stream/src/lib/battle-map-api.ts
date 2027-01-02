@@ -2,9 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { wikiPublicRequest } from "./stream-api"
 
-/** The mode whose map tournament games are played on. */
-export const TOURNAMENT_MODE = "5v5"
-
 /** Every query key of the Wiki's battlefield maps. */
 export const battleMapKeys = {
   map: (mode: string, locale: string) => ["battle-map", mode, locale] as const,

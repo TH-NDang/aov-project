@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { GameSide, PublishedGame } from "@aov/community-contracts"
 import { BAN_FACE, BanSign, DRAFT_ROW } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
@@ -7,16 +7,18 @@ import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { banPlaces, inventoryTimes, lineupRecord } from "../../../lib/build-view"
+import { banPlaces, inventoryTimes, seatParts } from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
 import { draftTurns, laneDuels } from "../../../lib/series-model"
 import { present, seriesSides } from "../../../lib/tournament-model"
+import { countsAt } from "../../../lib/watch-place"
+import { storyOf } from "../../../lib/watch-story"
 import { GameClock } from "./game-clock"
 import { nicknameOf } from "./loadout-names"
-import { LoadoutSeat, type Shown } from "./loadout-seat"
+import { LoadoutSeat } from "./loadout-seat"
 import { TeamName } from "../../../components/team-name"
 import { ReferenceArt } from "./reference-art"
-import { ResultMark } from "./result-mark"
+import { WatchVersus } from "./watch-versus"
 import "./game-lineup.css"
 
 type Slot = "a" | "b"
@@ -39,9 +41,9 @@ function BanTurn({ turn }: { turn: number | null }) {
 }
 
 /**
- * The heroes a side banned, in the order the record lists them, in a tray of their own that carries the "no" sign once
- * for all of them; a ban nobody saw leaves its place empty. Each ban wears the turn it was made at, where the draft's
- * order is known, and shows its card when pointed at. The tray of the side on the right is `mirrored`.
+ * The heroes a side banned, in the order the record lists them, behind one "no" sign at the outer edge; a ban nobody
+ * saw leaves its place empty. Each ban wears the turn it was made at, where the draft's order is known, and shows its
+ * card when pointed at. The bans of the side on the right are `mirrored`.
  */
 function Bans({
   game,
@@ -60,40 +62,35 @@ function Bans({
   if (!places) return null
   const unseen = text("Chưa rõ tướng bị cấm", "Banned hero not known")
   return (
-    <p className="tn-bans">
-      <span
-        className={`tn-bans-tray ${DRAFT_ROW}`}
-        data-mirrored={mirrored || undefined}
-        role="group"
-        aria-label={text("Cấm", "Bans")}
-      >
-        <span className="tn-bans-label" aria-hidden="true">
-          <BanSign size={13} />
-          <span>{text("Cấm", "Bans")}</span>
-        </span>
-        {Array.from({ length: places }, (_, index) => {
-          const ban = side.bans[index]
-          return (
-            <span key={index} className="tn-ban-place">
-              {present(ban) ? (
-                <ReferenceArt catalog={game.catalog} kind="heroes" selection={ban} className={`tn-ban ${BAN_FACE}`} />
-              ) : (
-                <Tip label={unseen}>
-                  <span className={`tn-ban ${BAN_FACE}`} data-empty="" role="img" aria-label={unseen} />
-                </Tip>
-              )}
-              <BanTurn turn={turns.ban(side.side, index, ban)} />
-            </span>
-          )
-        })}
-      </span>
+    <p
+      className={`tn-bans ${DRAFT_ROW}`}
+      data-mirrored={mirrored || undefined}
+      role="group"
+      aria-label={text("Cấm", "Bans")}
+    >
+      <BanSign size={14} />
+      {Array.from({ length: places }, (_, index) => {
+        const ban = side.bans[index]
+        return (
+          <span key={index} className="tn-ban-place">
+            {present(ban) ? (
+              <ReferenceArt catalog={game.catalog} kind="heroes" selection={ban} className={`tn-ban ${BAN_FACE}`} />
+            ) : (
+              <Tip label={unseen}>
+                <span className={`tn-ban ${BAN_FACE}`} data-empty="" role="img" aria-label={unseen} />
+              </Tip>
+            )}
+            <BanTurn turn={turns.ban(side.side, index, ban)} />
+          </span>
+        )
+      })}
     </p>
   )
 }
 
 /**
- * The head of one side: its team, the side of the map it played on, whether it won and what it banned. `told` says once
- * that no player of the side is known; `facing` that the heads stand side by side, which mirrors the bans of the second.
+ * The head of one side: its team, the side of the map it played on and what it banned, each over the column of the
+ * seats it belongs to. Who won stands in the head of the page. `told` says once that no player of the side is known; `facing` that the heads stand side by side, which mirrors the bans of the second.
  */
 function SideHead({
   game,
@@ -140,7 +137,6 @@ function SideHead({
           <span className="tn-side">
             {side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")}
           </span>
-          {winner && <ResultMark won={winner === side.side} className="tn-lineup-result" />}
           {told && <span>{text("Chưa rõ tuyển thủ", "Players not known")}</span>}
         </p>
       </div>
@@ -149,11 +145,22 @@ function SideHead({
   )
 }
 
+/** What each side took over the whole game, between the heads and the players; nothing where none of it is recorded. */
+function Taken({ game, left }: { game: PublishedGame; left: GameSide }) {
+  const counts = useMemo(() => countsAt(storyOf([game]).chapters[0]!, Number.POSITIVE_INFINITY), [game])
+  if (!counts.kinds.length) return null
+  const nameOf = (id: string) => game.teams[id]?.shortName || game.teams[id]?.name || ""
+  const { teamAId, teamBId } = game.series
+  const names = { A: nameOf(teamAId), B: nameOf(teamBId) }
+  return <WatchVersus names={names} counts={counts} order={left.teamId === teamAId ? ["A", "B"] : ["B", "A"]} />
+}
+
 /**
  * The lineup of a game lane by lane, both players of a lane facing each other: the hero, who played it, the spell, the
- * main enchantment and the items, all at a glance; a seat opens the rest. Where the draft's order is known, each ban and
- * each pick wears the turn it was taken at, so the draft reads in the lineup. Without items the lanes stand side by side
- * on a wide screen. The slider comes with several moments at which inventories were seen.
+ * main enchantment and the items, all at a glance; a seat opens the rest. Both halves are each other's mirror, and every
+ * part of a seat stands in one column with those over and under it. Where the draft's order is known, each ban and each
+ * pick wears the turn it was taken at, so the draft reads in the lineup. Without items the lanes stand side by side on a
+ * wide screen. The slider comes with several moments at which inventories were seen.
  */
 export function GameLineup({ game }: { game: PublishedGame }) {
   const { text } = useStreamLocale()
@@ -162,11 +169,10 @@ export function GameLineup({ game }: { game: PublishedGame }) {
   const sides = seriesSides(game)
   const [a, b] = sides
   if (!a || !b) return null
-  const record = lineupRecord(game)
   const times = inventoryTimes(sides)
-  const kit = record.spells + record.enchantments > 0
-  const shown: Shown = record.items || times.length > 1 ? "ITEMS" : kit ? "KIT" : "HEROES"
-  const board = wide && shown !== "ITEMS"
+  const recorded = seatParts(game)
+  const parts = { ...recorded, items: recorded.items || times.length > 1 }
+  const board = wide && !parts.items
   const places = banPlaces(sides)
   const turns = draftTurns(game)
   // A side whose players nobody named says so once, in its head, and its seats need not.
@@ -187,12 +193,13 @@ export function GameLineup({ game }: { game: PublishedGame }) {
         </h2>
       </div>
       {times.length > 1 && <GameClock times={times} value={at} onChange={setAt} />}
-      <div className="tn-lineup" data-shown={shown} data-board={board || undefined}>
+      <div className="tn-lineup" data-board={board || undefined}>
         {heads.a}
         {!board && heads.b}
+        {!board && <Taken game={game} left={a} />}
         {laneDuels([a, b]).map((duel) => {
           const lane = laneName(duel.lane, text)
-          const seat = { game, shown, kit, board, at }
+          const seat = { game, parts, board, at }
           const turn = (side: GameSide, own: typeof duel.a) => turns.pick(side.side, own?.hero)
           return (
             <div className="tn-lane-duel" key={duel.lane} role="group" aria-label={lane}>

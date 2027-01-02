@@ -1,0 +1,80 @@
+/* The choice of what the companion shows, as two parts of one pill; the chosen one is filled like the tab of the game. */
+.tn-room-views {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--room-fill);
+}
+.tn-room-views > button {
+  display: inline-flex;
+  height: calc(var(--room-target) - 4px);
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: background-color 120ms;
+}
+.tn-room-views > button:is(:hover, :focus-visible) {
+  color: var(--hub-text);
+}
+.tn-room-views > button:focus-visible {
+  outline-offset: -2px;
+}
+.tn-room-views > [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 24%, var(--aov-stream-night));
+  color: var(--hub-text);
+}
+.tn-room-views small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-room-views > [aria-pressed="true"] small {
+  color: inherit;
+}
+/* On a phone the two share the line, as the tabs of the games over them do. */
+.tn-room[data-phone] .tn-room-views {
+  flex: 1 1 auto;
+}
+.tn-room[data-phone] .tn-room-views > button {
+  flex: 1 1 0;
+  justify-content: center;
+}
+.tn-room-views > button > svg {
+  display: none;
+}
+/* A narrow companion gives the way ahead its room first. */
+@container tn-room-side (max-width: 330px) {
+  .tn-room:not([data-phone]) .tn-room-views > button {
+    gap: 4px;
+    padding: 0 9px;
+  }
+  .tn-room-way[data-noted] > .tn-room-views small {
+    display: none;
+  }
+}
+/* In a turned phone there is no room for both, so the signs say what each part is. */
+@container tn-room-side (max-width: 280px) {
+  .tn-room:not([data-phone]) .tn-room-views > button > svg {
+    display: block;
+  }
+  .tn-room:not([data-phone]) .tn-room-views > button > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+@media (forced-colors: active) {
+  .tn-room-views > [aria-pressed="true"] {
+    border: 1px solid Highlight;
+  }
+}

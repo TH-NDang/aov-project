@@ -2,27 +2,32 @@ package com.wikiaov.community.community.internal.library.domain;
 
 import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a player's-view video says in its description, for one that lists no games: the channel then names the heroes in
- * a sentence, such as "the heroes Maloch, Roxie and Baldum in Khoa's hands" (ADR-105). Skins given away, links, tags and
- * the channel's own footer name heroes the player never touched, so they are left out.
+ * What a player's-view video says in its description: one that lists no games names the heroes in a sentence, such as
+ * "the heroes Maloch, Roxie and Baldum in Khoa's hands" (ADR-105), and any may name the player and the two teams
+ * (ADR-111). Skins given away, links, tags, the timetable of other matches and the channel's own footer name heroes and
+ * teams the video is not about, so they are left out.
  */
 public final class PlayerWords {
     static final int MOST = 2_000;
-    private static final String SERIES = "góc nhìn";
     private static final String FOOTER = "••••";
-    private static final List<String> OTHER_THINGS = List.of("http", "trang phục", "free", "skin", "giftcode");
+    private static final List<String> OTHER_THINGS = List.of("http", "trang phục", "free", "skin", "giftcode", "造型",
+            "免費", "領取", "สกิน", "ฟรี", "แจก");
+    /** An hour of a timetable, and the lines of a list of games, which {@link GameList} reads. */
+    private static final Pattern TIMED = Pattern.compile(
+            "(?<!\\d)\\d{1,2}:\\d{2}(?!\\d)|^\\W*\\d{3}\\W+(?:game|ván|trận)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private PlayerWords() {
     }
 
-    /** The words to look for heroes in; null for any other video, and when nothing is said. */
+    /** The words to look for heroes and names in; null for any other video, and when nothing is said. */
     public static @Nullable String of(String title, @Nullable String description) {
-        if (description == null || !lower(title).contains(SERIES)) {
+        if (description == null || !PlayerView.is(title, description)) {
             return null;
         }
 
@@ -37,11 +42,8 @@ public final class PlayerWords {
     }
 
     private static boolean isAboutPlay(String line) {
-        var lowered = lower(line);
-        return !line.isEmpty() && !line.startsWith("#") && OTHER_THINGS.stream().noneMatch(lowered::contains);
-    }
-
-    private static String lower(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        var lowered = TitleReading.lower(line);
+        return !line.isEmpty() && !line.startsWith("#") && OTHER_THINGS.stream().noneMatch(lowered::contains)
+                && !TIMED.matcher(line).find();
     }
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { CommunityReport, PageClaim } from "@aov/community-contracts"
+import type { ChannelSuggestion, CommunityReport, PageClaim } from "@aov/community-contracts"
 import type { Feedback } from "../src/features/community/api/feedback-api"
 import { editorOf, readFeedback } from "../src/features/community/inbox/feedback-text"
 import {
@@ -9,10 +9,23 @@ import {
   inboxError,
   namesChannel,
   reportedName,
+  reportedPath,
 } from "../src/features/community/inbox/inbox-model"
 
 const claim = (id: string, createdAt: string) =>
   ({ id, version: 0, pageId: "p", pageName: "Box Gaming", name: "Quân", evidence: "", createdAt }) as PageClaim
+const suggestion = (id: string, createdAt: string, more: Partial<ChannelSuggestion> = {}) =>
+  ({
+    id,
+    pageId: "p",
+    pageKind: "PLAYER",
+    name: "Kawhi",
+    person: null,
+    url: "https://www.youtube.com/@KawhiTV",
+    channelKey: "HANDLE:kawhitv",
+    createdAt,
+    ...more,
+  }) as ChannelSuggestion
 const report = (id: string, createdAt: string, more: Partial<CommunityReport> = {}): CommunityReport => ({
   id,
   pageId: null,
@@ -39,6 +52,7 @@ const SUGGESTION =
 test("people held up by an answer come first, each the longest wait on top, then feedback", () => {
   const entries = inboxEntries(
     [claim("late", "2026-12-20T00:00:00Z"), claim("early", "2026-12-10T00:00:00Z")],
+    [],
     [report("middle", "2026-12-15T00:00:00Z", { postId: "x" })],
     [feedback("…")],
   )
@@ -50,6 +64,7 @@ test("people held up by an answer come first, each the longest wait on top, then
 
 test("reports on one comment are one entry; those on its post and on a page stay apart", () => {
   const entries = inboxEntries(
+    [],
     [],
     [
       report("b", "2026-12-02T00:00:00Z", { postId: "x", commentId: "c" }),
@@ -72,7 +87,28 @@ test("a report is named after what it is about", () => {
   const about = (more: Partial<CommunityReport>) => reportedName(report("a", "", more))
   assert.equal(about({ postId: "x", commentId: "c", authorName: "Huy" }), "Bình luận của Huy")
   assert.equal(about({ postId: "x", authorName: "Huy" }), "Bài của Huy")
+  assert.equal(about({ collectionId: "k", authorName: "Huy" }), "Bộ sưu tập của Huy")
   assert.equal(about({ pageId: "p", pageName: "Box Gaming" }), "Box Gaming")
+})
+
+test("reports on one collection are one entry, which opens on Stream", () => {
+  const entries = inboxEntries(
+    [],
+    [],
+    [
+      report("a", "2026-12-01T00:00:00Z", { collectionId: "k" }),
+      report("b", "2026-12-02T00:00:00Z", { collectionId: "k" }),
+      report("c", "2026-12-03T00:00:00Z", { collectionId: "m" }),
+    ],
+    [],
+  )
+  assert.deepEqual(
+    entries.map(({ key }) => key),
+    ["collection:k", "collection:m"],
+  )
+  assert.equal(reportedPath(report("a", "", { collectionId: "k" })), "/collections/k")
+  assert.equal(reportedPath(report("a", "", { postId: "x", commentId: "c" })), "/posts/x")
+  assert.equal(reportedPath(report("a", "", { pageId: "p" })), null)
 })
 
 test("a suggestion of the Wiki's form reads as its changes, paragraphs kept together", () => {
@@ -130,4 +166,37 @@ test("a channel of the page is found in a claim by any address under it", () => 
 test("a refused answer says what happened to the entry", () => {
   assert.match(inboxError({ code: "PAGE_CONFLICT" }), /người khác xử lý/)
   assert.match(inboxError({ code: "PAGE_NOT_FOUND" }), /không còn/)
+})
+
+test("everyone who suggests one channel for one page is answered together", () => {
+  const entries = inboxEntries(
+    [],
+    [
+      suggestion("second", "2027-01-02T00:00:00Z"),
+      suggestion("first", "2027-01-01T00:00:00Z"),
+      suggestion("other page", "2027-01-03T00:00:00Z", { pageId: "q" }),
+    ],
+    [],
+    [],
+  )
+
+  assert.deepEqual(
+    entries.map((entry) => entry.kind === "channel" && entry.suggestions.map(({ id }) => id)),
+    [["first", "second"], ["other page"]],
+  )
+  assert.deepEqual(entryLines(entries[0]!), { name: "KAWHI", line: "@KawhiTV · 2 người gửi" })
+})
+
+test("a nominated person is told apart from a page", () => {
+  const nominee = suggestion("n", "2027-01-01T00:00:00Z", {
+    pageId: null,
+    pageKind: null,
+    person: "CREATOR",
+    name: "Bé Mây",
+  })
+
+  assert.deepEqual(entryLines({ kind: "channel", key: "c", at: "", suggestions: [nominee] }), {
+    name: "Bé Mây",
+    line: "Đề cử · @KawhiTV",
+  })
 })

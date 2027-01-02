@@ -3,10 +3,12 @@ import {
   arcanaStones,
   emblemSet,
   goneSteps,
+  seatBuild,
   type BuildView,
   type BuiltItem,
   type EmblemSet,
   type PathStep,
+  type Phase,
 } from "./build-view.ts"
 import { clock, findReference, present, referenceName, UNKNOWN_REFERENCE } from "./tournament-model.ts"
 
@@ -62,6 +64,38 @@ export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildVi
   return said.length ? `${said.join(". ")}.` : ""
 }
 
+/**
+ * A build in few words, for the preview of a link to it: the items the player ended with first, as a preview may cut the
+ * rest, then the spell and the main emblem. Its picture shows the arcana page and the rest of the emblems.
+ */
+export function buildLine(seat: Participant, catalog: Catalog, build: BuildView | null, text: Say): string | null {
+  const name = (kind: "spells" | "enchantments" | "items", selection: Selection) =>
+    referenceName(catalog, kind, selection, text(...UNKNOWN_REFERENCE))
+  const { held } = seatBuild(build)
+  const main = emblemSet(seat)?.main[0]
+  const said = [
+    held.length > 0 && `${text("Trang bị", "Items")}: ${held.map((built) => name("items", built.item)).join(", ")}`,
+    present(seat.spell) && `${text("Phụ trợ", "Spell")}: ${name("spells", seat.spell)}`,
+    main && `${text("Phù hiệu", "Enchantment")}: ${name("enchantments", main.selection)}`,
+  ].filter(Boolean)
+  return said.length ? said.join(". ") : null
+}
+
+/** The parts of a game and the minutes each spans. */
+export const PHASE_WORDS: Record<Phase, { name: readonly [string, string]; span: readonly [string, string] }> = {
+  EARLY: { name: ["Đầu trận", "Early game"], span: ["đến 8 phút", "to 8 min"] },
+  MIDDLE: { name: ["Giữa trận", "Mid game"], span: ["8 đến 16 phút", "8 to 16 min"] },
+  LATE: { name: ["Cuối trận", "Late game"], span: ["sau 16 phút", "after 16 min"] },
+}
+
+/** The items sold for one, in words; null where it took no other's place. */
+export function replacedWords({ replaces }: BuiltItem, catalog: Catalog, text: Say): string | null {
+  if (!replaces.length) return null
+  const names = replaces.map(({ item }) => referenceName(catalog, "items", item, text(...UNKNOWN_REFERENCE)))
+  const sold = names.join(text(" và ", " and "))
+  return text(`thay ${sold}`, `replaced ${sold}`)
+}
+
 /** What a line of the path says beside an item: its tier, what became of it, and what it came from. */
 export type PathNotes = { tier: string | null; fate: string | null; lineage: string | null }
 
@@ -93,15 +127,13 @@ export function pathNotes(step: PathStep, catalog: Catalog, text: Say): PathNote
   )
   const lineage = [
     parts.length > 0 && text(`từ ${and(parts)}`, `from ${and(parts)}`),
-    step.replaces.length > 0 &&
-      text(
-        `thay ${and(step.replaces.map(({ item }) => name(item)))}`,
-        `in place of ${and(step.replaces.map(({ item }) => name(item)))}`,
-      ),
-  ].filter((words): words is string => !!words)
+    replacedWords(step, catalog, text),
+  ]
+    .filter(Boolean)
+    .join(", ")
   return {
     tier: step.fate !== "HELD" && tier != null && tier < TOP_TIER ? text(`Cấp ${tier}`, `Tier ${tier}`) : null,
     fate,
-    lineage: lineage.length ? lineage.join(", ") : null,
+    lineage: lineage || null,
   }
 }

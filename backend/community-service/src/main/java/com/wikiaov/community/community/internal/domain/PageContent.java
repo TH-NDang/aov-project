@@ -177,6 +177,15 @@ public record PageContent(
         public Presentation {
             links = links == null ? List.of() : List.copyOf(links);
         }
+
+        public Presentation withLinks(List<Link> others) {
+            return new Presentation(biography, avatarUrl, coverUrl, others);
+        }
+    }
+
+    public PageContent withLinks(List<Link> others) {
+        return new PageContent(name, shortName, country, biography, avatarUrl, coverUrl, others, sources, history,
+                achievements, roster, personRoles, channelOrganizationId, organizationId);
     }
 
     /** The same content without a picture or cover, as editors' records of one person have none. */

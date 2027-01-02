@@ -5,6 +5,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(schema = "community", name = "report")
@@ -14,6 +15,7 @@ public class CommunityReport {
     private UUID pageId;
     private UUID postId;
     private UUID commentId;
+    private @Nullable UUID collectionId;
     private String actor;
     private String reason;
     private boolean resolved;
@@ -54,6 +56,14 @@ public class CommunityReport {
 
     public void setCommentId(UUID value) {
         this.commentId = value;
+    }
+
+    public @Nullable UUID getCollectionId() {
+        return collectionId;
+    }
+
+    public void setCollectionId(@Nullable UUID value) {
+        this.collectionId = value;
     }
 
     public String getActor() {

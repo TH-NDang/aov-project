@@ -29,4 +29,18 @@ class PlayerWordsTest {
         assertThat(PlayerWords.of(TITLE, null)).isNull();
         assertThat(PlayerWords.of(TITLE, "#AIC2026 #POVv")).isNull();
     }
+
+    @Test
+    void theTimetableOfOtherMatchesAndTheListOfGamesAreLeftOut() {
+        assertThat(PlayerWords.of("【選手視角】▎逆境看綠神！FW NAILIU 亞洲綠哥頂級操作🔥", """
+                ▎逆境看綠神！FW NAILIU 亞洲綠哥頂級操作！🔥
+
+                🌟3/6 15:00｜ONE vs. LIT
+                🌟3/6 18:00｜DCG vs. BMG
+                7月26號登入遊戲，直接免費領取凱恩的神聖等級造型！
+                #GCS2026春 #傳說對決 #SCV #POV
+                """)).isEqualTo("▎逆境看綠神！FW NAILIU 亞洲綠哥頂級操作！🔥");
+        assertThat(PlayerWords.of(TITLE, "SGP gặp FPT\n0:15 Game 1: Nakroth\n013 Game 2: Yena"))
+                .isEqualTo("SGP gặp FPT");
+    }
 }

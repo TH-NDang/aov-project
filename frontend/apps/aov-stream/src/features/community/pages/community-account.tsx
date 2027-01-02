@@ -5,7 +5,6 @@ import {
   profileKindLabels,
   type CommunityProfile,
   type NotificationKind,
-  type PageClaim,
   type PageManager,
   type PageViewer,
   type ProfilePresentation,
@@ -30,6 +29,7 @@ import { communityKeys } from "../../../lib/community-keys"
 import { signOut, useCommunitySession } from "../../../lib/stream-auth"
 import { CommunityFeed } from "../components/community-feed"
 import { AccountHistory } from "../components/account-history"
+import { AccountCollections } from "../components/member-collections"
 import { DayParts } from "../components/day-parts"
 import { FollowedEntities } from "../components/followed-entities"
 import { openSignIn, SignInBenefits } from "../../../components/community-signin"
@@ -45,6 +45,7 @@ import { ProfileFacts, profileKindEnglish, TimeAgo } from "../../../components/c
 import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
 import { AuthorMark } from "../components/post-comments"
+import { RequestList, SentChannels } from "../components/sent-requests"
 import { notificationText } from "../../../lib/notification-text"
 import { StreamHead } from "../../../components/stream-head"
 import { AccountCard } from "../components/account-card"
@@ -60,21 +61,11 @@ const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   EDITOR: ["Biên tập viên", "Editor"],
   MODERATOR: ["Kiểm duyệt viên", "Moderator"],
 }
-const claimLabels: Record<PageClaim["status"], readonly [string, string]> = {
-  PENDING: ["Đang chờ xét duyệt", "Pending review"],
-  APPROVED: ["Đã chấp thuận", "Approved"],
-  REJECTED: ["Chưa được chấp thuận", "Not approved"],
-}
-const claimMarks: Record<PageClaim["status"], StreamIconName> = {
-  PENDING: "clock",
-  APPROVED: "check",
-  REJECTED: "close",
-}
-
-type AccountTab = "profile" | "settings" | "follows" | "history" | "notifications" | "pages"
+type AccountTab = "profile" | "settings" | "collections" | "follows" | "history" | "notifications" | "pages"
 const accountTabs: [AccountTab, StreamIconName, readonly [string, string]][] = [
   ["profile", "user", ["Hồ sơ", "Profile"]],
   ["settings", "sliders", ["Cài đặt", "Settings"]],
+  ["collections", "layers", ["Bộ sưu tập", "Collections"]],
   ["follows", "heart", ["Đang theo dõi", "Following"]],
   ["history", "eye", ["Đã xem", "History"]],
   ["notifications", "bell", ["Thông báo", "Notifications"]],
@@ -164,6 +155,8 @@ export function CommunityAccount() {
             <div className="ac-main">
               {tab === "settings" ? (
                 <AccountSettings />
+              ) : tab === "collections" ? (
+                <AccountCollections />
               ) : tab === "follows" ? (
                 <>
                   <FollowedPages />
@@ -265,6 +258,8 @@ const noteMarks: Record<NotificationKind, [StreamIconName, "accent" | "live" | "
   REPORT_RESOLVED: ["flag", "plain"],
   PAGE_CLAIM_APPROVED: ["shield", "good"],
   PAGE_CLAIM_REJECTED: ["shield", "warn"],
+  CHANNEL_SUGGESTION_APPROVED: ["play", "good"],
+  CHANNEL_SUGGESTION_REJECTED: ["play", "warn"],
   PAGE_OWNERSHIP_RECEIVED: ["building", "good"],
   PAGE_MEMBERSHIP_REVOKED: ["ban", "warn"],
 }
@@ -318,7 +313,10 @@ function NotificationInbox() {
                     <StreamIcon name={icon} size={16} />
                   </span>
                   <span className="ac-note-words">
-                    <Link to={`/pages/${item.pageId}`} onClick={() => !item.read && read.one.mutate(item.id)}>
+                    <Link
+                      to={item.pageId ? `/pages/${item.pageId}` : "/account?tab=pages"}
+                      onClick={() => !item.read && read.one.mutate(item.id)}
+                    >
                       {!item.read && <span className="sr-only">{text("Chưa đọc: ", "Unread: ")}</span>}
                       {notificationText(item, text)}
                     </Link>
@@ -422,31 +420,16 @@ function ManagedPages() {
         {claims.isError && <p className="cp-error">{claims.error.message}</p>}
         {claims.data &&
           (claims.data.length ? (
-            <ol className="ac-claims">
-              {claims.data.map((claim) => (
-                <li key={claim.id} className="ac-claim" data-status={claim.status}>
-                  <span className="ac-claim-mark" aria-hidden="true">
-                    <StreamIcon name={claimMarks[claim.status]} size={15} />
-                  </span>
-                  <span className="ac-claim-words">
-                    <Link to={`/pages/${claim.pageId}`}>{claim.pageName}</Link>
-                    <small>
-                      <TimeAgo value={claim.createdAt} />
-                    </small>
-                    {claim.resolution && <q>{claim.resolution}</q>}
-                  </span>
-                  <span className="cp-badge" data-status={claim.status}>
-                    {text(...claimLabels[claim.status])}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <RequestList
+              requests={claims.data.map((claim) => ({ ...claim, name: claim.pageName, page: claim.pageId }))}
+            />
           ) : (
             <div className="ac-blank" data-size="small">
               <p>{text("Bạn chưa gửi yêu cầu nào.", "You have not sent any requests yet.")}</p>
             </div>
           ))}
       </section>
+      <SentChannels />
     </div>
   )
 }

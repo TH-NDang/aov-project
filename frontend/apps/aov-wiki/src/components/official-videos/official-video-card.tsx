@@ -9,6 +9,7 @@ import {
   publishedAgo,
   type LibraryVideo,
 } from "@aov/ui/lib/video-library"
+import { playerViewTitle } from "@aov/ui/lib/player-view"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { OutdatedMark } from "../videos/outdated-mark"
 import { WikiIcon } from "../wiki-icon"
@@ -37,6 +38,7 @@ const MISSING_STILL_WIDTH = 120
 
 /**
  * A long video: the wide still with its length and the heroes it names, then the title and a line of where it is from.
+ * One that follows a player through a match is named by both, in the reader's language, over the channel's own title.
  * `showCategory` labels it in a list that mixes categories. As a `row` it is a line of a list on a phone: the still on
  * the left, the words beside it.
  */
@@ -76,6 +78,8 @@ export function OfficialVideoCard({
     (game && from
       ? text(`Ván ${game.number}, từ ${from}`, `Game ${game.number}, from ${from}`)
       : showCategory && libraryCategoryName(video.category, locale))
+  const named = playerViewTitle(video, locale)
+  const channels = new Set(video.versions.map((version) => version.channel.id)).size
   return (
     <button
       type="button"
@@ -94,9 +98,19 @@ export function OfficialVideoCard({
           <WikiIcon name="play" size={18} />
         </span>
       </span>
-      <span className="wiki-ov-card-title">{libraryTitle(video)}</span>
+      <span className="wiki-ov-card-title">{named ?? libraryTitle(video)}</span>
       <span className="wiki-ov-card-meta">
-        <span className="wiki-ov-card-channel">{video.channel.title}</span>
+        {named && (
+          <span className="wiki-ov-card-own" lang={video.channel.locale}>
+            {libraryTitle(video)}
+          </span>
+        )}
+        <span className="wiki-ov-card-channel">
+          <span>{video.channel.title}</span>
+          {channels > 0 && (
+            <small>{text(`+${channels} kênh`, `+${channels} ${channels === 1 ? "channel" : "channels"}`)}</small>
+          )}
+        </span>
         <MetaFacts
           oneLine
           facts={[
@@ -148,7 +162,7 @@ export function OfficialShortCard({
             <OutdatedMark />
           </span>
         )}
-        <span className="wiki-ov-short-title">{libraryTitle(video)}</span>
+        <span className="wiki-ov-short-title">{playerViewTitle(video, locale) ?? libraryTitle(video)}</span>
         {views && <span className="wiki-ov-short-views">{views}</span>}
       </span>
     </button>

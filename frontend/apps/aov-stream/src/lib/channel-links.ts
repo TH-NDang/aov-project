@@ -60,6 +60,26 @@ export function isYouTubeChannel(url: string) {
   return !RESERVED.has(first.toLowerCase()) && NAME.test(first)
 }
 
+/** Links YouTube shares a video or a playlist by, which people send when they mean its channel. */
+const isVideoLink = (url: string) =>
+  /^https?:\/\/(youtu\.be\/|((www|m)\.)?youtube\.com\/(watch|shorts|live|embed|playlist)\b)/i.test(url)
+
+/**
+ * The channel a reader typed or pasted: a link, with or without `https://`, or only the `@handle`. `null` while nothing
+ * is written; `video` when it is the link of a video, which says nothing of its channel.
+ */
+export function typedChannel(typed: string): { url: string } | { problem: "video" | "other" } | null {
+  const value = typed.trim()
+  if (!value) return null
+  const url = value.startsWith("@")
+    ? `https://www.youtube.com/${value}`
+    : /^https?:\/\//i.test(value)
+      ? value
+      : `https://${value}`
+  if (isYouTubeChannel(url)) return { url }
+  return { problem: isVideoLink(url) ? "video" : "other" }
+}
+
 /** The channel a page shows as its own: the first of its links that names one, the same link the service picks. */
 export const channelLinkOf = (profile: CommunityProfile | null | undefined): ProfileLink | null =>
   profile?.content?.links.find((link) => isYouTubeChannel(link.url)) ?? null

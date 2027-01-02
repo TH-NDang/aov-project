@@ -4,20 +4,19 @@ import { isUnseen, type SeenPages } from "../../../lib/seen-pages.ts"
 
 /** Posts between two videos of the official channels, so what people write leads. */
 const POSTS_BETWEEN = 4
-/** Creators whose newest video the feed shows, one each. */
-const CREATORS = 12
 const DAY = 86_400_000
 
 export type FeedEntry = { kind: "post"; item: FeedPost } | { kind: "video"; video: FeedVideo }
 /** A row of the list with a name of its own. */
-export type FeedRow = "shorts" | "creators" | "regions"
+export type FeedRow = "shorts" | "creators" | "players" | "regions"
 export type FeedPart = FeedEntry | { kind: "row"; row: FeedRow }
 
 /** How many entries stand over each row. The places never change, so neither many posts nor none move a row. */
 export const FEED_ROWS: readonly (readonly [over: number, row: FeedRow])[] = [
   [2, "creators"],
   [4, "shorts"],
-  [7, "regions"],
+  [6, "players"],
+  [8, "regions"],
 ]
 
 /** The rows that stand beside the list instead where there is a column for them. */
@@ -64,10 +63,6 @@ export function withRows(entries: readonly FeedEntry[], rows = FEED_ROWS): FeedP
   })
   return [...parts, ...rows.slice(next).map(([, row]) => ({ kind: "row" as const, row }))]
 }
-
-/** The newest video of each creator, those who put one out last first. */
-export const creatorsNewest = (videos: readonly FeedVideo[]) =>
-  distinct(videos, (video) => video.channel.id).slice(0, CREATORS)
 
 /** Whether something was posted or published within the last day. */
 export const isNew = (latestAt: string, now = Date.now()) => now - Date.parse(latestAt) < DAY

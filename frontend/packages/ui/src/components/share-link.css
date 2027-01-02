@@ -2,8 +2,12 @@
  * The share panel (share-link.tsx): the link's preview as a chat app draws it, then the ways to pass it on.
  * Colours come from the app's tokens; Stream's own names win where it has them, as in the bottom sheet.
  */
-/* A panel taller than the room by its button scrolls inside the window rather than running off it. */
+/*
+ * A panel taller than the room by its button scrolls inside the window rather than running off it. It opens over the
+ * card that holds its button, such as the card of one player.
+ */
 .aov-share[data-slot="popover-content"] {
+  z-index: 65;
   width: min(380px, calc(100vw - 24px));
   max-height: var(--radix-popover-content-available-height);
   overflow-y: auto;
@@ -18,6 +22,46 @@
 .aov-share-panel {
   display: grid;
   gap: 12px;
+}
+
+/* What of the page is shared: one row that scrolls sideways where the names do not fit, the chosen one filled. */
+.aov-share-choices {
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px 12px;
+  overflow-x: auto;
+  padding: 2px 12px;
+  scrollbar-width: none;
+}
+.aov-share-choices button {
+  flex: 0 0 auto;
+  height: 32px;
+  border: 1px solid var(--hub-border, var(--aov-line));
+  border-radius: 999px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--hub-text-soft, var(--aov-text-soft));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aov-share-choices button:hover {
+  border-color: var(--hub-border-strong, var(--aov-line-strong));
+  color: var(--hub-text, var(--aov-text));
+}
+.aov-share-choices button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--hub-text, var(--aov-text));
+  color: var(--hub-surface, var(--aov-popover));
+}
+@media (hover: none) {
+  .aov-share-choices button {
+    height: 40px;
+    padding-inline: 14px;
+  }
 }
 
 /* A plain card with even corners, picture on top, as Messenger, Zalo and Discord show a link. */
@@ -156,6 +200,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.aov-share-choices button:focus-visible,
 .aov-share-targets a:focus-visible,
 .aov-share-targets button:focus-visible,
 .aov-share-copy:focus-visible {

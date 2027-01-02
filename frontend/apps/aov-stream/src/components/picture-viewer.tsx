@@ -16,11 +16,15 @@ const PULL_TO_CLOSE = 110
 export function PictureViewer({
   urls,
   alt,
+  captions,
   at,
   onClose,
 }: {
   urls: string[]
+  /** What they all belong to. */
   alt: string
+  /** What each says of itself, in the order of `urls`; one without keeps `alt`. */
+  captions?: readonly (string | null)[]
   /** The picture it opens at. */
   at: number
   onClose: () => void
@@ -102,7 +106,7 @@ export function PictureViewer({
             {index + 1} / {urls.length}
           </span>
         )}
-        <span className="pv-title">{alt}</span>
+        <span className="pv-title">{captions?.[index] || alt}</span>
         <button type="button" className="pv-button pv-close" aria-label={text("Đóng", "Close")} onClick={close}>
           <StreamIcon name="close" size={22} />
         </button>

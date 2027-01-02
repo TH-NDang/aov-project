@@ -1,5 +1,5 @@
 import type { PageSlice } from "@/lib/hero-types"
-import type { LibraryCategory, LibraryForm, LibraryStatus } from "@aov/ui/lib/video-library"
+import type { LibraryCategory, LibraryForm, LibraryPlayerMatch, LibraryStatus } from "@aov/ui/lib/video-library"
 import { communityRequest } from "@/app/auth/session"
 import type { Request } from "@/lib/api/publishing-api"
 
@@ -24,6 +24,12 @@ export interface ChannelVideo {
   channelId: string
   channelTitle: string
   createdAt: string
+  /** It follows a player through a match (ADR-111). */
+  playerView: boolean
+  /** The player and, once it is certain, the match the service linked it to. */
+  playerMatch: LibraryPlayerMatch | null
+  /** An editor took the link away; the service does not look for another one. */
+  matchByEditor: boolean
 }
 
 export interface ChannelCounts {
@@ -47,6 +53,8 @@ export interface LibraryChannelState {
   locale: string
   enabled: boolean
   autoPublish: boolean
+  /** What is taken of the channel: all of it, or only the videos that follow a player through a match. */
+  scope: "ALL" | "PLAYER_VIEW"
   videosDone: boolean
   shortsDone: boolean
   checkedAt: string | null
@@ -69,8 +77,10 @@ export interface ChannelVideoEdit {
   category?: LibraryCategory
   heroIds?: string[]
   status?: LibraryStatus
-  /** Hands the category and the heroes back to the reading of the title. */
+  /** Hands the category and the heroes back to the reading of the title, and the match back to the service. */
   automatic?: boolean
+  /** The video is not of the player or the match it was linked to. */
+  unlinked?: boolean
 }
 
 export interface SyncReport {

@@ -54,6 +54,7 @@ export function Tip({
   side = "top",
   align = "center",
   disabled = false,
+  quiet = false,
   hold = false,
   className,
   children,
@@ -67,6 +68,8 @@ export function Tip({
   align?: "start" | "center" | "end"
   /** Leaves the element as it is, for one whose own words already say it. */
   disabled?: boolean
+  /** Keeps the card shut for now, as over what a press on the element has opened. */
+  quiet?: boolean
   /** Opens under a finger held on the element too. */
   hold?: boolean
   /** A card of another shape, such as the long form of a short one. */
@@ -116,7 +119,7 @@ export function Tip({
   return (
     // The card holds nothing to press, so it goes as soon as the pointer leaves the element instead of lingering over
     // its neighbours while the pointer heads its way.
-    <Tooltip open={open} onOpenChange={(next) => setOpen(shows(next))} disableHoverableContent>
+    <Tooltip open={open && !quiet} onOpenChange={(next) => setOpen(shows(next))} disableHoverableContent>
       <TooltipTrigger
         asChild
         ref={trigger}

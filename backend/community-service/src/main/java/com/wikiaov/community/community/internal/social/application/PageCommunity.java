@@ -5,6 +5,7 @@ import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
 import com.wikiaov.community.community.internal.application.PageViews.Liking;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.Report;
+import com.wikiaov.community.community.internal.collections.persistence.MemberCollectionRepository;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent;
@@ -66,11 +67,13 @@ public class PageCommunity {
     private final CommunityMembers members;
     private final PostSubjects subjects;
     private final PostViewCountRepository viewCounts;
+    private final MemberCollectionRepository collections;
 
     public PageCommunity(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
             PageFollowRepository follows, PostLikeRepository likes, CommunityReportRepository reports,
             PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets,
-            CommunityMembers members, PostSubjects subjects, PostViewCountRepository viewCounts) {
+            CommunityMembers members, PostSubjects subjects, PostViewCountRepository viewCounts,
+            MemberCollectionRepository collections) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -83,6 +86,7 @@ public class PageCommunity {
         this.members = members;
         this.subjects = subjects;
         this.viewCounts = viewCounts;
+        this.collections = collections;
     }
 
     @Transactional(readOnly = true)
@@ -342,12 +346,19 @@ public class PageCommunity {
     private Report view(CommunityReport row) {
         var comment = row.getCommentId() == null ? null : comments.findById(row.getCommentId()).orElse(null);
         var post = comment != null || row.getPostId() == null ? null : posts.findById(row.getPostId()).orElse(null);
+        var collection = row.getCollectionId() == null
+                ? null
+                : collections.findById(row.getCollectionId()).orElse(null);
         String author = comment != null ? comment.getAuthorName() : post != null ? post.getAuthorName() : null;
         String content = comment != null ? comment.getBody() : post != null ? post.getBody() : "";
+        if (collection != null) {
+            author = members.nameOf(collection.getActor());
+            content = collection.words();
+        }
 
         return new Report(row.getId(), row.getPageId(),
                 row.getPageId() == null ? null : access.read(row.getPageId()).getContent().name(), row.getPostId(),
-                row.getCommentId(), author, row.getReason(), content, row.getCreatedAt());
+                row.getCommentId(), row.getCollectionId(), author, row.getReason(), content, row.getCreatedAt());
     }
 
     public void hide(UUID pageId, UUID postId, UUID commentId, boolean hidden) {
@@ -396,6 +407,9 @@ public class PageCommunity {
                 hideMemberContent(row.getPostId(), row.getCommentId());
             }
         }
+        if (hide && row.getCollectionId() != null) {
+            collections.lock(row.getCollectionId()).orElseThrow(PageAccess::missing).hide();
+        }
         row.setResolved(true);
         row.setResolution(resolution);
         if (pageId != null) {
@@ -429,15 +443,16 @@ public class PageCommunity {
     }
 
     /**
-     * The posts of {@code ids} that readers still see, by their ids, as {@code actor} reads them; hidden ones and those
-     * of a withdrawn page are left out.
+     * The posts of {@code ids} that {@code actor}, null for a guest, still sees, by their ids: the published ones and
+     * their own drafts. Hidden ones and those of a withdrawn page are left out.
      */
     @Transactional(readOnly = true)
-    public Map<UUID, FeedPost> shown(Collection<UUID> ids, CommunityActor actor) {
+    public Map<UUID, FeedPost> shown(Collection<UUID> ids, @Nullable CommunityActor actor) {
         if (ids.isEmpty()) {
             return Map.of();
         }
-        var rows = posts.findAllById(ids).stream().filter(row -> row.getStatus() == PostStatus.PUBLISHED).toList();
+        var rows = posts.findAllById(ids).stream().filter(row -> row.getStatus() == PostStatus.PUBLISHED
+                || row.getStatus() == PostStatus.DRAFT && actor != null && actor.key().equals(row.getActor())).toList();
         return feedView(new PageImpl<>(rows), actor).items().stream()
                 .collect(Collectors.toMap(item -> item.post().id(), Function.identity()));
     }

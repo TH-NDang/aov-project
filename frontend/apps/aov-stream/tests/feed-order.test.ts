@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { ActivePage, FeedPost, FeedVideo } from "@aov/community-contracts"
 import {
-  creatorsNewest,
   feedEntries,
   isNew,
   pagesRow,
@@ -56,28 +55,19 @@ test("a post or a video that a newer one pushed onto the next page is shown once
 test("each row keeps its place under the same number of entries, whatever they are", () => {
   const places = (entries: ReturnType<typeof feedEntries>) => {
     const parts = names(withRows(entries))
-    return ["creators", "shorts", "regions"].map((row) => parts.indexOf(row))
+    return ["creators", "shorts", "players", "regions"].map((row) => parts.indexOf(row))
   }
-  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [2, 5, 9])
-  assert.deepEqual(places(feedEntries([], true, [[..."abcdefghi"].map((id) => video(id))])), [2, 5, 9])
+  assert.deepEqual(places(feedEntries(posts(9), true, [videos])), [2, 5, 8, 11])
+  assert.deepEqual(places(feedEntries([], true, [[..."abcdefghi"].map((id) => video(id))])), [2, 5, 8, 11])
 })
 
 test("rows the feed is too short for end it, in their order", () => {
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []))), [
     ...["post 1", "post 2"],
-    ...["creators", "shorts", "regions"],
+    ...["creators", "shorts", "players", "regions"],
   ])
-  assert.deepEqual(names(withRows([])), ["creators", "shorts", "regions"])
+  assert.deepEqual(names(withRows([])), ["creators", "shorts", "players", "regions"])
   assert.deepEqual(names(withRows(feedEntries(posts(2), true, []), [[1, "shorts"]])), ["post 1", "shorts", "post 2"])
-})
-
-test("each creator is shown once, by the video they put out last, twelve of them at most", () => {
-  const uploads = ["a", "b", "a", "c"].map((channel, at) => video(`${channel}${at}`, channel))
-  assert.deepEqual(
-    creatorsNewest(uploads).map(({ id }) => id),
-    ["a0", "b1", "c3"],
-  )
-  assert.equal(creatorsNewest([..."abcdefghijklmno"].map((channel) => video(channel, channel))).length, 12)
 })
 
 test("a page is ringed for a day after it posted", () => {

@@ -26,7 +26,8 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
      * Pages by kind, personnel role and owner, with a search over the name, short name and code a reader sees, the
      * published one or, for {@code published} false, the draft. The search is folded and read word by word
      * ({@code search_rank} of V065): the closest match comes first, then the name with the fewest words, then the
-     * page changed last. Native: matches the personnel roles inside the jsonb documents.
+     * page changed last. {@code channel} keeps the pages with a link to YouTube. Native: matches the personnel roles and
+     * links inside the jsonb documents.
      */
     @Query(value = """
         SELECT p.* FROM community.page p
@@ -39,6 +40,8 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
             (CASE WHEN :published THEN published_content ELSE content END)->'personRoles', string_to_array(:roles, ','))))
           AND m.match < 6
           AND (:organizationId = '' OR (CASE WHEN :published THEN published_content ELSE content END)->>'organizationId' = :organizationId)
+          AND (:channel = false OR jsonb_path_exists(CASE WHEN :published THEN published_content ELSE content END,
+            '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")'))
         ORDER BY m.match,
                  CASE WHEN :query = '' THEN 0
                       ELSE tournament.name_words((CASE WHEN :published THEN published_content ELSE content END)->>'name') END,
@@ -53,9 +56,11 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
           AND tournament.search_rank(tournament.search_key(:query),
             CASE WHEN :published THEN p.published_search_names ELSE p.search_names END) < 6
           AND (:organizationId = '' OR (CASE WHEN :published THEN published_content ELSE content END)->>'organizationId' = :organizationId)
+          AND (:channel = false OR jsonb_path_exists(CASE WHEN :published THEN published_content ELSE content END,
+            '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")'))
         """, nativeQuery = true)
     Page<PageRecord> search(String kind, Collection<String> individuals, String query, String roles,
-            String organizationId, boolean published, Pageable pageable);
+            String organizationId, boolean channel, boolean published, Pageable pageable);
 
     /**
      * Admin directory listing: drafts included, with the country, identity and ordering a directory asks for; a
@@ -313,6 +318,21 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
         ) pairs
         """, nativeQuery = true)
     List<String> allMedia();
+
+    /**
+     * Pages whose draft or published links lead to YouTube, those in the trash left out. Native: matches the links
+     * inside the jsonb documents.
+     */
+    @Query(value = """
+        SELECT * FROM community.page p
+        WHERE (jsonb_path_exists(content, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")')
+            OR jsonb_path_exists(published_content, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")')
+            OR jsonb_path_exists(presentation, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")'))
+          AND NOT EXISTS (SELECT 1 FROM tournament.trashed_identity trashed
+                          WHERE trashed.kind = p.kind AND trashed.id = p.entity_id)
+        ORDER BY published_content IS NULL, updated_at DESC, id
+        """, nativeQuery = true)
+    List<PageRecord> linkingYouTube();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PageRecord p where p.id = :id")

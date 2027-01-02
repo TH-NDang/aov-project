@@ -107,7 +107,7 @@ public class PageProfiles {
 
     @Transactional(readOnly = true)
     public PageSlice<Profile> list(String kind, String query, String personRole, @Nullable UUID organizationId,
-            int page, int size, boolean admin) {
+            boolean channel, int page, int size, boolean admin) {
         if (admin && !CommunityActor.require().capabilities().contains("tournament:read")) {
             throw PageAccess.forbidden();
         }
@@ -116,8 +116,9 @@ public class PageProfiles {
             throw PageChecks.invalid("Search is too long.");
         }
         String roles = PageChecks.personRoleFilter(personRole);
-        return PageSlice.from(pages.search(name(filter), INDIVIDUALS, query, roles, owner(organizationId), !admin,
-                paging(page, size)).map(row -> view(row, admin)));
+        return PageSlice
+                .from(pages.search(name(filter), INDIVIDUALS, query, roles, owner(organizationId), channel, !admin,
+                        paging(page, size)).map(row -> view(row, admin)));
     }
 
     /** The owning organization a list keeps to, as native SQL binds it; empty keeps every page. */

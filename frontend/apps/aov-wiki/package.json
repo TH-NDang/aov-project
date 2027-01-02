@@ -8,6 +8,7 @@
     "dev": "vite --port 5173 --strictPort",
     "build": "tsc -p tsconfig.json && vite build && pnpm run site-cards",
     "site-cards": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/site-cards.mts",
+    "share-cards": "node --env-file=scripts/share-local.env --experimental-strip-types --disable-warning=ExperimentalWarning scripts/share-server.mts",
     "prerender": "node --experimental-strip-types scripts/prerender.mts",
     "preview": "vite preview --port 5173 --strictPort",
     "typecheck": "tsc -p tsconfig.json && tsc -p lint/tsconfig.json",

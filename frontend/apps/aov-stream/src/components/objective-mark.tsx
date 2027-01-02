@@ -2,9 +2,10 @@ import type { CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { ObjectiveKind, Side } from "@aov/community-contracts"
 import { MapGlyph } from "@aov/ui/components/battle-map-glyph"
-import { grownAt, OBJECTIVE_GLYPHS, objectiveIcons } from "@aov/ui/lib/battle-map"
+import { OBJECTIVE_GLYPHS, objectiveIcons } from "@aov/ui/lib/battle-map"
 import { placeIcons, type FightPlace } from "@aov/ui/lib/fight-places"
-import { battleMapQuery, TOURNAMENT_MODE } from "../lib/battle-map-api"
+import { battleMapQuery } from "../lib/battle-map-api"
+import { grownOn, TOURNAMENT_MODE } from "../lib/tournament-map"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import "./objective-mark.css"
@@ -53,17 +54,14 @@ export function ObjectiveMark({
 /** Whether Caesar or the dragon taken at a second of its game had grown, from when the map says it grows. */
 export function useGrown() {
   const map = useTournamentMap()
-  const content = map.data?.content
-  return (objective: string, at: number | null | undefined) => {
-    const from = grownAt(objective, content)
-    return at != null && from != null && at >= from
-  }
+  return grownOn(map.data?.content)
 }
 
 /** What an objective is called, as a chip names it. */
 const NOUNS: Record<ObjectiveKind, readonly [string, string]> = {
   DARK_SLAYER: ["Caesar", "Dark Slayer"],
   ABYSSAL_DRAGON: ["Rồng", "Abyssal Dragon"],
+  BOSS: ["Boss", "Boss"],
   TURRET: ["Trụ", "Tower"],
   BASE: ["Nhà chính", "Base"],
   OTHER: ["Mục tiêu", "Objective"],

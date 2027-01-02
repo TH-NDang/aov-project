@@ -89,6 +89,15 @@ public record ChannelAddress(
         return new ChannelAddress(Kind.valueOf(key.substring(0, split)), key.substring(split + 1));
     }
 
+    /** The channel's address on YouTube, without what a shared link carries beside it. */
+    public String url() {
+        return "https://www.youtube.com/" + switch (kind) {
+            case ID -> "channel/";
+            case HANDLE -> "@";
+            case USERNAME -> "user/";
+        } + value;
+    }
+
     /** Handles and user names are case-insensitive on YouTube, so one channel keeps one key in a cache. */
     public String key() {
         return kind.name() + ":" + (kind == Kind.ID ? value : value.toLowerCase(Locale.ROOT));

@@ -86,9 +86,23 @@
   color: var(--aov-muted);
 }
 .wiki-ov-card-channel {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  white-space: nowrap;
+}
+.wiki-ov-card-channel > span,
+.wiki-ov-card-own {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* How many other channels have the same player in the same match. */
+.wiki-ov-card-channel > small {
+  flex: none;
+  color: var(--aov-text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 /* A line of a list on a phone: the still on the left, title and where it is from beside it. */
