@@ -106,7 +106,7 @@ export function PatchTabs({ title, tabs }: { title: string; tabs: readonly Patch
       <div ref={bar} className="wiki-patch-tabs" data-under-header>
         <nav aria-label={text("Trong bản cập nhật này", "In this update")}>
           <SlideRow as="ul" chosen={`${open} ${tabs.length}`} trackRef={row} row={{ className: "wiki-patch-tabs-row" }}>
-            <li className="open-tabs-mark" aria-hidden="true" />
+            <li className="wiki-patch-tabs-mark open-tabs-mark" aria-hidden="true" />
             <li>
               <PlaceLink place={null} aria-current={open === null ? "true" : undefined}>
                 <WikiIcon name="sections" size={size} />

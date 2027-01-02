@@ -372,18 +372,21 @@ button:disabled {
   height: 32px;
   border-radius: var(--hub-radius-sm);
 }
-/* The sections as tabs: the one you are in takes the full text colour over a short accent bar at the foot of the bar. */
+/*
+ * The sections as tabs: the one you are in opens into the page, as tabs do everywhere (open-tabs.css). Its frame takes
+ * the page's ground and the bar's own line, which it covers at the foot.
+ */
 .hub-topnav {
+  isolation: isolate;
   display: flex;
   align-self: stretch;
-  gap: 4px;
 }
 .hub-topnav > a {
   position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 12px;
+  padding: 0 14px;
   color: var(--hub-muted);
   font-size: 14px;
   font-weight: 600;
@@ -394,14 +397,14 @@ button:disabled {
 .hub-topnav > a[aria-current] {
   color: var(--hub-text);
 }
-.hub-topnav > a[aria-current]::after {
+.hub-topnav > a[aria-current]::before {
   content: "";
   position: absolute;
-  right: 12px;
-  bottom: 0;
-  left: 12px;
-  height: 3px;
-  background: var(--hub-accent);
+  z-index: -1;
+  inset: 8px 0 -1px;
+  border: 1px solid var(--open-tabs-line);
+  border-bottom: 0;
+  background: var(--hub-bg);
 }
 .hub-topbar-actions {
   display: flex;

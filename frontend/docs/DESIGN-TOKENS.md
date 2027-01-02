@@ -19,7 +19,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   màu mực (`--hub-action`), xem bên dưới.
 - Stream đơn sắc (chủ dự án, 20/12/2026: "không quá tím, dùng đơn sắc, chỗ cần nhất thì nhấn ở chữ, icon hoặc màu
   nhẹ"): nền, thẻ, đường kẻ và chữ là xám trung tính không ánh màu (`--aov-stream-night`, `-dusk`, `-graphite`,
-  `-grey`, `-mist`, `-ink`, `-snow`). Màu nhấn chỉ mang nghĩa "đang chọn" (chip, tab, bộ lọc, mục đang ở) và vài dấu
+  `-grey`, `-mist`, `-ink`, `-snow`). Màu nhấn chỉ mang nghĩa "đang chọn" (chip, bộ lọc, mục đang ở) và vài dấu
   cần nhất (ghim, đang cấm chọn, mốc giờ bấm được, theo dõi), dưới dạng màu chữ, icon, vạch mảnh, viền nhạt
   `--hub-accent-border` hoặc nền nhạt `--hub-accent-soft`; không tô đặc khối màu nhấn. Nút chính duy nhất (gửi, theo dõi,
   đăng, xem) tô đặc `--hub-action`: đen ở giao diện sáng, trắng ở giao diện tối, chữ `--hub-on-action`; thành phần dùng
@@ -136,15 +136,15 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Trang Giải đấu và Hệ thống giải của Stream không dùng đường kẻ để phân mục (chủ dự án, 24/12/2026): mỗi nhóm (một ngày
   đấu, một nhóm giải) là một khung nền `--panel` có dải tên nền `--panel-head`; bên trong chỉ ngăn bằng khoảng trống. Trên
   điện thoại khung chạy sát hai mép.
-- Trên Wiki mọi đường viền chỉ một màu xám (chủ dự án, 29/11/2026): viền, vòng chọn, vành khung game, đường kẻ, gạch
-  chân tab và vòng focus lấy một trong ba mức khai báo ở `apps/aov-wiki/src/wiki.css`: `--wiki-edge` (cùng độ sáng
+- Trên Wiki mọi đường viền chỉ một màu xám (chủ dự án, 29/11/2026): viền, vòng chọn, vành khung game, đường kẻ và
+  vòng focus lấy một trong ba mức khai báo ở `apps/aov-wiki/src/wiki.css`: `--wiki-edge` (cùng độ sáng
   với màu vàng, nên viền giữ độ nặng), `--wiki-edge-bright` (mục đang chọn, focus bằng bàn phím) và `--wiki-edge-dark`
   (mặt tối của khung). Màu vẫn nằm ở chữ, dấu, nền nhạt và ảnh: thẻ đang chọn có viền xám sáng trên nền vàng rất nhạt,
   hệ phù hiệu hay loại thay đổi tô màu ở chữ và nền chứ không ở viền. Không có quầng sáng màu quanh viền. Ngoại lệ là
   dữ liệu game vẽ thành viền: màu hai phe và đường đi trên bản đồ, màu giá tướng trong Cờ Liên Quân, màu đá. Phần dùng
   chung của `@aov/ui` nhận màu viền qua `--warehouse-edge` (kho đồ) và `--public-edge`, `--public-edge-bright`
   (menu tài khoản, nút lọc và tab compact, vòng focus); Admin và Stream không đặt các biến này nên giữ màu nhấn.
-- Màu vàng trên Wiki chỉ mang một trong ba nghĩa (chủ dự án, 19/12/2026): thứ đang chọn (trang, tab, chip, bộ lọc,
+- Màu vàng trên Wiki chỉ mang một trong ba nghĩa (chủ dự án, 19/12/2026): thứ đang chọn (trang, chip, bộ lọc,
   mục đang mở: chữ hoặc dấu vàng trên nền vàng rất nhạt), nút chính duy nhất của một biểu mẫu hay hộp thoại, và giá
   bằng vàng trong game. Mọi thứ khác là xám: liên kết và nút chữ dùng chữ sáng (`--aov-text`, gạch chân khi rê chuột),
   biểu tượng nhỏ `--aov-muted`, nhãn `--aov-text-soft`, số liệu `--aov-text`, vòng focus `--wiki-edge-bright`. Không có
@@ -189,9 +189,14 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Chip cao 32px, bo tròn (Stream và Wiki: vuông góc); chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
   trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
 - Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) là một khung vuông góc, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
-  viền; thanh đổi thứ tự hay số đo (`ChoiceWords`) là chữ, mục đang dùng có vạch `--hub-accent` 2px bên dưới. Hai loại không
-  thay chỗ nhau.
-- Tab là tab gạch chân trên một hàng; trên compact hàng tab cuộn ngang, không xuống dòng.
+  viền.
+- Tab đang mở liền với nội dung của nó (chủ dự án, 02/01/2027, chọn trong bốn kiểu, thay cho gạch chân): một đường mảnh
+  chạy dọc chân hàng tab, đi vòng lên quanh tab đang mở rồi xuống, nên giữa tab và nội dung không có vạch. Chữ của tab
+  đang mở chỉ sáng hơn, không đổi màu. Wiki và Stream dùng chung `.open-tabs` trong
+  `packages/ui/src/styles/open-tabs.css` (màu đường là `--open-tabs-line`; hàng đứng trên nền khác nền nội dung thì đặt
+  `--open-tabs-ground`); hàng có khung trượt từ tab này sang tab kia dùng `.open-tabs-mark`. Trong tab cách mép 14px.
+  Hàng tab không có đường chân riêng, không đặt gạch chân. Admin còn dùng gạch chân (`tab-line`). Trên compact hàng tab
+  cuộn ngang, không xuống dòng, tab đầu thẳng mép với các thẻ bên dưới.
 - Vùng bấm cao tối thiểu 36px, nên 40px trên compact. Ô nhập trên điện thoại dùng chữ 16px. Mọi thứ bấm được giữ viền
   focus nhìn thấy được khi dùng bàn phím; trên Stream thứ nhận tiêu điểm dừng dưới các thanh đang ghim (`--hub-stack`,
   trên compact gồm cả hàng tab ghim của giải và hồ sơ).

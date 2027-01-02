@@ -5,7 +5,8 @@
  *
  * `.open-tabs` is the row; its chosen child is told by `aria-current`, `aria-selected` or `aria-pressed`. A row whose
  * mark is an element that glides gives that element `.open-tabs-mark` instead. The chosen tab draws the whole line by
- * itself and the row cuts it at its ends, so it lies on any ground; the row needs no foot line of its own.
+ * itself and the row cuts it at its ends, so it lies on any ground; the row needs no foot line of its own. A row whose
+ * own ground differs from that of its content gives the content's as `--open-tabs-ground`.
  */
 @layer components {
   .open-tabs {
@@ -14,14 +15,17 @@
   .open-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]),
   .open-tabs-mark {
     position: relative;
+    isolation: isolate;
   }
   .open-tabs > :is([aria-current], [aria-selected="true"], [aria-pressed="true"])::before,
   .open-tabs-mark::before {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0;
     border: 1px solid var(--open-tabs-line);
     border-bottom: 0;
+    background: var(--open-tabs-ground, none);
     pointer-events: none;
   }
   /* The foot line on both sides: a border image may reach past its box without making the row scroll. */

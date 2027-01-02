@@ -1,4 +1,4 @@
-/* The games of a video without times, across the whole bar; a row that is too long scrolls sideways. */
+/* The games of a video without times, across the whole bar, the one shown framed (open-tabs.css); a long row scrolls. */
 .tn-story-tabs {
   --stream-image-size: 24px;
   --stream-image-radius: var(--aov-radius-control);
@@ -60,15 +60,6 @@
   background: rgb(255 255 255 / 8%);
   color: var(--hub-text);
 }
-.tn-story-tabs > button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: var(--hub-accent);
-}
 /* Narrow enough that a part of the next game shows at the edge of a phone. */
 .tn-story-tabs[data-phone] {
   --stream-image-size: 20px;
@@ -84,10 +75,4 @@
   min-width: max-content;
   gap: 8px;
   padding-inline: 14px;
-}
-@media (forced-colors: active) {
-  .tn-story-tabs > button[aria-selected="true"]::after {
-    background: Highlight;
-    forced-color-adjust: none;
-  }
 }

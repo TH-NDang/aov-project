@@ -1,6 +1,6 @@
 /*
  * The loadout board: what is about the whole build (build-lead.css, build-picks.css), the six item slots large on their
- * line, the other parts on the line under it. The open part gets a gold name and a gold rule under it, the Wiki's mark for what is chosen.
+ * line, the other parts on the line under it. The open part gets a gold name and a faint gold ground in a line.
  */
 .wiki-build-board {
   overflow: hidden;

@@ -225,7 +225,6 @@
 .wy-bar {
   --wy-side: max(var(--hub-gutter), calc(50vw - var(--aov-page-max) / 2 + var(--hub-gutter)));
   --tabs-space: 0;
-  --tabs-line: transparent;
   position: fixed;
   z-index: 30;
   top: var(--hub-topbar);
@@ -249,13 +248,20 @@
   transform: none;
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* With tabs it is the foot of the head, and stays when the head goes. */
+/*
+ * With tabs it is the foot of the head, and stays when the head goes. The line of the tabs runs across the whole bar,
+ * which cuts it at the window's edges, and the open tab takes the page's ground.
+ */
 .wy-bar[data-tabs] {
+  --tabs-overflow: visible;
+  --open-tabs-ground: var(--hub-bg);
   position: sticky;
   right: auto;
   left: auto;
   visibility: visible;
   margin: calc(-1 * var(--page-gap, var(--hub-layout-gap))) calc(50% - 50vw) 0;
+  overflow-x: clip;
+  box-shadow: none;
   transform: none;
   transition: background-color 160ms;
 }

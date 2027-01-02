@@ -309,13 +309,13 @@
 /* ---------- Tabs: one underlined row that scrolls sideways ---------- */
 .cp-tabs {
   display: flex;
-  margin: 0 0 12px;
-  overflow-x: auto;
+  margin: 0 0 var(--tabs-space, 12px);
+  overflow-x: var(--tabs-overflow, auto);
   scrollbar-width: none;
 }
 /* Tabs under a page head: the page's own stack spaces them. */
 .cp-tabs[data-card] {
-  margin-bottom: 0;
+  --tabs-space: 0;
 }
 .cp-tabs::-webkit-scrollbar {
   display: none;
@@ -909,7 +909,7 @@
   .cp-tabs[data-card] {
     margin-top: calc(-1 * var(--hub-layout-gap));
     margin-inline: calc(-1 * var(--hub-gutter));
-    padding: 0 calc(var(--hub-gutter) - 4px);
+    padding: 0 var(--hub-gutter);
   }
   .cp-tabs[data-card] button {
     flex: 1 0 auto;

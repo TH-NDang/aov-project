@@ -349,7 +349,7 @@ export function SeriesTrack({
     if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
   }, [active, games.length])
   return (
-    <nav ref={strip} className="tn-track" aria-label={text("Các ván trong trận", "Games in this match")}>
+    <nav ref={strip} className="tn-track open-tabs" aria-label={text("Các ván trong trận", "Games in this match")}>
       {games.map((game) => {
         const { number, durationSeconds } = game.content
         const [a, b] = seriesTeams(game, languageTag)

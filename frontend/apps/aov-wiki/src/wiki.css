@@ -22,7 +22,7 @@
   --aov-info: var(--aov-wiki-info);
   --aov-muted: var(--aov-wiki-text-muted);
   /*
-   * Gold means one of three things on the Wiki (owner, 19/12/2026): what is chosen (the current page, tab, chip, filter
+   * Gold means one of three things on the Wiki (owner, 19/12/2026): what is chosen (the current page, chip, filter
    * or item, as a gold word or mark on a faint gold fill), the one main action of a form or dialog, and a price in the
    * game's gold. Everything else is grey: links and buttons in light text, labels, numbers, small pictures, lines and
    * frames. A colour that is game data keeps its own colour (a change kind, a term, a side, a stone).

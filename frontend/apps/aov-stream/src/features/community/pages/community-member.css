@@ -331,7 +331,6 @@
   }
   .cp-member-tabs {
     justify-content: space-between;
-    padding: 0 4px;
   }
   .cp-member-tabs > button {
     flex: 1 0 auto;

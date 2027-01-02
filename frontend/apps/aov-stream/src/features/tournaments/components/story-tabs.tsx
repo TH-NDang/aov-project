@@ -60,7 +60,7 @@ export function StoryTabs({ match, phone }: { match: WatchMatch; phone: boolean 
   return (
     <div
       ref={list}
-      className="tn-story-tabs"
+      className="tn-story-tabs open-tabs"
       data-phone={phone || undefined}
       role="tablist"
       aria-label={text("Các ván của trận", "The games of the match")}

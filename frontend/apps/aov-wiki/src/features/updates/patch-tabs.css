@@ -29,7 +29,7 @@
   padding: 0;
   list-style: none;
 }
-.wiki-patch-tabs-row > .open-tabs-mark {
+.wiki-patch-tabs-row > .wiki-patch-tabs-mark {
   position: absolute;
   z-index: -1;
   top: 0;
@@ -118,7 +118,7 @@
   border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wiki-patch-tabs-row[data-placed] > .open-tabs-mark {
+  .wiki-patch-tabs-row[data-placed] > .wiki-patch-tabs-mark {
     transition:
       transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1),
       width 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -141,7 +141,7 @@
     font: 600 0.75rem/1rem var(--wiki-font-reading);
     position: relative;
     height: 58px;
-    min-width: 66px;
+    min-width: 76px;
     flex-direction: column;
     justify-content: center;
     gap: 4px;

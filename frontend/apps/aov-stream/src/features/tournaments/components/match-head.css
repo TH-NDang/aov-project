@@ -208,7 +208,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The games of the match along the foot of the head. */
+/* The games of the match along the foot of the head, the one being read open into the page (open-tabs.css). */
 .tn-track {
   --aov-mark-pip: 0px;
   position: relative;
@@ -278,15 +278,6 @@
 }
 .tn-track > a[aria-current] {
   background: color-mix(in srgb, var(--hub-text) 10%, transparent);
-}
-.tn-track > a[aria-current]::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: var(--hub-accent);
 }
 /*
  * On a phone, the head once it has gone under the top of the screen: a thin bar with the way up, then both teams by
