@@ -2,7 +2,7 @@ import type { GameplayIconName } from "@aov/ui/components/gameplay-icons"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 
 /**
- * The limits of the stats as the page "Giới hạn chỉ số" tells them (ADR-112): how far each goes, what happens past it
+ * The limits of the stats as the stat limits page tells them (ADR-112): how far each goes, what happens past it
  * and how it adds up. Every figure was read in the game's training mode on `TRIED_DAY`, in the version of
  * `TRIED_VERSION`; a line that was not carries its `proof`. ADR-112 keeps what was tried for each.
  *
