@@ -1,0 +1,75 @@
+/* The collection a new post goes into: a pill beside the buttons that post it, tinted once one is chosen. */
+.pw-collection {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 260px;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-muted);
+}
+.pw-collection:hover {
+  border-color: var(--hub-border-strong);
+}
+.pw-collection:focus-within {
+  outline: 3px solid var(--hub-accent);
+  outline-offset: 1px;
+}
+.pw-collection[data-chosen] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+.pw-collection > svg {
+  flex: none;
+  pointer-events: none;
+}
+/* The list reaches under both marks, so a press anywhere on the pill opens it. */
+.pw-collection > select {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 42px 0 36px;
+  margin: 0 -42px 0 -36px;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: none;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.pw-collection option {
+  background: var(--hub-surface);
+  color: var(--hub-text);
+}
+/* What came of it when the post went out without reaching the collection. */
+.pw-collection-missed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  line-height: 22px;
+}
+@media (max-width: 899.98px) {
+  .pw-collection {
+    max-width: none;
+    height: 44px;
+    flex: 1 0 100%;
+  }
+  /* 16px keeps a phone from zooming in on it. */
+  .pw-collection > select {
+    font-size: 16px;
+    font-weight: 500;
+  }
+}

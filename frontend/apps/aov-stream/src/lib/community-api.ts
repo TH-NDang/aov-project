@@ -1,9 +1,15 @@
 import type {
   ActivePage,
+  CollectionChoice,
+  CollectionDraft,
+  CollectionEntry,
+  CollectionItem,
+  CollectionItemKindPath,
   CommunityComment,
   CommunityMember,
   CommunityNotification,
   MemberCard,
+  MemberCollection,
   MemberComment,
   CommunityPost,
   CommunityProfile,
@@ -132,6 +138,57 @@ export const communityApi = {
     communityRequest<PageSlice<FeedPost>>(
       list(`${personal ? "/me" : ""}/members/${id(memberId)}/likes`, { page: String(page), size: "20" }),
     ),
+  /** The collections of a member (ADR-107); `personal` also gives their owner those only they see. */
+  memberCollections: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<MemberCollection>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/collections`, { page: String(page), size: "24" }),
+    ),
+  collection: (collectionId: string, personal: boolean) =>
+    communityRequest<MemberCollection>(`${personal ? "/me" : ""}/collections/${id(collectionId)}`),
+  collectionItems: (
+    collectionId: string,
+    kind: CollectionItemKindPath | undefined,
+    page: number,
+    personal: boolean,
+    size = 24,
+  ) =>
+    communityRequest<PageSlice<CollectionItem>>(
+      list(`${personal ? "/me" : ""}/collections/${id(collectionId)}/items`, {
+        ...(kind ? { kind } : {}),
+        page: String(page),
+        size: String(size),
+      }),
+    ),
+  /** The posts one of the reader's own collections holds. */
+  collectionPostIds: async (collectionId: string) => {
+    const items = await communityGetAll<CollectionItem>(`/me/collections/${id(collectionId)}/items`, { size: 100 })
+    return items.flatMap((item) => (item.post ? [item.post.post.id] : []))
+  },
+  /** The reader's own collections to put something in, with those that hold `postId` marked. */
+  collectionChoices: (postId?: string) =>
+    communityRequest<{ items: CollectionChoice[] }>(`/me/collections${postId ? `?post=${id(postId)}` : ""}`),
+  createCollection: (body: CollectionDraft) => communityRequest<MemberCollection>("/me/collections", { body }),
+  changeCollection: (collectionId: string, body: CollectionDraft) =>
+    communityRequest<MemberCollection>(`/me/collections/${id(collectionId)}`, { method: "PUT", body }),
+  deleteCollection: (collectionId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/remove`, { body: {} }),
+  addToCollection: (collectionId: string, body: CollectionEntry) =>
+    communityRequest<CollectionItem>(`/me/collections/${id(collectionId)}/items`, { body }),
+  /** The line under a linked video or picture; null for none. */
+  describeCollectionItem: (collectionId: string, itemId: string, caption: string | null) =>
+    communityRequest<CollectionItem>(`/me/collections/${id(collectionId)}/items/${id(itemId)}`, {
+      method: "PUT",
+      body: { caption },
+    }),
+  /** Puts an item right before another one, or at the end when `before` is null. */
+  moveCollectionItem: (collectionId: string, itemId: string, before: string | null) =>
+    communityRequest(`/me/collections/${id(collectionId)}/items/${id(itemId)}/move`, { body: { before } }),
+  removeCollectionItem: (collectionId: string, itemId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/items/${id(itemId)}/remove`, { body: {} }),
+  removePostFromCollection: (collectionId: string, postId: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/posts/${id(postId)}/remove`, { body: {} }),
+  reportCollection: (collectionId: string, reason: string) =>
+    communityRequest(`/me/collections/${id(collectionId)}/reports`, { body: { reason } }),
   /** One published post with its page, if any. */
   post: (postId: string, personal: boolean) =>
     communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),

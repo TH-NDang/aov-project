@@ -1817,6 +1817,25 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   mặc định), ảnh đại diện tròn đè lên mép dưới ảnh bìa, tên kèm cờ, một dòng giới thiệu, nút Theo dõi và ⋯ bên phải, rồi
   dải số liệu. Bài, bình luận và danh sách theo dõi hiện ảnh đại diện thay chữ cái đầu khi có. Trang ẩn thì không có khóa.
 
+## Bộ sưu tập của thành viên (02/01/2027)
+
+Chủ sở hữu yêu cầu 02/01/2027: người dùng gom bài đăng, video được link và ảnh thành nhóm. Lý do và các lựa chọn ở ADR-107.
+
+- Một bộ sưu tập có tên (tối đa 80 ký tự), mô tả (500), và tối đa 200 mục theo thứ tự chủ của nó xếp. Mỗi mục là một bài của
+  chính mình (viết với tư cách cá nhân, kể cả bản nháp), một link video hoặc một link ảnh; link có ghi chú tối đa 200 ký tự. Mỗi
+  tài khoản tối đa 50 bộ. Tạo bộ đầu tiên thì có mã thành viên nếu chưa có.
+- Ai xem được: "Mọi người" hoặc "Chỉ mình tôi". Bộ công khai hiện ở mục "Bộ sưu tập" của trang thành viên, cập nhật gần nhất
+  trước, và có trang riêng `/collections/{id}`. Khách không thấy mục này khi thành viên chưa có bộ nào có gì để xem. Ẩn trang
+  thành viên thì các bộ cũng trả 404, trừ với chủ.
+- Bài trong bộ hiện đúng bản hiện tại. Bài bị ẩn thì vắng mặt, bản nháp chỉ chủ thấy; số đếm và ảnh bìa tính trên những gì người
+  xem thấy.
+- Trang của bộ: bấm bài thì mở bài; ảnh mở trong khung xem ảnh, lướt qua các ảnh của bộ; video YouTube phát ngay trên trang, có
+  nút sang video kế; video nền tảng khác mở ở tab mới.
+- Chủ thêm bằng cách dán link (dạng ô hoặc dạng chữ mỗi dòng một link, dán nhiều link thì tự tách), chọn bài đã đăng, menu "Thêm vào bộ sưu tập" của bài,
+  hoặc chọn bộ khi viết bài. Đổi chỗ bằng kéo thả trên máy tính hoặc menu của từng mục trên mọi máy.
+- Người đã đăng nhập báo cáo được bộ của người khác. Admin → Cộng đồng xếp các báo cáo về một bộ làm một; "Ẩn" gỡ bộ đó xuống, chủ
+  thấy dấu "Đã bị gỡ" và không tự mở lại được.
+
 ## Bảng tin một dòng và màn xem video (24/12/2026)
 
 Chủ sở hữu yêu cầu 24/12/2026: Bảng tin bỏ hết hàng tab ở trên; bấm video thì mở màn xem để lướt hoặc xem tiếp; tỷ số và
@@ -2570,6 +2589,12 @@ playedAt, teams, games}}) và `match_by_editor`, loại `PLAYER_VIEW` cùng ba i
 ngày; video có "góc nhìn" trong tiêu đề được chuyển sang loại đó trừ khi biên tập viên đã chọn. `community.video_channel`
 thêm `scope` (ALL | PLAYER_VIEW) và hai kênh Đài Loan, Thái Lan.
 
+V077 phục vụ "Bộ sưu tập của thành viên" (ADR-107). `community.collection` (id, version, actor, title, description, status
+PUBLIC|PRIVATE|HIDDEN, created_at, updated_at), index (actor, updated_at DESC, id). `community.collection_item` (id,
+collection_id và post_id đều xóa theo, kind POST|VIDEO|IMAGE, url, caption, position, added_at): bài có post_id, video và ảnh có
+url, không bao giờ cả hai; unique(collection_id, post_id) và unique(collection_id, md5(url)). `community.report.collection_id`
+xóa theo bộ sưu tập. Không điền dữ liệu cũ.
+
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
@@ -2739,6 +2764,14 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/history/videos                                                                                               | {items:[{id,second,leftAt,done,seenAt}]}: 300 video xem gần nhất đã tới đâu; `leftAt` là lúc rời một buổi đang phát |
 | PUT /me/history/videos/{youtubeId}                                                                                   | {second,live,done}: ghi chỗ đang xem; `done` đã đúng thì giữ. 404 `LIBRARY_VIDEO_NOT_FOUND` khi bảng tin không có video này |
 | POST /me/history/{kind}/{id}/remove; POST /me/history/clear                                                          | Bỏ một dòng (`kind` là `posts` hoặc `videos`) / xóa hết lịch sử; lượt xem của bài giữ nguyên |
+| GET /members/{id}/collections?page=&size=; GET /me/members/{id}/collections | Bộ sưu tập của thành viên (ADR-107), cập nhật gần nhất trước: {id,version,title,description,status,own,owner,counts:{posts,videos,images},cover,createdAt,updatedAt}; `cover` là tối đa bốn mục đầu {kind,imageUrl,videoUrl,words}. Chủ đọc bản `/me` thì thấy cả bộ riêng tư và bị gỡ, kể cả khi trang đang ẩn |
+| GET /collections/{id}; GET /me/collections/{id} | Một bộ sưu tập; 404 khi không có, riêng tư hoặc bị gỡ mà người đọc không phải chủ |
+| GET /collections/{id}/items?kind=&page=&size=; GET /me/collections/{id}/items | Các mục theo thứ tự của chủ: {id,kind,post,url,caption,addedAt}, `post` dạng {post,page}. `kind` là `posts`, `videos` hoặc `images` |
+| GET /me/collections?post= | {items:[{id,title,status,items,holds}]}: các bộ của mình để chọn; `holds` là bộ đã có bài `post` |
+| POST /me/collections; PUT /me/collections/{id}; POST /me/collections/{id}/remove | {title,description,open} (PUT thêm `version`); quá 50 bộ thì 409 `COLLECTION_FULL` |
+| POST /me/collections/{id}/items | {postId} hoặc {kind:`VIDEO`\|`IMAGE`,url,caption}; thêm ở cuối, đã có thì trả mục cũ. Bài của người khác 403, đủ 200 mục thì 409 `COLLECTION_FULL` |
+| PUT /me/collections/{id}/items/{itemId}; POST …/items/{itemId}/move; POST …/items/{itemId}/remove; POST /me/collections/{id}/posts/{postId}/remove | {caption} của một link / {before}: đứng trước mục này, null là cuối / gỡ một mục / gỡ một bài theo mã bài |
+| POST /me/collections/{id}/reports | {reason}; vào hàng chờ `/admin/community-reports` với `collectionId` |
 | POST /me/pages/{id}/follow                                                                                           | {following}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/reports                                                                                          | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/moderate                                                                                         | {postId,commentId?,hidden}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

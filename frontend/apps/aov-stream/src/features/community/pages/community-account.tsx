@@ -29,6 +29,7 @@ import { communityKeys } from "../../../lib/community-keys"
 import { signOut, useCommunitySession } from "../../../lib/stream-auth"
 import { CommunityFeed } from "../components/community-feed"
 import { AccountHistory } from "../components/account-history"
+import { AccountCollections } from "../components/member-collections"
 import { DayParts } from "../components/day-parts"
 import { FollowedEntities } from "../components/followed-entities"
 import { openSignIn, SignInBenefits } from "../../../components/community-signin"
@@ -60,10 +61,11 @@ const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   EDITOR: ["Biên tập viên", "Editor"],
   MODERATOR: ["Kiểm duyệt viên", "Moderator"],
 }
-type AccountTab = "profile" | "settings" | "follows" | "history" | "notifications" | "pages"
+type AccountTab = "profile" | "settings" | "collections" | "follows" | "history" | "notifications" | "pages"
 const accountTabs: [AccountTab, StreamIconName, readonly [string, string]][] = [
   ["profile", "user", ["Hồ sơ", "Profile"]],
   ["settings", "sliders", ["Cài đặt", "Settings"]],
+  ["collections", "layers", ["Bộ sưu tập", "Collections"]],
   ["follows", "heart", ["Đang theo dõi", "Following"]],
   ["history", "eye", ["Đã xem", "History"]],
   ["notifications", "bell", ["Thông báo", "Notifications"]],
@@ -153,6 +155,8 @@ export function CommunityAccount() {
             <div className="ac-main">
               {tab === "settings" ? (
                 <AccountSettings />
+              ) : tab === "collections" ? (
+                <AccountCollections />
               ) : tab === "follows" ? (
                 <>
                   <FollowedPages />

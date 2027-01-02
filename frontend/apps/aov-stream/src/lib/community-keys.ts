@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query"
+import type { CollectionItemKindPath } from "@aov/community-contracts"
 
 /** The query string of a community list. */
 export type Query = Record<string, string>
@@ -55,10 +56,20 @@ export const communityKeys = {
     ["member-follows", memberId, side, revision] as const,
   memberPostAll: ["member-posts"] as const,
   memberPosts: (memberId: string, revision: number) => ["member-posts", memberId, revision] as const,
+  memberSettingsAll: ["member-settings"] as const,
   memberSettings: (revision: number) => ["member-settings", revision] as const,
   memberComments: (memberId: string) => ["member-comments", memberId] as const,
   memberLikeAll: ["member-likes"] as const,
   memberLikes: (memberId: string, revision: number) => ["member-likes", memberId, revision] as const,
+  collectionAll: ["collections"] as const,
+  memberCollections: (memberId: string, revision: number) => ["collections", "member", memberId, revision] as const,
+  collection: (collectionId: string, revision: number) => ["collections", "one", collectionId, revision] as const,
+  collectionItemAll: (collectionId: string) => ["collections", "items", collectionId] as const,
+  collectionItems: (collectionId: string, kind: CollectionItemKindPath | undefined, revision: number) =>
+    ["collections", "items", collectionId, kind ?? null, revision] as const,
+  collectionHeld: (collectionId: string, revision: number) => ["collections", "held", collectionId, revision] as const,
+  collectionChoices: (revision: number, postId?: string) =>
+    ["collections", "choices", revision, postId ?? null] as const,
   postAll: ["community-post"] as const,
   post: (postId: string, revision: number) => ["community-post", postId, revision] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
@@ -109,6 +120,15 @@ export const refreshPostLists = (client: QueryClient) =>
       communityKeys.postSearchAll,
       communityKeys.memberPostAll,
       communityKeys.memberLikeAll,
+      communityKeys.collectionAll,
       communityKeys.postAll,
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
+  )
+
+/** Refreshes every view of the collections, and the member pages that count them. */
+export const refreshCollections = (client: QueryClient) =>
+  Promise.all(
+    [communityKeys.collectionAll, communityKeys.communityMemberAll, communityKeys.memberSettingsAll].map((queryKey) =>
+      client.invalidateQueries({ queryKey }),
+    ),
   )

@@ -269,6 +269,7 @@ public final class PageViews {
      * A member page: the name the account wrote under last, when it first wrote as itself, how many of its posts and
      * comments are on show, how many reactions they got, how many members and pages it follows and how many members
      * follow it. {@code followed} says whether the reader follows the member, null when nobody is signed in.
+     * {@code collections} counts the collections everybody sees (ADR-107).
      * {@code profileKey} names the account's profile card in wiki-service, with its introduction, avatar and cover
      * (ADR-042).
      */
@@ -283,7 +284,8 @@ public final class PageViews {
             long likesReceived,
             long following,
             long followers,
-            @Nullable Boolean followed
+            @Nullable Boolean followed,
+            long collections
     ) {
     }
 
@@ -374,8 +376,8 @@ public final class PageViews {
     }
 
     /**
-     * A report waiting for review; {@code pageId} and {@code pageName} are null for one on a member's own post.
-     * {@code authorName} wrote what is reported, null when the report is about the page itself.
+     * A report waiting for review; {@code pageId} and {@code pageName} are null for one on a member's own post or
+     * collection. {@code authorName} wrote what is reported, null when the report is about the page itself.
      */
     public record Report(
             UUID id,
@@ -383,6 +385,7 @@ public final class PageViews {
             @Nullable String pageName,
             @Nullable UUID postId,
             @Nullable UUID commentId,
+            @Nullable UUID collectionId,
             @Nullable String authorName,
             String reason,
             String reportedContent,

@@ -1,0 +1,61 @@
+/* A member's albums, two side by side. */
+.cl-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+.cl-shelf > li {
+  display: grid;
+  min-width: 0;
+}
+.cl-shelf-skeleton {
+  aspect-ratio: 4 / 3;
+}
+/* The place to start one: as high as an album's cover, on the page itself. */
+.cl-start {
+  display: grid;
+  align-content: center;
+  align-self: start;
+  justify-items: center;
+  gap: 4px;
+  aspect-ratio: 16 / 10;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: var(--hub-radius-sm);
+  background: none;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.cl-start:hover {
+  background: var(--hub-surface);
+}
+.cl-start > strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.cl-start-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+}
+@media (max-width: 899.98px) {
+  .cl-shelf {
+    gap: 16px 12px;
+  }
+  .cl-start {
+    aspect-ratio: 1;
+  }
+}

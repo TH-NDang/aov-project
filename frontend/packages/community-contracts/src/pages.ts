@@ -281,6 +281,8 @@ export type CommunityMember = {
   followers?: number
   /** Whether the signed-in reader follows the member; null for a guest. */
   followed?: boolean | null
+  /** How many of the member's collections everybody sees (ADR-107). */
+  collections?: number
 }
 /** A member in a list of follows; `followed` says whether the signed-in reader follows them, null for a guest. */
 export type MemberCard = {
@@ -353,7 +355,9 @@ export type CommunityReport = {
   postId?: string | null
   /** The comment under `postId` it is about; null when it is about the post. */
   commentId?: string | null
-  /** Who wrote the reported post or comment. */
+  /** The member's collection it is about; then there is no post and no page. */
+  collectionId?: string | null
+  /** Who wrote the reported post or comment, or gathered the collection. */
   authorName?: string | null
   reason: string
   reportedContent: string

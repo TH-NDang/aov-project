@@ -21,6 +21,7 @@ import { postForm } from "../model/post-form"
 import { postLink } from "../model/post-link"
 import { replacesWords } from "../model/post-translation"
 import { reactionState, withReaction, type ReactionState } from "../model/reactions"
+import { CollectionPicker } from "./collection-picker"
 import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"
@@ -90,6 +91,7 @@ export function PostCard({
   const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(false)
+  const [gathering, setGathering] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
   // A reaction shown before the feed refetches; a newer `post` from the server replaces it.
@@ -114,6 +116,8 @@ export function PostCard({
     onSuccess: () => refreshPostLists(client),
   })
   const canEdit = post.status !== "HIDDEN" && (post.own || (post.asPage && ["OWNER", "EDITOR"].includes(role)))
+  // A collection holds what its owner wrote as themselves (ADR-107).
+  const canGather = post.own && !post.pageId && post.status !== "HIDDEN"
   const canPin = post.asPage && post.status === "PUBLISHED" && ["OWNER", "EDITOR"].includes(role)
   const canModerate = post.status !== "DRAFT" && ["OWNER", "MODERATOR"].includes(role)
   const published = post.status === "PUBLISHED"
@@ -143,6 +147,12 @@ export function PostCard({
           <DropdownMenuItem className="hub-menu-item" onSelect={() => setEditing(true)}>
             <StreamIcon name="edit" size={16} />
             {text("Chỉnh sửa", "Edit")}
+          </DropdownMenuItem>
+        )}
+        {canGather && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={() => setGathering(true)}>
+            <StreamIcon name="layers" size={16} />
+            {text("Thêm vào bộ sưu tập", "Add to a collection")}
           </DropdownMenuItem>
         )}
         {canPin && (
@@ -303,6 +313,7 @@ export function PostCard({
             />
           </>
         )}
+        {canGather && <CollectionPicker post={post} open={gathering} onClose={() => setGathering(false)} />}
         <PostCommentsSheet
           open={commenting}
           onOpenChange={setCommenting}

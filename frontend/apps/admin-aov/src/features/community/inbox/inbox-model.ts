@@ -8,8 +8,8 @@ import { readFeedback, type FeedbackText } from "./feedback-text"
 export type InboxKind = "claim" | "channel" | "report" | "feedback"
 
 /**
- * One thing somebody waits to hear back about. Reports on the same post or comment are answered together, and so are
- * suggestions of one channel for one page.
+ * One thing somebody waits to hear back about. Reports on the same post, comment or collection are answered together, and
+ * so are suggestions of one channel for one page.
  */
 export type InboxEntry = { key: string; at: string } & (
   | { kind: "claim"; claim: PageClaim }
@@ -27,9 +27,15 @@ export const KIND_NAMES: Record<InboxKind, string> = {
   feedback: "Góp ý",
 }
 
-/** Reports on one post or comment share a key; one about a page is a matter of its own. */
-const reportKey = ({ id, postId, commentId }: CommunityReport) =>
-  commentId ? `comment:${commentId}` : postId ? `post:${postId}` : `report:${id}`
+/** Reports on one post, comment or collection share a key; one about a page is a matter of its own. */
+const reportKey = ({ id, postId, commentId, collectionId }: CommunityReport) =>
+  commentId
+    ? `comment:${commentId}`
+    : postId
+      ? `post:${postId}`
+      : collectionId
+        ? `collection:${collectionId}`
+        : `report:${id}`
 
 const byTime = (a: { at: string }, b: { at: string }) => a.at.localeCompare(b.at)
 
@@ -68,10 +74,16 @@ export function inboxEntries(
   return [...people.sort(byTime), ...words.sort(byTime)]
 }
 
-/** What a report is about: the post or comment by its writer, or the page. */
-export function reportedName({ postId, commentId, authorName, pageName }: CommunityReport) {
-  if (!postId) return pageName || "Trang đã xóa"
-  return `${commentId ? "Bình luận" : "Bài"} của ${authorName || "thành viên"}`
+/** What a report is about: the post, comment or collection by its writer, or the page. */
+export function reportedName({ postId, commentId, collectionId, authorName, pageName }: CommunityReport) {
+  if (!postId && !collectionId) return pageName || "Trang đã xóa"
+  return `${commentId ? "Bình luận" : postId ? "Bài" : "Bộ sưu tập"} của ${authorName || "thành viên"}`
+}
+
+/** Where what was reported is read on Stream; nothing for a page, which is opened here. */
+export function reportedPath({ postId, collectionId }: CommunityReport) {
+  if (postId) return `/posts/${encodeURIComponent(postId)}`
+  return collectionId ? `/collections/${encodeURIComponent(collectionId)}` : null
 }
 
 /** Whom a channel is suggested for, a player by their tournament name. */

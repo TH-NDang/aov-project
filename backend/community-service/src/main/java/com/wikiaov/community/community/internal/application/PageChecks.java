@@ -64,6 +64,10 @@ public final class PageChecks {
         run(() -> PageRules.text(value, max, required));
     }
 
+    public static void url(String value) {
+        run(() -> PageRules.url(value));
+    }
+
     public static void content(PageContent content) {
         run(() -> PageRules.content(content));
     }

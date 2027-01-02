@@ -11,6 +11,7 @@ import { refreshPostLists } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useReferenceSet } from "../../../lib/use-references"
 import { canBeSubject, withMarked } from "../model/post-subjects"
+import { PostCollection } from "./post-collection"
 import { AuthorMark } from "./post-comments"
 import { SubjectPicker } from "./subject-picker"
 import { Tip } from "../../../components/stream-tip"
@@ -153,6 +154,7 @@ function ComposerForm({
   const [videoUrl, setVideoUrl] = useState("")
   const [images, setImages] = useState("")
   const [subjects, setSubjects] = useState<string[]>([])
+  const [collection, setCollection] = useState("")
   const names = useReferenceSet(true)
   const named = useMemo(() => names?.entities.filter(canBeSubject), [names])
   const imageUrls = imageLines(images)
@@ -161,7 +163,7 @@ function ComposerForm({
     (kind !== "NEWS" || !!title.trim()) &&
     imageUrls.length <= IMAGES
   const write = useMutation({
-    mutationFn: (publish: boolean) => {
+    mutationFn: async (publish: boolean) => {
       const post = {
         kind,
         title: kind === "NEWS" ? title : null,
@@ -171,13 +173,34 @@ function ComposerForm({
         publish,
         subjects,
       }
-      return page ? communityApi.writePost(page.id, post) : communityApi.writeOwnPost(post)
+      if (page) await communityApi.writePost(page.id, post)
+      else {
+        const { id } = await communityApi.writeOwnPost(post)
+        // The post is out by now: a collection that does not take it is told apart, never as a post that failed.
+        if (collection)
+          return communityApi.addToCollection(collection, { postId: id }).then(
+            () => true,
+            () => false,
+          )
+      }
+      return true
     },
-    onSuccess: async () => {
-      close()
+    onSuccess: async (gathered) => {
+      if (gathered) close()
       await refreshPostLists(client)
     },
   })
+  if (write.data === false)
+    return (
+      <p className="pw-collection-missed" role="alert">
+        {write.variables
+          ? text("Bài đã đăng, nhưng chưa vào được bộ sưu tập.", "Posted, but it did not reach the collection.")
+          : text("Đã lưu nháp, nhưng chưa vào được bộ sưu tập.", "Draft saved, but it did not reach the collection.")}
+        <button type="button" className="cp-button" onClick={close}>
+          {text("Đóng", "Close")}
+        </button>
+      </p>
+    )
   return (
     <form
       className="pw-form"
@@ -288,6 +311,7 @@ function ComposerForm({
       </details>
       <SubjectPicker value={subjects} onChange={setSubjects} text={`${title}\n${body}`} />
       <div className="pw-actions">
+        {!page && <PostCollection value={collection} onChange={setCollection} />}
         <div className="pw-send">
           <button
             type="button"
