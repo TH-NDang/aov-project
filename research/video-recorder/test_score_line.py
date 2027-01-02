@@ -29,6 +29,18 @@ class KillsTest(unittest.TestCase):
         self.assertEqual(kills("RED", [20, 35, 50, 65], readings, fit(readings)),
                          [("KILL", "RED", 1, 20, 35), ("KILL", "RED", 2, 35, 65)])
 
+    def test_kills_after_the_last_frame_lie_before_the_end_of_the_game(self):
+        readings = sure(0, 1)
+
+        self.assertEqual(kills("RED", [20, 35], readings, fit(readings), end=46, final=4),
+                         [("KILL", "RED", 1, 20, 35), ("KILL", "RED", 3, 35, 46)])
+
+    def test_frames_that_stop_long_before_the_end_tell_nothing_of_the_last_kills(self):
+        readings = sure(0, 1)
+
+        self.assertEqual(kills("RED", [20, 35], readings, fit(readings), end=500, final=4),
+                         [("KILL", "RED", 1, 20, 35)])
+
 
 if __name__ == "__main__":
     unittest.main()
