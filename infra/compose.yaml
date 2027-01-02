@@ -589,14 +589,20 @@ services:
         condition: service_healthy
     logging: *logging
 
-  # Link previews of shared builds (ADR-066): Caddy sends it the Build page with a build in its address, when an app
-  # reads the link, and the picture that page names. It reads the public API, the public pictures and the Wiki's files,
-  # and writes nothing. Without it the Wiki works as before and those links show the site's ordinary preview.
+  # Link previews of shared builds (ADR-066) and of Stream's games (ADR-103): Caddy sends it the Build page with a build
+  # in its address, or a match with a game in it, when an app reads the link, and the picture that page names. It reads
+  # the public APIs, the public pictures and the files of both sites, and writes nothing. Without it both sites work as
+  # before and those links show the ordinary preview of their page.
   share-cards:
     image: aov/web:${IMAGE_TAG:-local}
     build: *web-build
     command:
-      ["node", "--experimental-strip-types", "--disable-warning=ExperimentalWarning", "scripts/share-server.mts"]
+      [
+        "node",
+        "--experimental-strip-types",
+        "--disable-warning=ExperimentalWarning",
+        "apps/aov-wiki/scripts/share-server.mts",
+      ]
     restart: unless-stopped
     init: true
     user: node
@@ -605,9 +611,13 @@ services:
       VITE_WIKI_URL: ${PUBLIC_ORIGIN:?set in .env}
       WIKI_API_TARGET: http://wiki-service:8080
       WIKI_SITE_DIR: /site
+      VITE_STREAM_URL: ${PUBLIC_ORIGIN:?set in .env}/stream
+      COMMUNITY_API_TARGET: http://community-service:8082
+      STREAM_SITE_DIR: /apps/stream
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-}
     volumes:
       - wiki-site:/site:ro
+      - web-apps:/apps:ro
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
@@ -620,6 +630,8 @@ services:
       start_period: 15s
     depends_on:
       wiki-service:
+        condition: service_healthy
+      community-service:
         condition: service_healthy
     logging: *logging
 
