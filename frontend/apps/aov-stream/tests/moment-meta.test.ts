@@ -70,5 +70,12 @@ test("a picture's address changes with what it shows and when the game is publis
   assert.equal(path("?game=3&at=333"), path("?game=3"))
   assert.equal(path("?game=3&player=p1"), `/share/game/vi/series/3.jpg?player=p1&v=${stamp}`)
   assert.equal(path("?game=3&fight=404"), `/share/game/vi/series/3.jpg?fight=404&v=${stamp}`)
+  const dressed = shared("?game=3&player=p1&skin=yue-1&names=items")
+  assert.equal(gameCardPath(dressed, "vi"), `/share/game/vi/series/3.jpg?player=p1&skin=yue-1&names=items&v=${stamp}`)
+  assert.match(gameCardPath(dressed, "vi", true), /&names=items&tall=1&v=/)
+  assert.equal(
+    momentMeta(dressed, { locale: "vi-VN" }).sharedPath,
+    "/matches/series?game=3&player=p1&skin=yue-1&names=items",
+  )
   assert.notEqual(path("?game=3", { ...sharedGameOf(), publishedAt: "2026-07-12T00:00:00Z" }), path("?game=3"))
 })

@@ -1,5 +1,6 @@
 import { gameToVideo } from "@aov/ui/lib/game-video"
 import { fightAt } from "./fight-story.ts"
+import { LOOK_KEYS, readLook, writeLook, type PlayerLook } from "./player-look.ts"
 import { fightNear } from "./shared-moment.ts"
 import { startOf } from "./watch-follow.ts"
 import type { WatchView } from "./watch-store.ts"
@@ -9,18 +10,22 @@ import { timed, type WatchLength, type WatchMatch, type WatchTarget } from "./wa
 export type WatchPlace = { game: number | null; at: number | null; second: number | null }
 /**
  * What an address of a match names: a place of it, and of its game one player (`seatKey`) or one teamfight, by the
- * second of the game it begins at. A fight is a place by itself, so it stands without another.
+ * second of the game it begins at. A fight is a place by itself, so it stands without another. `look` is how the picture
+ * of the player's build is made up, where that is not as usual.
  */
-export type WatchAddress = WatchPlace & { player?: string; fight?: number }
+export type WatchAddress = WatchPlace & { player?: string; look?: PlayerLook; fight?: number }
 
 /** The parts of an address a page takes away once it has gone where they lead. */
-export const WATCH_KEYS = ["game", "player", "fight", "at", "second"] as const
+export const WATCH_KEYS = ["game", "player", "fight", "at", "second", ...LOOK_KEYS] as const
 
 /** The query of an address, without its "?". A player or a fight is one of a game, so without a game neither stands. */
-export function watchQuery({ game, at, second, player, fight }: Partial<WatchAddress>): string {
+export function watchQuery({ game, at, second, player, look, fight }: Partial<WatchAddress>): string {
   const query = new URLSearchParams()
   if (game != null) query.set("game", String(game))
-  if (game != null && player) query.set("player", player)
+  if (game != null && player) {
+    query.set("player", player)
+    if (look) writeLook(query, look)
+  }
   if (game != null && fight != null) query.set("fight", String(Math.round(fight)))
   else if (at != null) query.set("at", String(Math.round(at)))
   else if (second != null) query.set("second", String(Math.max(0, Math.floor(second))))
@@ -54,11 +59,14 @@ export function readWatch(search: string): WatchAddress | null {
   const at = game == null || fight != null ? null : number("at", /^-?\d{1,5}$/)
   const second = at == null && fight == null ? number("second", /^\d{1,6}$/) : null
   if (game == null && second == null) return null
+  const named = game != null && /^[\w-]{1,64}$/.test(player)
+  const look = named ? readLook(query) : undefined
   return {
     game,
     at,
     second,
-    ...(game != null && /^[\w-]{1,64}$/.test(player) ? { player } : {}),
+    ...(named ? { player } : {}),
+    ...(look ? { look } : {}),
     ...(fight != null ? { fight } : {}),
   }
 }

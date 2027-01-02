@@ -1,6 +1,7 @@
 import type { Catalog, GameSide, Participant, PublishedGame } from "@aov/community-contracts"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { arcanaStones, emblemSet, seatBuild, shownBuild, type OtherItem } from "../../../lib/build-view"
@@ -110,7 +111,7 @@ function OpenSeat({
  * corner and the small plate of the game's MVP under its middle; who played it, the spell, the main emblem and the
  * arcana page; the items the build ended with, a faint place for each slot nobody read, and under them every other
  * item recorded. Pointed at, the emblem shows the whole set where more of it is known, and the arcana page its stones.
- * Pressed, the row opens all that is recorded of the player.
+ * Pressed, the row opens all that is recorded of the player, as the sign beside the name says while it is pointed at.
  */
 export function WatchSeat({
   game,
@@ -178,6 +179,9 @@ export function WatchSeat({
             </span>
             <span className="tn-seat-name" data-hero={!nickname || undefined}>
               <span>{nickname ?? hero}</span>
+              <i className="tn-seat-more">
+                <StreamIcon name="expand" size={14} />
+              </i>
             </span>
             {parts.kit && (
               <span className="tn-seat-kit">

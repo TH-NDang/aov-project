@@ -15,13 +15,12 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { arcanaStones, emblemSet, isRecorded, type BuildView } from "../../../lib/build-view"
 import { laneInline } from "../../../lib/feed-words"
-import { seatKey } from "../../../lib/shared-moment"
 import { clock, OBSERVATION_NAMES, present, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { BuildOrder, HeldItems } from "./build-items"
 import { heroHref, nicknameOf, SeatNames } from "./loadout-names"
 import { arcanaPageOf } from "./arcana-peek"
+import { BuildShare } from "./build-share"
 import { EmblemCluster } from "./emblem-set"
-import { MomentShare } from "./moment-share"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-card.css"
 
@@ -207,12 +206,7 @@ export function LoadoutCard({
           beside={wide ? [laneInline(seat.lane, text), team?.shortName || team?.name].filter(Boolean).join(", ") : ""}
         />
         {recorded && (
-          <MomentShare
-            game={game}
-            address={{ game: game.content.number, player: seatKey({ side, seat }) }}
-            label={text("Chia sẻ build này", "Share this build")}
-            className="hub-icon-button hub-share tn-loadout-share"
-          />
+          <BuildShare game={game} own={{ side, seat }} className="hub-icon-button hub-share tn-loadout-share" />
         )}
       </header>
       {recorded ? (

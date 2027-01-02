@@ -4,6 +4,7 @@ import { fightPlace } from "@aov/ui/lib/fight-places"
 import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 import { shownBuild } from "../build-view.ts"
 import { buildLine } from "../build-words.ts"
+import { USUAL_LOOK, type PlayerLook } from "../player-look.ts"
 import { fightNear, findSeat, seatKey, type GameSeat } from "../shared-moment.ts"
 import { STREAM_SITE_NAME, type StreamPageMeta } from "../stream-head.ts"
 import { clock, referenceName, seriesRound, UNKNOWN_REFERENCE } from "../tournament-model.ts"
@@ -21,7 +22,9 @@ import { fightOutcome, fightTook, shortName, type Grown } from "../watch-words.t
 
 /** What of a game a link leads to: the whole of it, one player, or one teamfight. */
 export type GameMoment =
-  { kind: "GAME"; at: number | null } | ({ kind: "PLAYER" } & GameSeat) | { kind: "FIGHT"; fight: WatchFight }
+  | { kind: "GAME"; at: number | null }
+  | ({ kind: "PLAYER"; look: PlayerLook } & GameSeat)
+  | { kind: "FIGHT"; fight: WatchFight }
 
 /** A game as its preview tells it: its teams in the order of the series, and what the address names of it. */
 export type SharedGame = {
@@ -38,7 +41,7 @@ export function sharedGame(game: PublishedGame, address: Partial<WatchAddress>, 
   const seat = findSeat(game, address.player)
   const fight = fightNear(chapter.fights, address.fight)
   const moment: GameMoment = seat
-    ? { kind: "PLAYER", ...seat }
+    ? { kind: "PLAYER", look: address.look ?? USUAL_LOOK, ...seat }
     : fight
       ? { kind: "FIGHT", fight }
       : { kind: "GAME", at: address.at ?? null }
@@ -48,7 +51,7 @@ export function sharedGame(game: PublishedGame, address: Partial<WatchAddress>, 
 /** The address of what is shared, in the words of the link: a fight by the second it begins at today. */
 export const momentAddress = ({ game, moment }: SharedGame): Partial<WatchAddress> => ({
   game: game.content.number,
-  ...(moment.kind === "PLAYER" ? { player: seatKey(moment) } : {}),
+  ...(moment.kind === "PLAYER" ? { player: seatKey(moment), look: moment.look } : {}),
   ...(moment.kind === "FIGHT" ? { fight: moment.fight.from } : {}),
   ...(moment.kind === "GAME" && moment.at != null ? { at: moment.at } : {}),
 })
@@ -211,12 +214,15 @@ const GAME_CARD_LOOK = 1
 export const gameCardStamp = (game: PublishedGame) =>
   cardStamp([game.id, game.publishedAt, GAME_CARD_LOOK, STREAM_SITE_NAME])
 
-/** The picture of what a link names, for `vi` or `en`. A second of the game changes the words, not the picture. */
-export function gameCardPath(shared: SharedGame, prefix: string) {
+/**
+ * The picture of what a link names, for `vi` or `en`. A second of the game changes the words, not the picture. `tall` is
+ * the upright picture of a player's build, which is saved and never the preview of a link.
+ */
+export function gameCardPath(shared: SharedGame, prefix: string, tall = false) {
   const { content } = shared.game
-  const { player, fight } = momentAddress(shared)
-  const query = new URLSearchParams(watchQuery({ game: content.number, player, fight }))
+  const query = new URLSearchParams(watchQuery({ ...momentAddress(shared), at: null }))
   query.delete("game")
+  if (tall) query.set("tall", "1")
   query.set("v", gameCardStamp(shared.game))
   return `${GAME_CARD_PATH}/${prefix}/${encodeURIComponent(content.seriesId)}/${content.number}.jpg?${query}`
 }

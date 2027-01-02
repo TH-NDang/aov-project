@@ -144,6 +144,31 @@
 .tn-seat:not([data-kitless]) .tn-seat-name {
   align-self: end;
 }
+/*
+ * Beside the name of a row pointed at, the sign that a press anywhere on it opens it larger. A touch screen, where
+ * nothing is pointed at, has it on every row, fainter.
+ */
+.tn-seat-more {
+  display: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-block: -2px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--hub-border);
+  color: var(--hub-text);
+}
+.tn-seat:is(:hover, :focus-visible, [data-state="open"]) .tn-seat-more {
+  display: grid;
+}
+@media (hover: none) {
+  .tn-seat .tn-seat-more {
+    display: grid;
+    background: none;
+    color: var(--hub-muted);
+  }
+}
 .tn-seat[data-mirrored] :is(.tn-seat-name, .tn-seat-kit) {
   flex-direction: row-reverse;
 }
@@ -296,6 +321,25 @@
     }
     .tn-seat:not([data-itemless]) .tn-seat-kit {
       gap: 3px;
+    }
+    /* The name has no room to spare there: the sign stands on the corner of the hero beside it. */
+    .tn-seat:not([data-itemless]) {
+      position: relative;
+    }
+    .tn-seat:not([data-itemless]) .tn-seat-more {
+      position: absolute;
+      top: var(--room-seat-pad);
+      left: calc(var(--seat-face) - 14px);
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      border-radius: 0;
+      background: rgb(8 9 12 / 82%);
+      color: #fff;
+    }
+    .tn-seat[data-mirrored]:not([data-itemless]) .tn-seat-more {
+      right: calc(var(--seat-face) - 14px);
+      left: auto;
     }
   }
 }

@@ -48,6 +48,7 @@ async function serve(t: TestContext, { down = false } = {}) {
     const found = answers[request.url!]
     response.writeHead(down ? 400 : found ? 200 : 404).end(JSON.stringify(found ?? {}))
   })
+  const worn: string[] = []
   const link = streamLinks({
     siteDir,
     siteUrl: "https://aov.test/stream",
@@ -55,13 +56,17 @@ async function serve(t: TestContext, { down = false } = {}) {
     wikiApi: api,
     cards: cardStore(() => Promise.resolve(null)),
     heroArtOf: () => Promise.resolve(null),
+    skinArtOf: (key, hero) => {
+      worn.push(`${key} of ${hero}`)
+      return Promise.resolve(null)
+    },
   })
   const own = await listen(t, (request, response) => {
     const answer = link(new URL(request.url!, "https://aov.test"))
     if (answer) void Promise.resolve(answer(response)).catch(() => response.writeHead(503).end())
     else response.writeHead(418).end()
   })
-  return { asked, get: (address: string) => fetch(own + address) }
+  return { asked, worn, get: (address: string) => fetch(own + address) }
 }
 
 const content = (html: string, name: string) =>
@@ -128,6 +133,22 @@ test("the picture of a game is a 1200×630 JPEG, kept a day under the stamp of t
     assert.equal((await get(whole + query)).headers.get("content-type"), "image/jpeg", query)
   for (const address of ["/share/game/xx/series/3.jpg", "/share/game/vi/series/9.jpg", "/share/game/vi/series/3.png"])
     assert.equal((await get(address)).status, 404, address)
+})
+
+test("a player's picture follows its look, and the upright one is saved apart from the link's", async (t) => {
+  const { worn, get } = await serve(t)
+  const size = async (query: string) => {
+    const { width, height } = await loadImage(Buffer.from(await (await get(query)).arrayBuffer()))
+    return [width, height]
+  }
+  const player = "/share/game/vi/series/3.jpg?player=p1"
+  const all = "show=spell,emblems,arcana,order&names=items,spell,emblems,arcana"
+  assert.deepEqual(await size(`${player}&${all}`), [1200, 630])
+  assert.deepEqual(await size(`${player}&show=items&names=items`), [1200, 630])
+  assert.deepEqual(await size(`${player}&${all}&tall=1`), [1080, 1350])
+  assert.deepEqual(await size(`${player}&skin=yue-1&tall=1`), [1080, 1350])
+  assert.deepEqual(await size("/share/game/vi/series/3.jpg?fight=404&tall=1"), [1200, 630], "only a build has one")
+  assert.deepEqual(worn, ["yue-1 of yue"])
 })
 
 test("the picture of a match shows its score and its games, in either language", async (t) => {

@@ -2,6 +2,7 @@ import type { GameSide, Participant, PublishedGame } from "@aov/community-contra
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { StreamIcon } from "../../../components/stream-icon"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { isRecorded, shownBuild } from "../../../lib/build-view"
@@ -79,6 +80,11 @@ export function LoadoutSeat({
   const mvp = isMvp(game, seat)
   const team = game.teams[side.teamId]
   const open = !!named.player && seatKey({ side, seat }) === named.player
+  const sign = (
+    <i className="tn-loadout-more" aria-hidden="true">
+      <StreamIcon name="expand" size={14} />
+    </i>
+  )
   const face = (
     <>
       <span className="tn-loadout-art">
@@ -136,7 +142,14 @@ export function LoadoutSeat({
       )}
       {/* The button has said the names already where they are no links. */}
       <div className="tn-loadout-who" aria-hidden={!wide || undefined}>
-        <SeatNames game={game} seat={seat} linked={wide} told={told} withHero={false} />
+        <SeatNames
+          game={game}
+          seat={seat}
+          linked={wide}
+          told={told}
+          withHero={false}
+          {...{ [slot === "a" ? "before" : "after"]: sign }}
+        />
       </div>
     </div>
   )

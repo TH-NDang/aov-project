@@ -7,6 +7,8 @@
  */
 import { streamLinks } from "../../aov-stream/scripts/share/stream-links.mts"
 import { parseStreamUrl } from "../../aov-stream/src/lib/seo/site-url.ts"
+import { DEFAULT_WIKI_LOCALE } from "@aov/ui/lib/wiki-routes"
+import { sharedBuildSkin } from "../src/features/warehouse/build/shared-build.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import { cardStore } from "./share/card-store.mts"
 import { shareCatalogs, shareGuides, shareHeroArt, shareSkins } from "./share/catalog.mts"
@@ -41,12 +43,13 @@ if (!streamUrl || !communityApi || !streamDir)
 const port = Number(process.env.PORT ?? 8097)
 const catalogOf = shareCatalogs(apiBase)
 const heroArtOf = shareHeroArt(apiBase)
+const skinsOf = shareSkins(apiBase)
 const cards = cardStore(pictureReader(mediaBase))
 const server = createShareServer({
   siteDir,
   siteUrl,
   catalogOf,
-  skinsOf: shareSkins(apiBase),
+  skinsOf,
   heroArtOf,
   guideOf: shareGuides(apiBase),
   patches: sharePatches(apiBase, catalogOf),
@@ -58,6 +61,10 @@ const server = createShareServer({
     wikiApi: apiBase,
     cards,
     heroArtOf,
+    skinArtOf: async (key, heroCode) => {
+      const skin = (await skinsOf(DEFAULT_WIKI_LOCALE)).get(key)
+      return skin?.heroCode === heroCode ? sharedBuildSkin(skin) : null
+    },
   }),
 })
 server.listen(port, () => console.log(`share-cards listens on ${port} for ${siteUrl}`))

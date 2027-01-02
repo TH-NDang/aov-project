@@ -24,6 +24,8 @@ import type { WatchSide } from "../../src/lib/watch-types.ts"
 
 /** The 1.91:1 every app shows as a large card. */
 export const [WIDTH, HEIGHT] = [1200, 630]
+/** The upright picture that is saved for a feed or a story. */
+export const TALL_STAGE = { width: 1080, height: 1350 }
 /** The room left free around what a card tells. */
 export const EDGE = 52
 export const sideColor = (side: Side | null) =>
@@ -42,14 +44,17 @@ let owl: Promise<Image | null> | undefined
 export const readOwl = () => (owl ??= readLogo(OWL).catch(() => null))
 
 /** An empty card of Stream's dark page. */
-export function openStage(): { canvas: Canvas; context: SKRSContext2D } {
-  const canvas = createCanvas(WIDTH, HEIGHT)
+export function openStage({ width, height } = { width: WIDTH, height: HEIGHT }): {
+  canvas: Canvas
+  context: SKRSContext2D
+} {
+  const canvas = createCanvas(width, height)
   const context = canvas.getContext("2d")
   context.imageSmoothingEnabled = true
   context.imageSmoothingQuality = "high"
   context.textBaseline = "alphabetic"
   context.fillStyle = STREAM_NIGHT
-  context.fillRect(0, 0, WIDTH, HEIGHT)
+  context.fillRect(0, 0, width, height)
   return { canvas, context }
 }
 
@@ -95,9 +100,13 @@ function drawOwn(context: SKRSContext2D, logo: Image | null, start: number, base
   drawWordmark(context, start + (logo ? BRAND.owl + BRAND.gap : 0), baseline, BRAND.size, "left", "stream")
 }
 
-/** The same at the top of a card, in the corner its picture leaves free. */
-export const drawBrand = (context: SKRSContext2D, logo: Image | null, at: "left" | "right" = "right") =>
-  drawOwn(context, logo, at === "left" ? EDGE : WIDTH - EDGE - brandWidth(context, logo), EDGE + BRAND.size * 0.86)
+/** The same in the corner of a card its picture leaves free: at the top, or with its words on `baseline`. */
+export const drawBrand = (
+  context: SKRSContext2D,
+  logo: Image | null,
+  at: "left" | "right" = "right",
+  baseline = EDGE + BRAND.size * 0.86,
+) => drawOwn(context, logo, at === "left" ? EDGE : context.canvas.width - EDGE - brandWidth(context, logo), baseline)
 
 /** Where a game was played, at the left of the foot. */
 export const drawWhere = (context: SKRSContext2D, where: string, width: number) =>

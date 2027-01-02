@@ -1,8 +1,11 @@
 /*
- * The share sheet of a build: the picture its link shows on the left, what goes into it on the right, the ways to pass
- * it on at the foot. On a phone one stands over the other, the head and the foot stay and the rest scrolls between.
+ * The share sheet of something with a drawn picture, such as a build: the picture its link shows on the left, what goes
+ * into it on the right, the ways to pass it on at the foot. On a phone one stands over the other, the head and the foot
+ * stay and the rest scrolls between. Sizes of type are the Wiki's own where it has them, else Stream's.
  */
-.wiki-build-share[data-slot="dialog-content"] {
+.aov-picture-share[data-slot="dialog-content"] {
+  /* An app where it opens from a card over the page names the layer over that card. */
+  z-index: var(--aov-picture-share-layer, 50);
   display: grid;
   width: min(980px, calc(100vw - 32px));
   max-width: none;
@@ -17,24 +20,27 @@
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
 }
-.wiki-build-share-head {
+.aov-picture-share-behind {
+  z-index: var(--aov-picture-share-layer, 50);
+}
+.aov-picture-share-head {
   display: flex;
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--aov-line);
   padding: 12px 14px 12px 22px;
 }
-.wiki-build-share-head > h2 {
+.aov-picture-share-head > h2 {
   margin: 0;
   margin-inline-end: auto;
-  font: var(--wiki-type-section);
+  font: var(--wiki-type-section, 600 18px/24px var(--hub-font));
 }
 /* The two shapes of the picture, in the head so that they keep their place whichever one is shown under them. */
-.wiki-build-share-shapes {
+.aov-picture-share-shapes {
   display: flex;
   gap: 4px;
 }
-.wiki-build-share-shapes > button {
+.aov-picture-share-shapes > button {
   display: inline-flex;
   height: 34px;
   align-items: center;
@@ -44,28 +50,28 @@
   padding: 0 13px 0 11px;
   background: none;
   color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
+  font: var(--wiki-type-meta, 400 13px/18px var(--hub-font));
   cursor: pointer;
 }
-.wiki-build-share-shapes > button:hover {
+.aov-picture-share-shapes > button:hover {
   color: var(--aov-text);
 }
-.wiki-build-share-shapes > button[aria-pressed="true"] {
+.aov-picture-share-shapes > button[aria-pressed="true"] {
   border-color: var(--aov-line-strong);
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-build-share-shapes i {
+.aov-picture-share-shapes i {
   width: 17px;
   height: 10px;
   border: 1.5px solid currentcolor;
   border-radius: 2px;
 }
-.wiki-build-share-shapes i[data-tall] {
+.aov-picture-share-shapes i[data-tall] {
   width: 11px;
   height: 14px;
 }
-.wiki-build-share-close {
+.aov-picture-share-close {
   display: grid;
   width: 36px;
   height: 36px;
@@ -77,18 +83,18 @@
   color: var(--aov-text-soft);
   cursor: pointer;
 }
-.wiki-build-share-close:hover {
+.aov-picture-share-close:hover {
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-build-share-body {
+.aov-picture-share-body {
   display: grid;
   height: 694px;
   max-height: 100%;
   min-height: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) 332px;
 }
-.wiki-build-share-look {
+.aov-picture-share-look {
   display: grid;
   min-height: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -96,7 +102,7 @@
   padding: 20px;
   background: var(--aov-sunken);
 }
-.wiki-build-share-look > figure {
+.aov-picture-share-look > figure {
   overflow: hidden;
   width: min(100%, 608px);
   aspect-ratio: 1200 / 630;
@@ -104,13 +110,13 @@
   border-radius: var(--aov-radius-card);
   background: var(--aov-raised);
 }
-.wiki-build-share-look[data-tall] > figure {
+.aov-picture-share-look[data-tall] > figure {
   width: auto;
   height: 654px;
   max-height: 100%;
   aspect-ratio: 1080 / 1350;
 }
-.wiki-build-share-look img {
+.aov-picture-share-look img {
   display: block;
   width: 100%;
   height: 100%;
@@ -118,31 +124,31 @@
   transition: opacity 160ms ease-out;
 }
 /* A picture that takes a while to follow the choice says so; a quick one changes without a flicker. */
-.wiki-build-share-look > figure[aria-busy="true"] > img {
+.aov-picture-share-look > figure[aria-busy="true"] > img {
   opacity: 0.6;
   transition-delay: 240ms;
 }
-.wiki-build-share-failed {
+.aov-picture-share-failed {
   display: grid;
   justify-items: center;
   gap: 10px;
   color: var(--aov-muted);
-  font: var(--wiki-type-body);
+  font: var(--wiki-type-body, 400 15px/24px var(--hub-font));
 }
-.wiki-build-share-failed > p {
+.aov-picture-share-failed > p {
   margin: 0;
 }
-.wiki-build-share-failed > button {
+.aov-picture-share-failed > button {
   height: 36px;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-pill);
   padding: 0 16px;
   background: var(--aov-surface);
   color: var(--aov-text);
-  font: var(--wiki-type-meta);
+  font: var(--wiki-type-meta, 400 13px/18px var(--hub-font));
   cursor: pointer;
 }
-.wiki-build-share-choices {
+.aov-picture-share-choices {
   display: grid;
   min-width: 0;
   align-content: start;
@@ -151,7 +157,7 @@
   border-inline-start: 1px solid var(--aov-line);
   padding: 20px;
 }
-.wiki-build-share-field {
+.aov-picture-share-field {
   display: grid;
   min-width: 0;
   gap: 10px;
@@ -159,7 +165,7 @@
   border: 0;
   padding: 0;
 }
-.wiki-build-share-field > :is(legend, span) {
+.aov-picture-share-field > :is(legend, span) {
   display: flex;
   width: 100%;
   align-items: baseline;
@@ -167,20 +173,20 @@
   gap: 12px;
   padding: 0;
   color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
+  font: var(--wiki-type-meta, 400 13px/18px var(--hub-font));
 }
 /* A legend stands outside its fieldset's grid. */
-.wiki-build-share-field > legend {
+.aov-picture-share-field > legend {
   margin-bottom: 10px;
 }
-.wiki-build-share-field > legend > strong {
+.aov-picture-share-field > legend > strong {
   overflow: hidden;
   color: var(--aov-text);
-  font: var(--wiki-type-category);
+  font: var(--wiki-type-category, 600 14px/20px var(--hub-font));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-build-share-field > input {
+.aov-picture-share-field > input {
   height: 40px;
   min-width: 0;
   border: 1px solid var(--aov-line);
@@ -188,17 +194,17 @@
   padding: 0 12px;
   background: var(--aov-sunken);
   color: var(--aov-text);
-  font: var(--wiki-type-body);
+  font: var(--wiki-type-body, 400 15px/24px var(--hub-font));
 }
-.wiki-build-share-field > input::placeholder {
+.aov-picture-share-field > input::placeholder {
   color: var(--aov-muted);
 }
-.wiki-build-share-field > input:focus-visible {
-  border-color: var(--wiki-edge-bright);
+.aov-picture-share-field > input:focus-visible {
+  border-color: var(--wiki-edge-bright, var(--aov-text));
   outline: none;
 }
 /* Two rows and the top of a third, which says that there are more. */
-.wiki-build-share-skins {
+.aov-picture-share-skins {
   position: relative;
   display: grid;
   max-height: 204px;
@@ -208,7 +214,7 @@
   overflow-y: auto;
   scrollbar-width: none;
 }
-.wiki-build-share-skins > button {
+.aov-picture-share-skins > button {
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border: 1px solid var(--aov-line);
@@ -219,18 +225,25 @@
   object-position: 50% 12%;
   cursor: pointer;
 }
-.wiki-build-share-skins > button:hover {
+.aov-picture-share-skins > button > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+  object-position: inherit;
+}
+.aov-picture-share-skins > button:hover {
   border-color: var(--aov-line-strong);
 }
-.wiki-build-share-skins > button[aria-pressed="true"] {
+.aov-picture-share-skins > button[aria-pressed="true"] {
   border: 2px solid var(--aov-accent);
 }
-.wiki-build-share-parts {
+.aov-picture-share-parts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.wiki-build-share-parts > button {
+.aov-picture-share-parts > button {
   display: inline-flex;
   height: 34px;
   align-items: center;
@@ -240,29 +253,29 @@
   padding: 0 13px 0 10px;
   background: none;
   color: var(--aov-muted);
-  font: var(--wiki-type-meta);
+  font: var(--wiki-type-meta, 400 13px/18px var(--hub-font));
   cursor: pointer;
 }
-.wiki-build-share-parts > button:disabled {
+.aov-picture-share-parts > button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.wiki-build-share-parts > button:not(:disabled):hover {
+.aov-picture-share-parts > button:not(:disabled):hover {
   color: var(--aov-text);
 }
-.wiki-build-share-parts > button[aria-pressed="true"] {
+.aov-picture-share-parts > button[aria-pressed="true"] {
   border-color: var(--aov-line-strong);
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-build-share-ways {
+.aov-picture-share-ways {
   display: flex;
   align-items: center;
   gap: 8px;
   border-top: 1px solid var(--aov-line);
   padding: 14px 20px;
 }
-.wiki-build-share-ways :is(a, button) {
+.aov-picture-share-ways :is(a, button) {
   display: inline-flex;
   height: 40px;
   align-items: center;
@@ -272,22 +285,22 @@
   border-radius: var(--aov-radius-pill);
   background: var(--aov-surface);
   color: var(--aov-text);
-  font: var(--wiki-type-category);
+  font: var(--wiki-type-category, 600 14px/20px var(--hub-font));
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-.wiki-build-share-ways :is(a, button):hover {
+.aov-picture-share-ways :is(a, button):hover {
   border-color: var(--aov-line-strong);
 }
-.wiki-build-share-ways :is(a, button):focus-visible,
-.wiki-build-share-skins > button:focus-visible,
-.wiki-build-share-parts > button:focus-visible,
-.wiki-build-share-shapes > button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
+.aov-picture-share-ways :is(a, button):focus-visible,
+.aov-picture-share-skins > button:focus-visible,
+.aov-picture-share-parts > button:focus-visible,
+.aov-picture-share-shapes > button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright, var(--aov-text));
   outline-offset: 1px;
 }
-.wiki-build-share-ways > .wiki-build-share-copy {
+.aov-picture-share-ways > .aov-picture-share-copy {
   min-width: 158px;
   order: 3;
   border-color: transparent;
@@ -295,11 +308,11 @@
   background: var(--aov-accent);
   color: var(--aov-on-accent);
 }
-.wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save) {
+.aov-picture-share-ways > :is(.aov-picture-share-picture, .aov-picture-share-save) {
   order: 2;
   padding: 0 18px;
 }
-.wiki-build-share-ways > ul {
+.aov-picture-share-ways > ul {
   display: flex;
   gap: 6px;
   margin: 0;
@@ -307,53 +320,53 @@
   padding: 0;
   list-style: none;
 }
-.wiki-build-share-ways li > :is(a, button) {
+.aov-picture-share-ways li > :is(a, button) {
   width: 40px;
   border-color: transparent;
   background: none;
   color: var(--aov-text-soft);
 }
-.wiki-build-share-ways li > :is(a, button):hover {
+.aov-picture-share-ways li > :is(a, button):hover {
   background: var(--aov-raised);
   color: var(--aov-text);
 }
 
-.wiki-build-share.public-bottom-drawer {
+.aov-picture-share.public-bottom-drawer {
   --public-bottom-body-padding: 0;
   --public-bottom-body-display: flex;
   --public-bottom-body-overflow: hidden;
 }
 @media (max-width: 899.98px) {
-  .wiki-build-share-head {
+  .aov-picture-share-head {
     padding: 0 8px 10px 16px;
   }
   /* One height for both shapes of the picture, so that the sheet's head stays under the finger that changes them. */
-  .wiki-build-share-body {
+  .aov-picture-share-body {
     display: block;
     flex: 0 1 auto;
     height: min(560px, 85dvh - 150px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .wiki-build-share-look {
+  .aov-picture-share-look {
     display: flex;
     justify-content: center;
     padding: 14px 16px;
   }
-  .wiki-build-share-look > figure {
+  .aov-picture-share-look > figure {
     width: min(100%, 520px);
   }
-  .wiki-build-share-look[data-tall] > figure {
+  .aov-picture-share-look[data-tall] > figure {
     height: 312px;
   }
-  .wiki-build-share-choices {
+  .aov-picture-share-choices {
     gap: 18px;
     overflow: visible;
     border: 0;
     padding: 16px;
   }
   /* The skins stand in one row to the sheet's edges, swiped sideways. */
-  .wiki-build-share-skins {
+  .aov-picture-share-skins {
     display: flex;
     max-height: none;
     margin-inline: -16px;
@@ -361,80 +374,103 @@
     overflow: auto hidden;
     overscroll-behavior-x: contain;
   }
-  .wiki-build-share-skins > button {
+  .aov-picture-share-skins > button {
     width: 62px;
     flex: none;
   }
-  .wiki-build-share-ways {
+  .aov-picture-share-ways {
     flex-wrap: wrap;
     padding: 12px 16px max(14px, env(safe-area-inset-bottom));
   }
-  .wiki-build-share-ways :is(a, button) {
+  .aov-picture-share-ways :is(a, button) {
     height: 44px;
   }
-  .wiki-build-share-ways > .wiki-build-share-copy {
+  .aov-picture-share-ways > .aov-picture-share-copy {
     order: 0;
     flex: 1 1 auto;
   }
-  .wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save) {
+  .aov-picture-share-ways > :is(.aov-picture-share-picture, .aov-picture-share-save) {
     width: 44px;
     order: 1;
     padding: 0;
   }
-  :is(.wiki-build-share-picture, .wiki-build-share-save) > span {
+  :is(.aov-picture-share-picture, .aov-picture-share-save) > span {
     display: none;
   }
-  .wiki-build-share-ways > ul {
+  .aov-picture-share-ways > ul {
     order: 2;
     gap: 8px;
     margin: 0;
   }
   /* Every network, where the phone has no list of its own apps to stand in for them. */
-  .wiki-build-share-ways > ul:has(> :nth-child(3)) {
+  .aov-picture-share-ways > ul:has(> :nth-child(3)) {
     flex: 1 0 100%;
     justify-content: space-between;
     gap: 0;
   }
-  .wiki-build-share-ways li > :is(a, button) {
+  .aov-picture-share-ways li > :is(a, button) {
     width: 44px;
     border-color: var(--aov-line);
     background: var(--aov-surface);
     color: var(--aov-text);
   }
 }
+/* As a page of another sheet, whose bar has the title and the way back, all of it scrolls but for the foot. */
+.aov-picture-share[data-sheet-page] {
+  --public-bottom-body-padding: 0;
+}
+.aov-picture-share[data-sheet-page] .aov-picture-share-head {
+  padding-top: 2px;
+}
+.aov-picture-share[data-sheet-page] .aov-picture-share-shapes {
+  margin-inline-end: auto;
+}
+.aov-picture-share[data-sheet-page] .aov-picture-share-close {
+  display: none;
+}
+.aov-picture-share[data-sheet-page] .aov-picture-share-body {
+  height: auto;
+  overflow: visible;
+}
+.aov-picture-share[data-sheet-page] .aov-picture-share-ways {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  background: var(--aov-popover);
+}
 /* The picture stays in sight over the choices that change it, on a screen high enough for both. */
 @media (max-width: 899.98px) and (min-height: 640px) {
-  .wiki-build-share-look:not([data-tall]) {
+  .aov-picture-share-look:not([data-tall]) {
     position: sticky;
     z-index: 1;
     top: 0;
   }
 }
 @media (max-width: 899.98px) and (min-height: 740px) {
-  .wiki-build-share-look[data-tall] {
+  .aov-picture-share-look[data-tall] {
     position: sticky;
     z-index: 1;
     top: 0;
   }
-  .wiki-build-share-look[data-tall] > figure {
+  .aov-picture-share-look[data-tall] > figure {
     height: 264px;
   }
 }
 /* The narrowest phones keep the marks of the two shapes and leave out their words. */
 @media (max-width: 379.98px) {
-  .wiki-build-share-shapes > button {
+  .aov-picture-share-shapes > button {
     padding: 0 13px;
   }
-  .wiki-build-share-shapes span {
+  .aov-picture-share-shapes span {
     display: none;
   }
-  .wiki-build-share-ways > .wiki-build-share-copy {
+  .aov-picture-share-ways > .aov-picture-share-copy {
     min-width: 0;
     flex-basis: 0;
     padding: 0 6px;
   }
-  .wiki-build-share-ways > :is(.wiki-build-share-picture, .wiki-build-share-save),
-  .wiki-build-share-ways li > :is(a, button) {
+  .aov-picture-share-ways > :is(.aov-picture-share-picture, .aov-picture-share-save),
+  .aov-picture-share-ways li > :is(a, button) {
     width: 42px;
     height: 42px;
   }

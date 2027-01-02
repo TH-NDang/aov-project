@@ -5,7 +5,7 @@
  * - a match or a game with what its query names of it (`?game=3&player=…`, `&fight=…`, `&at=…`): the page Caddy would
  *   serve, its head describing that game, player or teamfight in the words of the app's share panel;
  * - the pictures those heads and the pages of matches name: `/share/game/<language>/<series>/<number>.jpg` with the
- *   same query, and `/share/match/<language>/<competition>/<match>.jpg`.
+ *   same query (`tall=1` for the upright picture of a player's build, which the app offers to save), and `/share/match/<language>/<competition>/<match>.jpg`.
  */
 import { end, sendCard, type Answer, type Card, type CardStore } from "../../../aov-wiki/scripts/share/card-store.mts"
 import { pageFile } from "../../../aov-wiki/scripts/share/page-file.mts"
@@ -26,7 +26,7 @@ import { streamBasePath } from "../../src/lib/seo/site-url.ts"
 import { describeStreamPage, STATIC_LOCALE } from "../../src/lib/seo/static-pages.ts"
 import { readWatch, type WatchAddress } from "../../src/lib/watch-routes.ts"
 import { drawMatch, matchStory } from "./draw-match.mts"
-import { drawPlayer, type HeroArtReader } from "./draw-player.mts"
+import { drawPlayer, type HeroArtReader, type SkinArtReader } from "./draw-player.mts"
 import { drawFight, drawGame } from "./draw-versus.mts"
 import { readOwl } from "./stage.mts"
 import { streamReads } from "./stream-reads.mts"
@@ -41,6 +41,8 @@ export interface StreamLinkOptions {
   cards: CardStore
   /** The wide artwork of the hero with an id, null for a hero without one. */
   heroArtOf: HeroArtReader
+  /** What a skin of the Wiki looks like, null for one that is not of that hero. */
+  skinArtOf: SkinArtReader
 }
 
 const LOCALES: Record<string, string> = { vi: "vi-VN", en: "en-US" }
@@ -61,21 +63,24 @@ export function streamLinks({
   wikiApi,
   cards,
   heroArtOf,
+  skinArtOf,
 }: StreamLinkOptions): (url: URL) => Answer | null {
   const reads = streamReads(communityApi, wikiApi)
   const base = streamBasePath(siteUrl)
 
-  function gameCard(shared: SharedGame, locale: string, prefix: string): Promise<Card> | null {
-    return cards(gameCardPath(shared, prefix), async (picture, lacking) => {
+  function gameCard(shared: SharedGame, locale: string, prefix: string, tall = false): Promise<Card> | null {
+    return cards(gameCardPath(shared, prefix, tall), async (picture, lacking) => {
       const tools = { picture, owl: await readOwl(), locale }
       const { moment } = shared
+      const without = () => {
+        lacking()
+        return null
+      }
       if (moment.kind === "PLAYER")
-        return drawPlayer(shared, moment, tools, (id) =>
-          heroArtOf(id).catch(() => {
-            lacking()
-            return null
-          }),
-        )
+        return drawPlayer(shared, moment, tools, (id) => heroArtOf(id).catch(without), {
+          skinArtOf: (key, hero) => skinArtOf(key, hero).catch(without),
+          tall,
+        })
       if (moment.kind !== "FIGHT") return drawGame(shared, tools)
       const { grown, whole } = await reads.objectives()
       if (!whole) lacking()
@@ -96,7 +101,8 @@ export function streamLinks({
       if (!locale || !game) return end(response, 404)
       query.set("game", number)
       const shared = sharedGame(game, { ...readWatch(query.toString()), at: null }, locale)
-      const card = await gameCard(shared, locale, prefix)
+      const tall = shared.moment.kind === "PLAYER" && query.get("tall") === "1"
+      const card = await gameCard(shared, locale, prefix, tall)
       sendCard(response, card, stamp === null ? "moment" : stamp === gameCardStamp(game))
     }
 

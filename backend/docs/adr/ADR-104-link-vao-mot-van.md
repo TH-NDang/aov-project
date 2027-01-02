@@ -38,6 +38,19 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
   hiệu cấp của bảng ngọc.
 - **Tướng và trang bị trong đội hình của phòng xem là ô vuông không bo góc**, hàng món đã bán hoặc đã ghép lớn bằng ba phần tư hàng
   trên.
+- **Ô của tuyển thủ báo là bấm được**: trỏ vào ô, kể cả chỗ trống giữa các món, thì cạnh tên hiện dấu phóng to; màn hình chạm
+  không có trỏ nên dấu luôn hiện, mờ hơn.
+- **Build của tuyển thủ chia sẻ bằng cùng một bảng với build của Wiki** (ADR-092; chủ dự án yêu cầu ngày 02/01/2027). Phần chung ở
+  `@aov/ui/components/picture-share`: ảnh đúng như `share-cards` vẽ, đổi ngay theo lựa chọn, khổ Ngang hoặc Dọc, dải trang phục,
+  Hiện trên ảnh, Kèm tên, rồi Sao chép link, Chép ảnh, Tải ảnh, các mạng. Mở từ thẻ của tuyển thủ trên điện thoại thì bảng là một trang của
+  chính bảng trượt đó.
+  - Lựa chọn nằm trong link (`src/lib/player-look.ts`): `skin=`, `show=` (phụ trợ, phù hiệu, bảng ngọc, thứ tự mua; `items` là chỉ
+    trang bị), `names=`. Chỉ ghi những gì khác mặc định, nên link thường vẫn ngắn. Mở link ra vẫn là thẻ của người đó, lựa chọn chỉ đổi
+    ảnh.
+  - Ảnh Ngang 1200×630 là ảnh của link. Ảnh Dọc 1080×1350 (`tall=1`) chỉ để lưu hay chép, mặc định có đủ mọi phần, lựa chọn riêng với ảnh
+    Ngang. Không nút hay nhãn nào nằm trên tranh tướng.
+  - Không có ô đặt tên và ghi chú như Wiki: đây là build có thật của một người có thật, không đặt thêm lời cạnh tên họ. Ảnh cũng không ghi
+    tên trang phục, vì không ai ghi lại tuyển thủ dùng trang phục nào.
 - **Nút chia sẻ đặt ở đúng thứ được chia sẻ**: trên thẻ chi tiết của từng tuyển thủ và trên từng giao tranh, ở cả phòng xem lẫn
   trang của ván. Nút của phòng xem thay nút chép link cũ: bảng chia sẻ (ADR-067) cho chọn Cả trận, Ván đang xem, Giao tranh
   đang chiếu hay Từ giây này, và mở sẵn ở giây đang xem khi video đã chạy.
@@ -46,7 +59,7 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
 - **`share-cards` vẽ ảnh và viết thẻ mô tả cho Stream** (ADR-066), cùng tiến trình với Wiki để không tốn thêm RAM. Hai app
   chung một kho ảnh đã vẽ và chung giới hạn 12 ảnh vẽ cùng lúc (`scripts/share/card-store.mts`). Bốn loại ảnh 1200×630, mỗi
   loại một cách bày:
-  - build: logo đội, tên tuyển thủ, tướng, đường; sáu món, phụ trợ, phù hiệu chính; thắng hay thua đội nào, KDA khi có; tranh
+  - build: logo đội, tên tuyển thủ, tướng, đường; sáu món, phụ trợ, phù hiệu chính (thêm bớt được ở bảng chia sẻ); thắng hay thua đội nào, KDA khi có; tranh
     của tướng giữ trọn nửa bên phải, không chữ hay hình nào đè lên;
   - giao tranh: một câu lớn cạnh logo đội hơn ("BME thắng 2–1"), dưới là phút, ván, đội kia và mục tiêu đã lấy; mười tướng, đội
     hơn đứng trước, đội kia mờ đi;
@@ -84,7 +97,9 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
 - `apps/aov-stream/tests`: `watch-routes`, `shared-moment`, `moment-meta`, `match-card`, `stream-links` (trang và ảnh qua HTTP, ván
   lạ, API hỏng, địa chỉ không phải của mình), `watch-place` (pha đang chiếu, phòng xem có mở được link hay không). `aov-wiki/tests/share-server.test.ts`:
   kho ảnh chung, phần của Stream.
-- Ảnh build của Wiki trước và sau khi tách phần vẽ tranh tướng giống nhau từng byte ở 48 tổ hợp.
+- `player-look`: link đọc lại đúng lựa chọn đã ghi, lựa chọn lạ bị bỏ qua, trang phục của tướng khác không được dùng.
+- Ảnh build của Wiki trước và sau khi tách phần vẽ tranh tướng, rồi phần vẽ các hàng (`scripts/share/rows.mts`), giống nhau từng byte ở
+  48 tổ hợp mỗi lần. Bảng chia sẻ của Wiki sau khi tách đã mở lại ở 1440px và 390px.
 - Thử trên dữ liệu thật của chung kết AOG Mùa Đông 2026 (FPL 4–2 BME). Caddyfile thử bằng Caddy 2.10.2: trình duyệt nhận file
   tĩnh, ứng dụng đọc link nhận thẻ riêng, service dừng thì mọi link vẫn mở được.
 - Chưa thử với Messenger, Zalo, Discord thật: trang đang không có máy chủ công khai.
