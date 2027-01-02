@@ -29,7 +29,7 @@ export function WatchViews({
   return (
     <div className="tn-room-views" role="group" aria-label={text("Xem gì của ván", "What to see of the game")}>
       {option("LINEUP", "users", text("Đội hình", "Lineups"))}
-      {option("FIGHTS", "sword", text("Giao tranh", "Fights"), fights)}
+      {option("FIGHTS", "fight", text("Giao tranh", "Fights"), fights)}
     </div>
   )
 }

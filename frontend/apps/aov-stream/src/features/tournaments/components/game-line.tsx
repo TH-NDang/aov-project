@@ -37,7 +37,7 @@ function Picks({ game, side, slot, marked }: { game: FeedGame; side: FeedSide; s
           <Tip key={hero.key} label={mvp ? `${hero.name}, MVP` : hero.name}>
             <span data-marked={marked.some(({ key }) => key === hero.key) || undefined}>
               <HeroPortrait hero={hero} />
-              {mvp && <MvpBadge className="tn-line-mvp" label={text("MVP ván", "Game MVP")} compact inside />}
+              {mvp && <MvpBadge className="tn-line-mvp" label={text("MVP ván", "Game MVP")} inside />}
             </span>
           </Tip>
         )

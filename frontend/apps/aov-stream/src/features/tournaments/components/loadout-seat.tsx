@@ -80,18 +80,13 @@ export function LoadoutSeat({
   const mvp = isMvp(game, seat)
   const team = game.teams[side.teamId]
   const open = !!named.player && seatKey({ side, seat }) === named.player
-  const sign = (
-    <i className="tn-loadout-more" aria-hidden="true">
-      <StreamIcon name="expand" size={14} />
-    </i>
-  )
   const face = (
     <>
       <span className="tn-loadout-art">
         <span aria-hidden="true">
           <ReferenceArt catalog={catalog} kind="heroes" selection={seat.hero} />
         </span>
-        {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} compact inside />}
+        {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} inside />}
         {turn && (
           <Tip label={text(`Chọn ở lượt ${turn}`, `Picked at turn ${turn}`)}>
             <small className="tn-loadout-turn" aria-hidden="true">
@@ -121,6 +116,9 @@ export function LoadoutSeat({
               </span>
               <span className="tn-loadout-parts" aria-hidden="true">
                 {face}
+                <i className="tn-loadout-more">
+                  <StreamIcon name="expand" size={14} />
+                </i>
               </span>
             </button>
           </PopoverTrigger>
@@ -142,14 +140,7 @@ export function LoadoutSeat({
       )}
       {/* The button has said the names already where they are no links. */}
       <div className="tn-loadout-who" aria-hidden={!wide || undefined}>
-        <SeatNames
-          game={game}
-          seat={seat}
-          linked={wide}
-          told={told}
-          withHero={false}
-          {...{ [slot === "a" ? "before" : "after"]: sign }}
-        />
+        <SeatNames game={game} seat={seat} linked={wide} told={told} withHero={false} />
       </div>
     </div>
   )

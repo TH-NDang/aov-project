@@ -49,6 +49,6 @@
 }
 /* An item that went into another or was sold steps back. */
 .tn-build-item[data-gone] > :first-child {
-  filter: grayscale(0.75);
+  filter: grayscale(1);
   opacity: 0.55;
 }

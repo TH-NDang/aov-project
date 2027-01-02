@@ -36,3 +36,11 @@
   );
   color: var(--aov-medal-gold);
 }
+/* The crossed blades of the kills: each keeps a dark edge, so the one in front stands off the other. */
+.hub-objective-kill > svg {
+  overflow: visible;
+  fill: rgb(214 228 250);
+  stroke: rgb(20 22 30);
+  stroke-width: 1.4;
+  paint-order: stroke;
+}

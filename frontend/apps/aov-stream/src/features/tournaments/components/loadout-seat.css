@@ -86,8 +86,10 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 .tn-loadout-art > :first-child {
   display: flex;
 }
-/* The MVP of the game wears the star at the foot of the hero, over the ring of its side. */
+/* The MVP of the game wears the word at the foot of the hero, over the ring of its side. */
 .tn-loadout-star {
+  --aov-mark-size: 14px;
+  --aov-mark-pip: 0px;
   position: absolute;
   z-index: 1;
   bottom: -7px;
@@ -128,28 +130,30 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 .tn-loadout-who a {
   pointer-events: auto;
 }
-/* Behind the name of a seat pointed at, the sign that a press opens it larger; the name keeps its place. */
+/* On the outer corner of a seat pointed at, the sign that a press anywhere on it opens it larger. */
 .tn-loadout-more {
-  display: inline-grid;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: grid;
   width: 22px;
   height: 22px;
-  margin-block: -3px;
-  margin-inline-start: 8px;
   place-items: center;
-  border-radius: 4px;
   background: var(--hub-border);
   color: var(--hub-text);
-  vertical-align: middle;
+  pointer-events: none;
   opacity: 0;
   transition: opacity 120ms;
 }
-.tn-loadout-seat[data-slot="a"] .tn-loadout-more {
-  margin-inline: 0 8px;
+.tn-loadout-seat[data-slot="a"]:not([data-board]) .tn-loadout-more {
+  right: auto;
+  left: 0;
 }
-button.tn-loadout-open:is(:hover, :focus-visible, [data-state="open"]) ~ .tn-loadout-who .tn-loadout-more {
+button.tn-loadout-open:is(:hover, :focus-visible, [data-state="open"]) .tn-loadout-more {
   opacity: 1;
 }
-/* A finger has nothing to point with, so there the sign always stands, as quiet as the lane beside the name. */
+/* A finger has nothing to point with, so there the sign always stands, as quiet as the lane. */
 @media (hover: none) {
   .tn-loadout-more {
     background: none;
@@ -229,6 +233,11 @@ button.tn-loadout-open:is(:hover, :focus-visible, [data-state="open"]) ~ .tn-loa
   }
 }
 @media (max-width: 899.98px) {
+  /* The items reach the upper corner there; the lower one is free. */
+  .tn-loadout-more {
+    top: auto;
+    bottom: 0;
+  }
   .tn-loadout-seat {
     align-content: start;
     padding: 12px 12px 12px 0;

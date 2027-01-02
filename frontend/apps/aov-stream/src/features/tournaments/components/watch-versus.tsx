@@ -1,3 +1,4 @@
+import { KillMark } from "../../../components/kill-mark"
 import { ObjectiveMark } from "../../../components/objective-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -42,8 +43,10 @@ export function WatchVersus({
               <b aria-hidden="true" data-more={a > b || undefined} data-none={a === 0 || undefined}>
                 {a}
               </b>
-              {kind === "KILL" || kind === "NOTE" ? (
-                <StreamIcon name={kind === "KILL" ? "sword" : "flag"} size={16} />
+              {kind === "KILL" ? (
+                <KillMark size={16} />
+              ) : kind === "NOTE" ? (
+                <StreamIcon name="flag" size={16} />
               ) : (
                 <ObjectiveMark objective={kind} size={16} />
               )}

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import type { Participant, PublishedGame } from "@aov/community-contracts"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { asksAhead } from "../../../components/on-demand"
@@ -37,8 +36,6 @@ export function SeatNames({
   told = false,
   withHero = true,
   beside = "",
-  before,
-  after,
 }: {
   game: PublishedGame
   seat: Participant
@@ -47,9 +44,6 @@ export function SeatNames({
   told?: boolean
   withHero?: boolean
   beside?: string
-  /** What stands before and behind the name, on its line. */
-  before?: ReactNode
-  after?: ReactNode
 }) {
   const { text } = useStreamLocale()
   const nickname = nicknameOf(game, seat)
@@ -65,14 +59,12 @@ export function SeatNames({
   return (
     <span className="tn-loadout-names">
       <strong>
-        {before}
         {linked && seat.playerId && nickname ? (
           <EntityPageLink kind="PLAYER" id={seat.playerId} name={nickname} />
         ) : (
           (nickname ?? heroName)
         )}
         {mvp && isMvp(game, seat) && <MvpBadge className="tn-loadout-mvp" label={text("MVP ván", "Game MVP")} />}
-        {after}
       </strong>
       {nickname
         ? withHero && (

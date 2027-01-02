@@ -26,9 +26,9 @@ export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
 const OTHER_PLACES = 8
 
 /**
- * Every other item recorded of a player, in a row under the items they ended with, smaller and faded: what was bought
- * for protection, then, greyed, what went into a later item or was sold. What does not fit is counted at its end. The
- * row belongs to the row of the player, whose card shows all of it.
+ * Every other item recorded of a player, in a row under the items they ended with, smaller and all of one grey: what
+ * was bought for protection, then what went into a later item or was sold. What does not fit is counted at its end. The
+ * row belongs to the row of the player, whose card shows all of it and says what became of each.
  */
 function OtherItems({ catalog, items }: { catalog: Catalog; items: OtherItem[] }) {
   const { text } = useStreamLocale()
@@ -37,7 +37,7 @@ function OtherItems({ catalog, items }: { catalog: Catalog; items: OtherItem[] }
   return (
     <span className="tn-seat-others">
       {shown.map((built, index) => (
-        <span key={index} data-gone={built.fate === "HELD" ? undefined : ""}>
+        <span key={index}>
           <ReferenceArt catalog={catalog} kind="items" selection={built.item} />
         </span>
       ))}
@@ -108,10 +108,10 @@ function OpenSeat({
 
 /**
  * One player of a side beside the video, on one row: the hero, with the turn of the draft it was picked at on its
- * corner and the small plate of the game's MVP under its middle; who played it, the spell, the main emblem and the
+ * corner and the word MVP over its foot for the best of the game; who played it, the spell, the main emblem and the
  * arcana page; the items the build ended with, a faint place for each slot nobody read, and under them every other
  * item recorded. Pointed at, the emblem shows the whole set where more of it is known, and the arcana page its stones.
- * Pressed, the row opens all that is recorded of the player, as the sign beside the name says while it is pointed at.
+ * Pressed, the row opens all that is recorded of the player, as the sign at its corner says while it is pointed at.
  */
 export function WatchSeat({
   game,
@@ -175,13 +175,10 @@ export function WatchSeat({
                   <small className="tn-seat-turn">{turn}</small>
                 </Tip>
               )}
-              {mvp && <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} compact inside />}
+              {mvp && <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} inside />}
             </span>
             <span className="tn-seat-name" data-hero={!nickname || undefined}>
               <span>{nickname ?? hero}</span>
-              <i className="tn-seat-more">
-                <StreamIcon name="expand" size={14} />
-              </i>
             </span>
             {parts.kit && (
               <span className="tn-seat-kit">
@@ -225,6 +222,9 @@ export function WatchSeat({
                 {others.length > 0 && <OtherItems catalog={catalog} items={others} />}
               </span>
             )}
+            <i className="tn-seat-more">
+              <StreamIcon name="expand" size={12} />
+            </i>
           </span>
         </button>
       </PopoverTrigger>

@@ -61,7 +61,7 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
         )}
         {mvp && (
           <span className="tn-game-mvp">
-            <MvpBadge label={text("MVP ván", "Game MVP")} className="tn-game-mvp-mark" compact inside />
+            <MvpBadge label={text("MVP ván", "Game MVP")} inside />
             <span>{mvp.name}</span>
           </span>
         )}
