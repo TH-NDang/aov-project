@@ -1,5 +1,5 @@
 /*
- * Every section of the Wiki as quiet tiles: a flat dark tile with cut corners, the section's mark in a hexagonal socket
+ * Every section of the Wiki as quiet tiles: a square pale tile in a thin line, the section's mark in a hexagonal socket
  * over its name; group titles are muted small capitals. The current tile stands out by a light grey 1px rim, a faint
  * gold panel and a gold mark. A section the version in force changed carries a quiet blue "New" tag on its corner, a
  * small blue dot when only the sockets show. The sidebar holds two tiles to a row; the contents sheet three.
@@ -31,17 +31,6 @@
   letter-spacing: 0.08em;
 }
 .wiki-library-nav-link {
-  --nav-cut: 6px;
-  --nav-shape: polygon(
-    var(--nav-cut) 0,
-    calc(100% - var(--nav-cut)) 0,
-    100% var(--nav-cut),
-    100% calc(100% - var(--nav-cut)),
-    calc(100% - var(--nav-cut)) 100%,
-    var(--nav-cut) 100%,
-    0 calc(100% - var(--nav-cut)),
-    0 var(--nav-cut)
-  );
   position: relative;
   isolation: isolate;
   font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
@@ -49,8 +38,8 @@
   justify-items: center;
   gap: 6px;
   padding: 12px 4px 10px;
+  border: 1px solid var(--aov-line);
   background: var(--nav-tile);
-  clip-path: var(--nav-shape);
   color: var(--aov-wiki-text-soft);
   text-align: center;
   text-decoration: none;
@@ -58,19 +47,7 @@
     color 150ms ease-out,
     background-color 150ms ease-out;
 }
-/* The tile's panel, 1px inside it: the tile's own background shows as a rim only when it differs, on the current one. */
-.wiki-library-nav-link::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  background: var(--nav-tile);
-  clip-path: var(--nav-shape);
-  transition: background-color 150ms ease-out;
-  pointer-events: none;
-}
-.wiki-library-nav-link:hover,
-.wiki-library-nav-link:hover::before {
+.wiki-library-nav-link:hover {
   background-color: var(--nav-tile-hover);
 }
 /* The socket steps up with the tile so it never melts into it. */
@@ -83,11 +60,9 @@
   outline-offset: -3px;
 }
 .wiki-library-nav-link[aria-current="page"] {
-  background: color-mix(in srgb, var(--wiki-edge) 55%, var(--nav-tile));
-  color: var(--aov-wiki-text);
-}
-.wiki-library-nav-link[aria-current="page"]::before {
+  border-color: color-mix(in srgb, var(--wiki-edge) 55%, var(--nav-tile));
   background: color-mix(in srgb, var(--aov-accent) 8%, var(--nav-tile));
+  color: var(--aov-wiki-text);
 }
 
 /* The mark in a flat hexagon a step lighter than the tile; gold only on the current tile. */
@@ -179,7 +154,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wiki-library-nav-link,
-  .wiki-library-nav-link::before,
   .wiki-library-nav-socket {
     transition: none;
   }

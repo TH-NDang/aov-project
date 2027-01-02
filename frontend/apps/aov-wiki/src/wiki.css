@@ -52,24 +52,13 @@
   --aov-gear-well: var(--aov-wiki-panel-deep);
   --aov-gear-rim-lit: var(--aov-wiki-gold);
   --aov-gear-lit-filter: none;
-  /* Short facts in a row (MetaFacts of @aov/ui): plates with the cut corners of the game's frames. */
-  --aov-facts-chip-clip: polygon(
-    5px 0,
-    calc(100% - 5px) 0,
-    100% 5px,
-    100% calc(100% - 5px),
-    calc(100% - 5px) 100%,
-    5px 100%,
-    0 calc(100% - 5px),
-    0 5px
-  );
   /* What a lettered mark (LabelMark of @aov/ui) opens: a panel with the cut corners and the grey line of the frames. */
   --aov-mark-panel-ground: var(--aov-wiki-panel);
   --aov-mark-panel-ink: var(--aov-wiki-text);
   --aov-mark-panel-soft: var(--aov-wiki-text-soft);
   --aov-mark-panel-edge: color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   --aov-mark-panel-ring: var(--wiki-edge-bright);
-  --aov-mark-panel-radius: 0;
+  --aov-mark-panel-radius: 0px;
   --aov-mark-panel-clip: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -82,6 +71,19 @@
   );
   /* The words in which a version of an ability differs from its first one take a light highlight. */
   --wiki-skill-mark: color-mix(in srgb, var(--aov-text) 14%, transparent);
+  /*
+   * Square, as the Stream is (owner 2027-01-02). Every corner token is set here, for the parts of @aov/ui as well; what
+   * is round by nature says 50%. Zero keeps its unit, as calc() needs one.
+   */
+  --aov-radius-mark: 0px;
+  --aov-radius-control: 0px;
+  --aov-radius-menu: 0px;
+  --aov-radius-card: 0px;
+  --aov-radius-media: 0px;
+  --aov-radius-sheet: 0px;
+  --aov-radius-pill: 0px;
+  --aov-gear-corner: 0px;
+  --aov-facts-chip-radius: 0px;
   --wiki-gutter: var(--aov-gutter);
   /* The top bar: 56px with the sections in it, 48px on the compact layout. */
   --wiki-header-height: var(--aov-topbar);

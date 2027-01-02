@@ -420,18 +420,9 @@
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
-/* Beside the board the detail stands on the page itself, a line between the two: no box of its own, so what it says
-   runs to the page's edge. */
+/* Beside the board the detail is a framed pale area, like the cards it tells about. */
 [data-detail="items"] > .wiki-warehouse-panel {
-  border-left: 1px solid var(--aov-line);
-  border-radius: 0;
-  background: none;
-}
-[data-detail="items"] > .wiki-warehouse-panel > .wiki-warehouse-detail-bar {
-  padding-right: 0;
-}
-[data-detail="items"] > .wiki-warehouse-panel > .wiki-warehouse-detail-scroll {
-  padding-right: 0;
+  border: 1px solid var(--aov-line);
 }
 /* The detail's place while the items load: its picture, its figures, then its effects. */
 .wiki-item-detail-waiting {
