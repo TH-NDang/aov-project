@@ -1,0 +1,17 @@
+/* One build of the machine: its items over what changed and what was noted, then the reasons. */
+.mbe-build {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* The items of the build stand larger than in a list of builds. */
+.mbe-build .rfp-held {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.mbe-changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}

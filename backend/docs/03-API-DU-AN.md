@@ -4202,6 +4202,86 @@ mọi lần chụp đã xác nhận. Bộ không có ngọc trả `arcanaPageId:
 thắng, ghi chú hay ảnh dẫn chứng.
 Tướng không có lần chụp xác nhận nào trả `sources: []`. Tên và icon lấy từ `reference-catalog` theo UUID.
 
+## Build máy tạo (ADR-103)
+
+Admin: đọc cần `catalog:read`; nhập và xóa cần `hero:write`; duyệt, bỏ, đổi món cần `hero:publish` vì build đã duyệt ra
+Wiki ngay. Audit `MACHINE_BUILDS_IMPORTED`, `MACHINE_BUILD_REVIEWED`, `MACHINE_BUILDS_APPROVED`, `MACHINE_BUILDS_DELETED`.
+Mã lỗi thuộc `BuildErrorCode`: 404 `MACHINE_RUN_NOT_FOUND`, 404 `BUILD_NOT_FOUND`, 404 `BUILD_HERO_NOT_FOUND`, 409
+`MACHINE_RUN_EXISTS`, 409 `BUILD_VERSION_CONFLICT` (`context.currentVersion`), 422 `BUILD_INVALID` (`context.unknownCodes`
+khi nhập, `context.unknownIds` khi duyệt).
+
+```http
+GET    /api/wiki/v1/admin/machine-build-runs?page=0&size=20
+POST   /api/wiki/v1/admin/machine-build-runs
+GET    /api/wiki/v1/admin/machine-build-runs/{runId}
+PUT    /api/wiki/v1/admin/machine-build-runs/{runId}/builds/{buildId}
+POST   /api/wiki/v1/admin/machine-build-runs/{runId}/approvals
+DELETE /api/wiki/v1/admin/machine-build-runs/{runId}?expectedVersion=1
+GET    /api/wiki/v1/machine-builds?hero=ata&region=VN&patchVariantId=…
+```
+
+**Danh sách** trả `PageSlice` mới tạo trước; mỗi mục có `id`, `code`, `patchVariantId`, `patchCode`, `method`, `madeAt`,
+`note`, số build theo trạng thái (`waiting`, `approved`, `rejected`) và `version`.
+
+**Nhập** (201, trả chi tiết), mọi build vào ở trạng thái chờ duyệt:
+
+```json
+{
+  "code": "s1-2027-may-tao-1", "patchCode": "2027-s1", "method": "habit-and-numbers-1",
+  "madeAt": "2027-01-02T03:40:00Z", "note": "…",
+  "items": [{
+    "item": "giap-gaia", "fresh": false, "suits": "TOUGHNESS", "guards": "MAGICAL",
+    "use": { "vi-VN": "Giáp phép và nhiều máu. Bị đánh thì tự hồi máu, máu càng thấp hồi càng mạnh.", "en-US": "…" }
+  }],
+  "builds": [{
+    "hero": "ata", "damageKind": "PHYSICAL", "place": "SUPPORT", "ownBuilds": 9,
+    "kit": { "basicShare": 21, "ranged": false, "healthScales": true },
+    "like": ["y-bneth", "thane", "mina"], "previous": ["…"],
+    "picks": [{
+      "item": "dai-dia-ma-nhan", "fresh": false, "ownCount": 3, "ownTotal": 9,
+      "like": [{ "hero": "y-bneth", "count": 8, "total": 10 }],
+      "damage": 17, "toughness": 34, "sources": ["max-health", "passive"],
+      "next": [{ "item": "dai-dia-hoi-huyet", "share": 24 }],
+      "rankBefore": null, "rankAfter": null
+    }],
+    "tries": [{ "item": "hercule-thinh-no", "replaces": "giap-ho-menh", "rankBefore": 21, "rankAfter": 7, "damage": 2, "toughness": 1 }],
+    "swaps": [{ "against": "PHYSICAL_DAMAGE", "out": "giap-gaia", "in": "khien-huyen-thoai", "damage": 9, "toughness": 8 }]
+  }]
+}
+```
+
+- Tướng, trang bị và patch gọi bằng mã; patch phải có đúng một biến thể. Mã lạ trả 422, không build nào được lưu.
+- `items` tả từng trang bị mà các build nhắc tới, mỗi món một lần; tả hai lần trả 422. `use` là một câu cho mỗi ngôn ngữ, tối đa
+  300 ký tự. `part` là `BOOTS`, `JUNGLE` hoặc `SUPPORT` cho món có chỗ riêng trong build. `suits` là lối đánh hợp với món
+  (`BASIC_ATTACKS`, `ATTACK_AFTER_ABILITY`, `ABILITIES`, `COOLDOWN`, `CONTROL`, `TOUGHNESS`, `DAMAGE_AND_TOUGHNESS`, `SURVIVAL`,
+  `PENETRATION`), `guards` là loại sát thương món đỡ (`PHYSICAL`, `MAGICAL`, `BOTH`). Ba trường này bỏ trống được.
+- `kit` là cách đánh của tướng: phần trăm sát thương từ đòn thường, đánh xa hay không, sát thương có theo máu của mình không.
+- `picks` đủ 6 món theo thứ tự mua. `ownCount`/`ownTotal` là số build thật của chính tướng có món đó; `like` là các tướng
+  có bộ chiêu giống. `damage`, `toughness` là phần trăm món đó thêm vào; `sources` là nguồn lớn nhất của phần đó (mã chỉ
+  số, hoặc `passive`).
+- `next` là món đứng sau: món thường so bằng `damage` và `toughness` khi thay vào, giày và trang bị đi rừng hay trợ thủ so
+  bằng `share` (phần trăm lượt chọn).
+- `fresh` là món mới ra ở phiên bản này; `rankBefore`, `rankAfter` là hạng theo con số ở bản trước và bản này.
+- `tries` là món mới hoặc vừa đổi đáng thử; `swaps` là món đổi khi gặp `PHYSICAL_DAMAGE`, `MAGICAL_DAMAGE`, `TRUE_DAMAGE` hoặc `TANKS`.
+
+**Duyệt một build** nhận `{ expectedVersion, status, items, note }`, `items` là 6 mã trang bị (UUID) theo thứ tự mua, cho phép
+trùng món. **Duyệt nhiều build** nhận `{ "builds": [{ "buildId": "…", "expectedVersion": 1 }] }`, tối đa 600, được hết hoặc
+không build nào. Cả hai trả `{ run, builds }` với các build vừa đổi.
+
+**Đọc công khai** trả build đã duyệt của phiên bản mới nhất mà ngữ cảnh đọc đã tới; `seasonId`, `patchVariantId` tùy chọn, bản
+thử nghiệm chỉ trả khi được nêu đúng. `run` là null và `builds` rỗng khi chưa có build, hoặc khi thị trường đã có lần chụp
+được xác nhận của tướng từ phiên bản đó trở đi. `items` chỉ tả các món mà những build được trả nhắc tới; chi tiết của Admin trả
+mọi món của lần tạo.
+
+```json
+{
+  "heroId": "…", "heroCode": "ata",
+  "run": { "patchVariantId": "…", "patchCode": "2027-s1", "madeAt": "2027-01-02T03:40:00Z" },
+  "items": [{ "itemId": "…", "fresh": false, "part": null, "suits": "TOUGHNESS", "guards": "MAGICAL", "use": { "vi-VN": "…" } }],
+  "builds": [{ "damageKind": "PHYSICAL", "place": "SUPPORT", "items": ["…"], "made": { "ownBuilds": 9, "picks": ["…"] } }]
+}
+```
+
 ## Thống kê đấu hạng (ADR-025, ADR-068)
 
 API admin ở mục này; người đọc xem bản chụp đã xác nhận qua `GET /heroes/{heroId}/ranking`,

@@ -150,27 +150,23 @@ function Part({ name, children }: { name: string; children: ReactNode }) {
 }
 
 /** One piece in its socket. Its card opens from it unless it stands `still`, inside a button that does something else. */
-function Piece({
+export function Piece({
   kind,
   id,
   references,
   still = false,
+  className = kind === "item" || kind === "spell" ? "size-11" : "size-10",
 }: {
   kind: BuildKind
   id: string | null
   references: BuildReferences
   still?: boolean
+  className?: string
 }) {
   const entity = references.lookup(kind, id)
-  const icon = (
-    <ReferenceIcon
-      kind={kind}
-      id={id}
-      references={references}
-      className={kind === "item" || kind === "spell" ? "size-11" : "size-10"}
-    />
-  )
-  if (!entity || still) return icon
+  const opens = !!entity && !still
+  const icon = <ReferenceIcon kind={kind} id={id} references={references} className={className} untitled={opens} />
+  if (!opens) return icon
   const name = referenceName(entity)
   return (
     <EntityReferencePopover

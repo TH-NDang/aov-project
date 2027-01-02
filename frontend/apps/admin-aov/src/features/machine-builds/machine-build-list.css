@@ -1,0 +1,33 @@
+/* The builds of a run, one narrow row each, under what finds them. */
+.mbl-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.mbl-scopes {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.mbl-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.mbl-mark {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 899.98px) {
+  .mbl-lead {
+    padding: 0.5rem 1rem;
+  }
+}

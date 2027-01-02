@@ -6,6 +6,7 @@ import { competitionApi, competitionKeys } from "@/features/competition/competit
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { useContentLocale, usePublicationOverview } from "@/features/publishing/api/publication-overview"
 import { readinessRows, readinessSummary } from "@/features/publishing/model/publish-readiness"
+import { useMachineRuns } from "@/features/machine-builds/use-machine-builds"
 import { useRankingSnapshots } from "@/features/ranking/use-ranking"
 import { useWarehouseCatalog } from "@/features/warehouse/api/warehouse-api"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
@@ -85,15 +86,17 @@ function useHeroWork(canRead: boolean): OtherWork {
   )
 }
 
-/** Values the picture readers were unsure of. */
+/** What a program read or made and a person has to look at: values read from pictures, and builds of the machine. */
 function useReadingWork(canRead: boolean): OtherWork {
   const rankings = useRankingSnapshots(canRead)
   const builds = useBuildCaptures(canRead)
+  const runs = useMachineRuns(canRead)
   if (!canRead) return NOTHING
   const waiting = (rows: readonly { needsReviewCount: number }[] = []) =>
     rows.reduce((sum, row) => sum + row.needsReviewCount, 0)
   const boards = rankings.data?.items.filter((board) => !board.confirmedAt) ?? []
   const [board] = boards
+  const made = runs.data?.items.filter((run) => run.waiting > 0) ?? []
   return settled(
     [
       {
@@ -108,8 +111,14 @@ function useReadingWork(canRead: boolean): OtherWork {
         count: waiting(builds.data?.items),
         to: "/builds?show=review",
       },
+      {
+        key: "machine-builds",
+        title: "Build máy tạo chờ duyệt",
+        count: made.reduce((sum, run) => sum + run.waiting, 0),
+        to: made[0] ? `/machine-builds?run=${made[0].id}&show=WAITING` : "/machine-builds",
+      },
     ],
-    [rankings, builds],
+    [rankings, builds, runs],
   )
 }
 

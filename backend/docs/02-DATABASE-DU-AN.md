@@ -2483,6 +2483,39 @@ trang bị được kiểm tra ở ứng dụng. Chỉ mục theo `hero_id`, `ar
 
 `build.build_item (build_id, slot)`: `slot` 1–6, `item_id`. Chỉ mục `item_id` phục vụ tra “bộ nào dùng trang bị này”.
 
+## Build máy tạo — V142 (ADR-103)
+
+Migration V142 thêm hai bảng vào schema `build`. `hero_id` và mã trang bị trong JSON là tham chiếu logic, được module sở
+hữu xác nhận khi ghi như các bảng trên.
+
+### `build.machine_run` — một lần tạo
+
+| Cột | Ý nghĩa |
+|---|---|
+| `id`, `code` | UUID; slug duy nhất, ví dụ `s1-2027-may-tao-1` |
+| `patch_variant_id` | FK `patch.patch_variant`, phiên bản mà build được tính cho |
+| `method` | Slug của cách tính, ví dụ `habit-and-numbers-1` |
+| `made_at`, `note` | Lúc máy tính xong; ghi chú cho người duyệt |
+| `items` | JSONB, mỗi trang bị mà lần tạo nhắc tới: món mới hay không, giày/đi rừng/trợ thủ, hợp lối đánh nào, đỡ loại sát thương nào và câu nói nó làm gì theo ngôn ngữ |
+| `version`, `created_at`, `created_by_*`, `updated_at` | Phiên bản lạc quan và người nhập; tăng mỗi khi có build được duyệt |
+
+Chỉ mục `machine_run_recent_idx (made_at DESC, id)` cho danh sách Admin.
+
+### `build.machine_build` — một cách chơi của tướng
+
+| Cột | Ý nghĩa |
+|---|---|
+| `id`, `run_id`, `hero_id` | FK `run_id` sang `machine_run`, xóa theo lần tạo |
+| `damage_kind`, `place` | `PHYSICAL`/`MAGICAL`; `LANE`/`JUNGLE`/`SUPPORT`. Duy nhất theo `(run_id, hero_id, damage_kind, place)` |
+| `status` | `WAITING`, `APPROVED`, `REJECTED` |
+| `items` | JSONB, đúng 6 mã trang bị theo thứ tự mua, là build đang dùng |
+| `made` | JSONB, cách đánh của tướng, điều máy đã chọn và lý do; không đổi sau khi nhập |
+| `note` | Ghi chú của người duyệt, chỉ Admin thấy |
+| `reviewed_at`, `reviewed_by_*`, `version`, `updated_at` | Lần duyệt gần nhất và phiên bản lạc quan |
+
+Ràng buộc `machine_build_decided`: build đã duyệt hay đã bỏ phải có người duyệt. Chỉ mục `machine_build_hero_idx (hero_id)
+WHERE status = 'APPROVED'` cho đọc công khai.
+
 ## Thống kê đấu hạng — V068, V120 (ADR-025, ADR-068)
 
 Migration V068 tạo bốn bảng trong schema `hero`, thuộc capability `ranking` của module `hero`. Một bản chụp là một

@@ -1,0 +1,310 @@
+/* A build of the machine told to a reader (machine-build-overview.tsx, machine-build-reasons.tsx). */
+.aov-mkb,
+.aov-mkb-overview {
+  display: grid;
+  min-width: 0;
+  container: aov-mkb / inline-size;
+}
+.aov-mkb {
+  gap: 28px;
+}
+.aov-mkb-overview {
+  gap: 14px;
+}
+.aov-mkb-plan {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  color: var(--aov-text-soft);
+}
+
+/* The six items side by side, each under its number, with what it is for. */
+.aov-mkb-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 8px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+.aov-mkb-strip > li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  text-align: center;
+}
+.aov-mkb-piece {
+  position: relative;
+  display: grid;
+  margin-bottom: 6px;
+}
+.aov-mkb-order {
+  position: absolute;
+  inset: -8px auto auto -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-raised);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--aov-text);
+  pointer-events: none;
+}
+.aov-mkb-fresh {
+  border-radius: var(--aov-radius-pill);
+  padding: 3px 8px;
+  background: var(--aov-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--aov-bg);
+}
+.aov-mkb-piece > .aov-mkb-fresh {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.aov-mkb-called {
+  font-weight: 500;
+  color: var(--aov-text);
+}
+.aov-mkb-role {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  color: var(--aov-muted);
+}
+.aov-mkb-role[data-role="DAMAGE"] {
+  color: var(--aov-danger);
+}
+.aov-mkb-role[data-role="TOUGHNESS"] {
+  color: var(--aov-info);
+}
+.aov-mkb-role[data-role="BOTH"] {
+  color: color-mix(in oklab, var(--aov-danger), var(--aov-info));
+}
+
+.aov-mkb-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--aov-text-soft);
+  list-style: none;
+}
+.aov-mkb-change > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* What leaves the build is greyed, its name is not. */
+.aov-mkb-change > [data-gone] > :first-child,
+.aov-mkb-pair > [data-gone] {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.aov-mkb-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: var(--aov-text);
+}
+.aov-mkb-list {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.aov-mkb-row,
+.aov-mkb-trade {
+  display: grid;
+  align-items: start;
+  gap: 8px 14px;
+  padding: 14px 0;
+}
+.aov-mkb-row {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 12rem);
+}
+.aov-mkb-trade {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.aov-mkb-list > li + li {
+  border-top: 1px solid var(--aov-line);
+}
+.aov-mkb-words {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  max-width: 62ch;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--aov-text);
+}
+.aov-mkb-words > p {
+  margin: 0;
+}
+.aov-mkb-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.aov-mkb-words > .aov-mkb-habit {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--aov-muted);
+}
+
+/* What to buy instead, each under the wish it answers. */
+.aov-mkb-choices {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--aov-text);
+}
+.aov-mkb-choices > div {
+  display: grid;
+  gap: 6px;
+}
+.aov-mkb-choices dt {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--aov-muted);
+}
+.aov-mkb-choices dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.aov-mkb-choices dd > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.aov-mkb-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.aov-mkb-pair > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--aov-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aov-mkb-take {
+  min-height: 36px;
+  margin-top: 4px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.aov-mkb-take:hover {
+  background: var(--aov-raised);
+}
+.aov-mkb-take:focus-visible,
+.aov-mkb-numbers > summary:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 2px;
+}
+
+.aov-mkb-numbers {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--aov-text-soft);
+}
+.aov-mkb-numbers > summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.aov-mkb-numbers > table {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+}
+.aov-mkb-numbers :is(th, td) {
+  padding: 7px 0 7px 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.aov-mkb-numbers :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.aov-mkb-numbers th {
+  font-weight: 400;
+}
+.aov-mkb-numbers thead th {
+  vertical-align: bottom;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--aov-muted);
+}
+.aov-mkb-numbers tbody tr {
+  border-top: 1px solid var(--aov-line);
+}
+.aov-mkb-numbers > p {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--aov-muted);
+}
+
+/* A narrow place: three items a row, and what to buy instead under the words, the width of the line. */
+@container aov-mkb (max-width: 36rem) {
+  .aov-mkb-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .aov-mkb-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .aov-mkb-choices {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    border-radius: var(--aov-radius-control);
+    padding: 10px 12px;
+    background: var(--aov-raised);
+  }
+  .aov-mkb-trade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aov-mkb-take {
+    min-height: 40px;
+  }
+}

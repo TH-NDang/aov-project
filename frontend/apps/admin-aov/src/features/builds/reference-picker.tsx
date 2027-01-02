@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Search } from "lucide-react"
+import { EntityReferencePeek } from "@aov/ui/components/entity-reference-peek"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
@@ -14,16 +15,19 @@ export function ReferenceIcon({
   id,
   references,
   className = "size-10",
+  untitled = false,
 }: {
   kind: BuildKind
   id: string | null | undefined
   references: BuildReferences
   className?: string
+  /** A card opens from it, which the browser's own tooltip would cover. */
+  untitled?: boolean
 }) {
   const entity = references.lookup(kind, id)
   const name = entity ? referenceName(entity) : id ? "Không còn trong danh mục" : "Chưa xác định"
   return (
-    <span title={name} className="inline-flex shrink-0">
+    <span title={untitled ? undefined : name} className="inline-flex shrink-0">
       <GearReferenceIcon
         kind={kind}
         entity={entity}
@@ -58,6 +62,8 @@ export function ReferencePicker({
   noteOf,
   trigger,
   order,
+  required = false,
+  peek = false,
 }: {
   kind: BuildKind
   value: string | null
@@ -71,6 +77,10 @@ export function ReferencePicker({
   trigger?: ReactNode
   /** The order of the list, where it is not by name, such as arcana that look alike side by side. */
   order?: (a: EntityReference, b: EntityReference) => number
+  /** The place always holds something, so there is no way to empty it. */
+  required?: boolean
+  /** Under the mouse the place tells what it holds: its stats and what it does, not only its name. */
+  peek?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const selected = references.lookup(kind, value)
@@ -79,18 +89,30 @@ export function ReferencePicker({
     setOpen(false)
     if (id !== value) onChange(id)
   }
+  const told = peek ? selected : undefined
+  const place = (
+    <PopoverTrigger asChild>
+      <button
+        type="button"
+        className={cn("rfp-place", kind !== "item" && !trigger && "rounded-full")}
+        aria-label={title}
+        title={told ? undefined : title}
+      >
+        {trigger ?? (
+          <ReferenceIcon kind={kind} id={value} references={references} className="rfp-held" untitled={!!told} />
+        )}
+      </button>
+    </PopoverTrigger>
+  )
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={cn("rfp-place", kind !== "item" && !trigger && "rounded-full")}
-          aria-label={title}
-          title={title}
-        >
-          {trigger ?? <ReferenceIcon kind={kind} id={value} references={references} className="rfp-held" />}
-        </button>
-      </PopoverTrigger>
+      {told ? (
+        <EntityReferencePeek entity={told} locale="vi-VN" resolveIcon={references.resolveIcon} disabled={open}>
+          {place}
+        </EntityReferencePeek>
+      ) : (
+        place
+      )}
       <PopoverContent
         className="rfp-card"
         align="start"
@@ -102,7 +124,7 @@ export function ReferencePicker({
         <Choices
           {...{ kind, value, references, label, filter, noteOf, order }}
           onTake={take}
-          clearable={!!value && !trigger}
+          clearable={!!value && !trigger && !required}
         />
       </PopoverContent>
     </Popover>

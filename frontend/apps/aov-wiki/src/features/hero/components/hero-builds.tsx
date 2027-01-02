@@ -1,20 +1,12 @@
-import { useMemo, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Link } from "react-router"
-import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
 import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
-import { gearKindOf } from "@aov/ui/components/gear-frame"
-import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { arcanaPageLevel, arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
+import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
-import {
-  createEntityIndex,
-  referenceTranslation,
-  type EntityKind,
-  type EntityReference,
-} from "@aov/ui/lib/entity-rich-text"
+import { referenceTranslation, type EntityKind } from "@aov/ui/lib/entity-rich-text"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
@@ -22,12 +14,10 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
-import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
 import type { Choice, HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece } from "../../../lib/usual-build"
-import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { warehouseStatLabel } from "../../../lib/warehouse-types"
-import { wikiReferencesQuery } from "../../../lib/wiki-references"
+import { Piece, usePieceFacts, type PieceFacts } from "./usual-piece"
 import "./hero-builds.css"
 
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
@@ -36,44 +26,6 @@ const WAYS: Record<HeroWay, readonly [string, string]> = {
   JUNGLE: ["Đi rừng", "Jungle"],
   SUPPORT: ["Trợ thủ", "Support"],
   LANE: ["Đi đường", "Lane"],
-}
-
-/** What draws the pieces of a build: their names and icons, and what the armory knows of them. */
-interface PieceFacts {
-  entities: Map<string, EntityReference>
-  index: ReturnType<typeof createEntityIndex>
-  /** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
-  tones: Map<string, string>
-  arcana: { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
-}
-
-/** One item, enchantment, arcana or talent in its socket: its icon opens the same card as a mention in Wiki text. */
-function Piece({ kind, id, facts, small }: { kind: EntityKind; id: string; facts: PieceFacts; small?: boolean }) {
-  const { locale } = useWikiContext()
-  const entity = facts.entities.get(`${kind}:${id}`)
-  const icon = (
-    <GearReferenceIcon
-      kind={gearKindOf(kind) ?? "item"}
-      entity={entity}
-      tone={facts.tones.get(id)}
-      className="wiki-usual-icon"
-    />
-  )
-  if (!entity) return <span data-small={small || undefined}>{icon}</span>
-  const name = referenceTranslation(entity, locale)?.name ?? ""
-  return (
-    <EntityReferencePopover entity={entity} locale={locale} context="wiki" index={facts.index} label={name}>
-      <button
-        type="button"
-        className="wiki-usual-piece"
-        data-round={kind !== "item" || undefined}
-        data-small={small || undefined}
-        aria-label={name}
-      >
-        {icon}
-      </button>
-    </EntityReferencePopover>
-  )
 }
 
 /** How many of the players chose it, as a share; the count itself is told on hover and to screen readers. */
@@ -382,32 +334,10 @@ function OpenInBuild({ heroCode, build }: { heroCode: string; build: UsualBuild 
  * than one way shows every way at once, side by side. The section stays away while no market has a build of the hero.
  */
 export function HeroBuilds({ heroCode }: { heroCode: string }) {
-  const scope = useWikiContext()
-  const { locale } = scope
+  const { locale } = useWikiContext()
   const text = useWikiText()
   const { usual, shared, readings } = useUsualBuilds(heroCode)
-  const references = useQuery(wikiReferencesQuery(scope))
-  const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
-  const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
-  const branchTone = useBranchTone()
-
-  const facts = useMemo<PieceFacts>(() => {
-    const entities = references.data?.entities ?? []
-    const stones = new Map(
-      (arcana.data ?? []).flatMap((entry) => (entry.kind === "arcana" ? [[entry.id, entry.content] as const] : [])),
-    )
-    return {
-      entities: new Map(entities.map((entity) => [`${entity.kind}:${entity.id}`, entity])),
-      index: createEntityIndex(entities, locale, references.data?.fallbackLocale ?? "vi-VN"),
-      tones: new Map(
-        (enchantments.data ?? []).flatMap((entry) => {
-          const tone = entry.kind === "enchantments" ? branchTone(entry.content.branchCode) : undefined
-          return tone ? [[entry.id, tone] as const] : []
-        }),
-      ),
-      arcana: { stats: (id) => stones.get(id)?.stats ?? undefined, tier: (id) => stones.get(id)?.tier },
-    }
-  }, [references.data, enchantments.data, arcana.data, branchTone, locale])
+  const facts = usePieceFacts()
 
   const [first] = usual
   if (!first) return null
