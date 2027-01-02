@@ -49,10 +49,10 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_finals_mvp.py <videoId> [--game=id] [--until=3000] [--again]` | Trận chung kết: tìm người nhận FMVP trong phần trao giải sau ván cuối (`finals_mvp.py`), ra `out/finals_mvp/<ván>.json` kèm các khung hình để người quản trị xem lại; không ghi gì vào giải |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
-| `python run_fights.py "<tên giải>" ... [--rest=20] [--limit=N] [--kept] [--again]` | Giao tranh và mục tiêu (trụ, Rồng, Tà thần, boss) của các ván đã có giờ bắt đầu mà chưa có: đọc tỉ số, các ô đếm và bản đồ nhỏ trên một khung mỗi 15 giây, ra `out/fights/<ván>.json`. Ván đã có khung giữ sẵn (kể cả do `run_build.py` giữ) thì không tải gì; `--kept` chỉ đọc các ván đó; chạy lại thì bỏ qua ván đã đọc |
+| `python run_fights.py "<tên giải>" ... [--rest=20] [--limit=N] [--kept] [--again]` | Giao tranh và mục tiêu (trụ, Rồng, Tà thần, boss) của các ván đã có giờ bắt đầu mà chưa có: đọc tỉ số, các ô đếm và bản đồ nhỏ trên một khung mỗi 15 giây, ra `out/fights/<ván>.json`. Ván đã có khung giữ sẵn (kể cả do `run_build.py` giữ) thì không tải gì; `--kept` chỉ đọc các ván đó; chạy lại thì bỏ qua ván đã đọc. `--kept --again` đọc lại cả ván đã đọc khi bộ đọc tốt hơn hay thống kê cuối ván mới có |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
-| `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
+| `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống. Giao tranh và mục tiêu đọc lại tốt hơn (`again`) chỉ thay bản cũ khi ván còn giữ đúng những gì lần đọc trước đã ghi; ai đã sửa hay xoá thì giữ nguyên |
 | `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
 | `python side_check.py` | Trên laptop: liệt kê vào `out/side_check.jsonl` các ván mà tên tuyển thủ đọc trên thẻ phần lớn thuộc đội ghi ở bên kia (có thể ghi đảo bên), để người quản trị xem; không sửa gì |
 | `python faces.py sheet` | Gom ảnh thẻ chọn và ảnh tròn tướng cấm mà bộ đọc không nhận ra tướng thành các tấm `out/faces_sheet_<k>.png`, mỗi ảnh một số, kèm ảnh tướng mà dữ liệu ván để lại cho thẻ đó nếu chỉ còn một |
@@ -137,7 +137,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   hay bỏ sót số một chữ số). Có ba kiểu: "7 - 2" ở giữa; thanh của chính trò chơi, số xanh và số đỏ hai bên "VS"; hai số
   đó sát chữ "KILL". Thanh của trò chơi chỉ có một kiểu chữ nên chữ số còn được so thêm với mẫu (`score_digits.txt`).
   Số mạng chỉ tăng, nên từ các lần đọc của một ván, bộ đọc tìm dãy không giảm ít mâu thuẫn nhất: một số đọc sai lẻ loi
-  hay bị hình che không thành mạng. Tổng mạng trong thống kê cuối ván, khi đủ năm người, được dùng để chốt số cuối.
+  hay bị hình che không thành mạng. Tổng mạng trong thống kê cuối ván (của đủ năm người, không thì của đội) được dùng để chốt số cuối,
+  nên các mạng sau khung cuối cũng được tính. Số của đội trên bảng của giải Đài Loan (`DOUBTED`) không dùng: số 8 ở đó đôi
+  khi bị đọc thành 9 hay 1.
   Mỗi mạng nằm giữa khung cuối còn số cũ và khung đầu có số mới, lấy điểm giữa. Các mạng cách nhau không quá 24 giây là
   một pha, cần ít nhất 2 mạng; pha mở 8 giây trước mạng đầu như các pha ghi tay. Chỗ đánh là nơi tướng hai đội đứng gần
   nhau nhất trên bản đồ nhỏ quanh lúc có mạng: bản đồ được tìm theo hình con sông ở góc trái trên, tướng theo vòng xanh,
@@ -150,7 +152,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   các khung đó. Chỗ của từng ô ghi trong `ROWS`, theo kiểu thanh và theo giây của ván: thanh riêng của AIC và của Đấu
   Trường Danh Vọng mở thêm ô boss lúc 15:00 và đẩy các ô khác ra ngoài; thanh của trò chơi cộng boss vào ô Tà thần, nên
   Tà thần từ 15:00 là boss. Số đếm khớp cả ván một lượt như số mạng. Ván có ô đọc được ở dưới 60% số khung thì không ghi
-  mục tiêu nào; nhật ký có tỉ lệ đọc được của từng ô (`counters`). Ván đã có giao tranh mà thiếu mục tiêu được đọc lại khi
+  mục tiêu nào; nhật ký có tỉ lệ đọc được của từng ô (`counters`). Trụ
+  đổ sau khung cuối lấy từ thống kê cuối ván (`sure_towers`): khoảng một phần sáu số bảng tính nhà chính là một trụ của đội
+  thắng, nên trụ cuối của đội thắng bị bỏ khi nó có thể là nhà chính. Ván đã có giao tranh mà thiếu mục tiêu được đọc lại khi
   còn khung giữ sẵn, không tải video vì mục tiêu. Dịch vụ từ trước ADR-110 không nhận `BOSS`: cập nhật nó trước khi
   chạy `apply_fills.py`.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội

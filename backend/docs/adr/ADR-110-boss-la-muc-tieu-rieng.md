@@ -27,9 +27,13 @@ Phát sóng đếm boss theo hai cách:
 - **Bộ đọc video ghi cả mục tiêu** (`counters.py`): trụ, Rồng, Tà thần, boss của mỗi đội, từ các khung mỗi 15 giây đã giữ để
   đọc giao tranh (ADR-102). Số đếm chỉ tăng nên khớp cả ván một lượt như số mạng. Mỗi lần tăng thành một mốc ở giữa khung
   cuối còn số cũ và khung đầu có số mới. Ô nào đọc được ở dưới 60% số khung thì bỏ mục tiêu của cả ván.
+- **Trụ đổ sau khung cuối** lấy từ số trụ của đội trên bảng thống kê cuối ván, chỉ khi chắc chắn. Khoảng một phần sáu số
+  bảng tính nhà chính là một trụ của đội thắng (có bảng ghi 10 trụ, trong khi mỗi đội có 9). Nhà chính chỉ bị đánh được
+  khi một đường đã hết cả 3 trụ, nên phần chắc chắn của đội thắng là số trên bảng trừ 1, hoặc đủ 3. Đội thua không phá
+  nhà chính, nên số của đội đó dùng nguyên. Trụ có thể là nhà chính thì để trống.
 - **Mục tiêu giúp giao tranh**: pha hai đội ngang mạng nghiêng về đội lấy mục tiêu ngay sau đó.
 - **Chỉ điền vào chỗ trống**, mã `auto-o1`, `auto-o2`… để không trùng mã của giao tranh. Ngoại lệ: ván có mục tiêu của lần đọc tháng 11 (mã `v…`) mà không có gì từ 15:00
-  thì nhận thêm phần từ 15:00.
+  thì nhận thêm phần từ 15:00, trừ mốc lần đọc cũ đã ghi ngay trước 15:00.
 - **Ván đã ghi được sửa bằng migration V075**, cả bản nháp lẫn bản đang hiện: Tà thần từ 15:00 thành `BOSS`; 30 mốc của 26 ván
   Đấu Trường Danh Vọng, đọc nhầm khi các ô vừa đổi chỗ, bị xoá. Mã có `BOSS` và dữ liệu có `BOSS` lên cùng một lúc, vì bản
   dịch vụ cũ không đọc được nội dung ván có loại mục tiêu lạ.
@@ -47,6 +51,8 @@ Phát sóng đếm boss theo hai cách:
   đội, đúng lúc số tăng.
 - So với lần đọc dày tháng 11 ở các ván dùng thanh của trò chơi: 67/67 Rồng và 71/71 Tà thần có cùng đội và cùng lúc, thêm 4 lần
   tháng 11 bỏ sót; 187/195 trụ, phần thiếu nằm sau khung cuối của ván.
+- Số trụ trên bảng so với lần đọc dày từng giây hay vài giây ở 587 đội thắng và 587 đội thua của giải Đài Loan và Thái
+  Lan: đội thắng bằng nhau hoặc bảng nhiều hơn đúng 1 (101 lần), trừ 3 ván thanh không đọc được; đội thua bằng nhau, trừ 2 đội.
 - Bản đồ nhỏ ở lúc số đếm tăng: 105 trong 110 lần Rồng có tướng ở hang Rồng, 101 trong 105 lần Tà thần có tướng ở hang
   Caesar. Boss ở cả hai hang.
 - Số mạng đọc từ 55 ván đó không đổi so với trước khi thêm mục tiêu.

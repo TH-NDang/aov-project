@@ -46,12 +46,26 @@ class StraysTest(unittest.TestCase):
         self.assertEqual(self.strays(20, 35, 50, 30, 80, 60, 110), [])
 
 
-class FinalKillsTest(unittest.TestCase):
-    def test_a_team_without_all_five_players_has_no_total(self):
-        full = [{"stats": {"kills": k}} for k in (1, 2, 3, 0, 4)]
-        content = {"sides": [{"side": "BLUE", "participants": full}, {"side": "RED", "participants": full[:4] + [{}]}]}
+class FinalNumbersTest(unittest.TestCase):
+    full = [{"stats": {"kills": k}} for k in (1, 2, 3, 0, 4)]
 
-        self.assertEqual(run_fights.final_kills(content), {"BLUE": 10, "RED": None})
+    def game(self, tournament="Arena of Valor International Championship 2026", **red):
+        return {"tournament": tournament, "content": {"winner": "RED", "sides": [
+            {"side": "BLUE", "participants": self.full, "stats": {"towers": 2}},
+            {"side": "RED", "participants": self.full[:4] + [{}], "stats": red or None}]}}
+
+    def test_a_team_without_all_five_players_has_the_kills_of_the_stats_screen(self):
+        self.assertEqual(run_fights.final_kills(self.game()), {"BLUE": 10, "RED": None})
+        self.assertEqual(run_fights.final_kills(self.game(kills=12)), {"BLUE": 10, "RED": 12})
+
+    def test_the_winners_towers_may_count_the_base(self):
+        self.assertEqual(run_fights.final_towers(self.game(towers=8)), {"BLUE": 2, "RED": 7})
+
+    def test_a_screen_that_is_misread_now_and_then_says_nothing(self):
+        game = self.game("Garena Challenger Series Summer 2026", kills=12, towers=8)
+
+        self.assertEqual(run_fights.final_kills(game), {"BLUE": 10, "RED": None})
+        self.assertEqual(run_fights.final_towers(game), {"BLUE": None, "RED": None})
 
 
 class WhereTest(unittest.TestCase):
@@ -64,13 +78,13 @@ class WhereTest(unittest.TestCase):
 
 
 class WantedTest(unittest.TestCase):
-    def wanted(self, timeline, kept, reading=None):
+    def wanted(self, timeline, kept, reading=None, again=False):
         with tempfile.TemporaryDirectory() as out, mock.patch.object(run_fights, "OUT", out), \
                 mock.patch.object(kept_frames, "has", lambda _: kept):
             if reading is not None:
                 with open(os.path.join(out, "game.json"), "w", encoding="utf-8") as handle:
                     json.dump(reading, handle)
-            return run_fights.wanted({"id": "game", "content": {"timeline": timeline}}, again=False)
+            return run_fights.wanted({"id": "game", "content": {"timeline": timeline}}, again=again)
 
     def test_objectives_alone_are_read_from_kept_frames_only(self):
         fights = {"fights": [{"id": "auto-1"}]}
@@ -91,6 +105,26 @@ class WantedTest(unittest.TestCase):
 
         self.assertEqual([self.wanted({}, True, old), self.wanted({}, False, old), self.wanted({}, True, new)],
                          [True, False, False])
+
+
+    def test_a_game_read_before_is_read_again_from_kept_frames_when_asked(self):
+        whole = {"fights": [{"id": "auto-1"}], "events": [{"id": "auto-o1", "atSeconds": 130}]}
+        read = {"status": "OK", "fights": whole["fights"], "objectives": whole["events"]}
+
+        self.assertTrue(self.wanted(whole, True, read, again=True))
+        self.assertEqual([self.wanted(whole, True, read), self.wanted(whole, False, read, again=True),
+                          self.wanted(whole, True, again=True)], [False, False, False])
+
+
+class ToldBeforeTest(unittest.TestCase):
+    def test_every_earlier_reading_is_remembered(self):
+        first = {"fights": [{"id": "auto-1"}]}
+        told = run_fights.told_before(first)
+
+        self.assertEqual(told, [{"fights": first["fights"], "objectives": []}])
+        self.assertEqual(run_fights.told_before({"fights": [], "objectives": [{"id": "auto-o1"}], "told": told}),
+                         [*told, {"fights": [], "objectives": [{"id": "auto-o1"}]}])
+        self.assertEqual(run_fights.told_before(None), [])
 
 
 class KeptFramesTest(unittest.TestCase):

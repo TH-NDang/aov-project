@@ -1,7 +1,7 @@
 import unittest
 
 from patches import (builds_of, checked_by_panel, draft_fills, loadout_parts, min_tier_of, panel_parts,
-                     seat_conflicts, seen_in_play, stats_parts, wrong_record)
+                     read_again, seat_conflicts, seen_in_play, stats_parts, wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -20,6 +20,17 @@ def result(*items):
     return {"status": "OK", "rows": [{"side": "BLUE", "heroId": "h1",
                                       "steps": [{"item": i, "role": "BUY", "atSeconds": 60 * k}
                                                 for k, i in enumerate(items, 1)]}]}
+
+
+class ReadAgainTest(unittest.TestCase):
+    def test_only_what_an_earlier_reading_gave_otherwise_is_a_better_one(self):
+        fights, more, taken = [{"id": "auto-1"}], [{"id": "auto-1"}, {"id": "auto-2"}], [{"id": "auto-o1"}]
+        told = [{"fights": [], "objectives": taken}, {"fights": fights, "objectives": taken}]
+
+        self.assertEqual(read_again({"fights": more, "objectives": taken, "told": told}),
+                         {"fights": {"told": [fights], "now": more}})
+        self.assertEqual(read_again({"fights": [], "objectives": taken, "told": told}), {})
+        self.assertEqual(read_again({"fights": fights}), {})
 
 
 class BuildsOfTest(unittest.TestCase):
