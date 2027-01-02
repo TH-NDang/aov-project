@@ -44,6 +44,8 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   nghiệm và dòng báo kỹ năng chưa cập nhật; địa chỉ chuẩn của nó vẫn là trang hiện hành. Sơ đồ cửa hàng ở bản thử nghiệm
   dựng từ cửa hàng hiện hành như mục "Vị trí trong cửa hàng" bên dưới. Tướng hay món không có trang ở bản này (tướng mới
   chưa xuất bản, món bị gỡ) dẫn tới đúng chỗ của nó trong ghi chú thử nghiệm.
+  Người đọc mà thị trường của họ đã chơi bản này thì đọc nó như bản hiện hành, không có nhãn thử nghiệm
+  ([ADR-105](ADR-105-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)).
 - **Ảnh của tướng và trang bị chưa ra mắt** (20/12/2026): trang tướng và kho hiện hành chưa có chúng, nên trang thay đổi
   tự mang ảnh. Dòng của tướng mà bản này giới thiệu (`introducesHero`) có `media` là ảnh đầu, ảnh dọc, ảnh lớn gắn ở bản
   nháp mới nhất của tướng; gắn ảnh vào bản nháp của tướng đó là công khai ảnh trên trang thử nghiệm. Dòng các mảng kho có

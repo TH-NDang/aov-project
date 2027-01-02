@@ -223,7 +223,8 @@ Cách dùng trong code nằm ở `frontend/apps/aov-wiki/docs/seo.md`, mục "Đ
   tiếng Việt. Vẫn một bước. Địa chỉ cũ chưa có trang tĩnh (mục mới trước lần prerender kế tiếp) do ứng dụng chuyển theo
   cùng thứ tự. Slug cũ có trang chuyển tiếp về slug hiện tại của cùng ngôn ngữ.
 - `/` (chọn ngày 28/11/2026): đi theo ngôn ngữ người đọc đã chọn trước đó, nếu chưa chọn thì tới `/vi/`. Không đoán
-  theo ngôn ngữ của trình duyệt.
+  theo ngôn ngữ của trình duyệt. Từ 2/1/2027, liên kết mở từ ngoài vào và `/` khi chưa có lựa chọn nào đi theo khu vực của
+  người đọc ([ADR-105](ADR-105-lien-ket-mo-theo-khu-vuc-nguoi-nhan.md)).
 - `/auth/*` không có tiền tố.
 
 ## Admin và Stream (PR 3)
