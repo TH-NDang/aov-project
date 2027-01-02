@@ -36,9 +36,7 @@ export function playerViewTitle(video: Pick<LibraryVideo, "playerView" | "player
   const text = localeText(locale)
   const followed = video.playerMatch
   if (!followed)
-    return video.playerView && titledAbroad(video, locale)
-      ? text("Góc nhìn tuyển thủ", "Player POV")
-      : null
+    return video.playerView && titledAbroad(video, locale) ? text("Góc nhìn tuyển thủ", "Player POV") : null
   const player = playerName(followed.playerName)
   const [own, other] = followed.match?.teams.map(playedTeamTag) ?? []
   return own && other
