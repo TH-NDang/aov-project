@@ -19,6 +19,17 @@ Phần mô tả của video cho biết nhiều hơn tiêu đề:
 
 Data API trả mô tả cùng lượt gọi với tiêu đề, nên đọc thêm phần này không tốn thêm lượt nào.
 
+Đọc thử mô tả của cả 437 video bằng đúng các quy tắc dưới đây:
+
+| | Chỉ theo tiêu đề | Thêm mô tả |
+|---|---|---|
+| Video có ít nhất một tướng | 190 | 285 |
+| Video có từ hai tướng trở lên | 13 | 160 |
+| Số lượt gắn tướng | 203 | 707 |
+| Số tướng có video góc nhìn | 58 | 93 |
+
+Còn 152 video không biết tướng nào: 134 clip dưới 2 phút và 18 video dài, trong đó 5 buổi phát trực tiếp dài hơn 4 giờ.
+
 ## Quyết định
 
 - **Đọc danh sách ván từ mô tả, không AI** (`GameList`): mỗi dòng có mốc giờ, chữ "Game", "Ván" hoặc "Trận" kèm số, rồi
@@ -40,5 +51,6 @@ Data API trả mô tả cùng lượt gọi với tiêu đề, nên đọc thêm
 
 - Danh sách ván chỉ đúng như kênh ghi: kênh viết sai tên tướng thì ván đó không có tướng cho tới khi Wiki có tên gọi khác
   ấy hoặc biên tập viên gắn tay.
-- Câu kể trong mô tả đôi khi nhắc tướng của đối thủ. Khi đọc thử, trường hợp này hiếm tới mức chưa gặp.
+- Câu kể trong mô tả đôi khi nhắc tướng mà tuyển thủ không chơi, như "không phải những Krixi, Raz". Khi đọc thử, trong 76
+  video được thêm tướng nhờ câu kể có 1 video như vậy; biên tập viên bỏ tướng thừa ở trang "Kênh chính thức".
 - Clip ngắn không nói gì về tướng thì vẫn chưa gắn được. Muốn biết phải nhìn hình, việc đó cần chủ dự án đồng ý riêng.
