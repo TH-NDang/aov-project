@@ -7,7 +7,7 @@ import { publicSite } from "../api/page-api"
 import { AnswerChoice, useAnswer } from "./answer-choice"
 import { CONTENT_OUTCOMES, PAGE_OUTCOMES } from "./answers"
 import { EntryHead } from "./entry-head"
-import { KIND_NAMES, reportedName, type ReportEntry } from "./inbox-model"
+import { KIND_NAMES, reportedName, reportedPath, type ReportEntry } from "./inbox-model"
 
 const DAY: Intl.DateTimeFormatOptions = { dateStyle: "short" }
 
@@ -21,12 +21,13 @@ export function ReportDetail({
 }) {
   const answer = useAnswer()
   const [first] = entry.reports
-  const { postId, pageId, pageName, reportedContent } = first!
+  const { pageId, pageName, reportedContent } = first!
+  const path = reportedPath(first!)
   return (
     <>
       <div className="que-detail-body">
         <EntryHead kind={KIND_NAMES.report} title={reportedName(first!)} at={entry.at} />
-        {postId && (
+        {path && (
           <blockquote className="inb-quote type-body">
             {reportedContent || <span className="inb-soft">Bài không có chữ.</span>}
             {pageName && pageId && (
@@ -52,7 +53,7 @@ export function ReportDetail({
             ))}
           </ul>
         </section>
-        <AnswerChoice answer={answer} outcomes={postId ? CONTENT_OUTCOMES : PAGE_OUTCOMES} />
+        <AnswerChoice answer={answer} outcomes={path ? CONTENT_OUTCOMES : PAGE_OUTCOMES} />
       </div>
       <QueueFoot
         main={{
@@ -61,16 +62,16 @@ export function ReportDetail({
           onClick: () => onAnswer(answer.outcome?.key === "yes", answer.text),
         }}
       >
-        {!postId && pageId && (
+        {!path && pageId && (
           <Button asChild variant="ghost">
             <Link to={`/pages/${pageId}`}>
               <Pencil aria-hidden /> Sửa hồ sơ
             </Link>
           </Button>
         )}
-        {postId && (
+        {path && (
           <Button asChild variant="ghost">
-            <a href={`${publicSite}/posts/${encodeURIComponent(postId)}`} target="_blank" rel="noreferrer">
+            <a href={`${publicSite}${path}`} target="_blank" rel="noreferrer">
               Mở trên Stream <ExternalLink aria-hidden />
             </a>
           </Button>

@@ -9,6 +9,7 @@ import {
   inboxError,
   namesChannel,
   reportedName,
+  reportedPath,
 } from "../src/features/community/inbox/inbox-model"
 
 const claim = (id: string, createdAt: string) =>
@@ -72,7 +73,27 @@ test("a report is named after what it is about", () => {
   const about = (more: Partial<CommunityReport>) => reportedName(report("a", "", more))
   assert.equal(about({ postId: "x", commentId: "c", authorName: "Huy" }), "Bình luận của Huy")
   assert.equal(about({ postId: "x", authorName: "Huy" }), "Bài của Huy")
+  assert.equal(about({ collectionId: "k", authorName: "Huy" }), "Bộ sưu tập của Huy")
   assert.equal(about({ pageId: "p", pageName: "Box Gaming" }), "Box Gaming")
+})
+
+test("reports on one collection are one entry, which opens on Stream", () => {
+  const entries = inboxEntries(
+    [],
+    [
+      report("a", "2026-12-01T00:00:00Z", { collectionId: "k" }),
+      report("b", "2026-12-02T00:00:00Z", { collectionId: "k" }),
+      report("c", "2026-12-03T00:00:00Z", { collectionId: "m" }),
+    ],
+    [],
+  )
+  assert.deepEqual(
+    entries.map(({ key }) => key),
+    ["collection:k", "collection:m"],
+  )
+  assert.equal(reportedPath(report("a", "", { collectionId: "k" })), "/collections/k")
+  assert.equal(reportedPath(report("a", "", { postId: "x", commentId: "c" })), "/posts/x")
+  assert.equal(reportedPath(report("a", "", { pageId: "p" })), null)
 })
 
 test("a suggestion of the Wiki's form reads as its changes, paragraphs kept together", () => {

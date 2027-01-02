@@ -1,0 +1,57 @@
+/* The reader's collections to tick, over the field that starts a new one. */
+.cl-pick {
+  display: grid;
+  gap: 12px;
+}
+.cl-pick-skeleton {
+  height: 120px;
+}
+.cl-pick > ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-pick > ul > li > button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.cl-pick > ul > li + li {
+  border-top: 1px solid var(--hub-border);
+}
+.cl-pick > ul strong {
+  overflow: hidden;
+  flex: 1;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-pick > form {
+  display: flex;
+  gap: 8px;
+}
+.cl-pick > form > input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 16px;
+}
+.cl-pick-create {
+  min-height: 44px;
+}

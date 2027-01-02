@@ -14,6 +14,10 @@ const PROBLEMS: Record<string, [string, string]> = {
     "Thông tin chưa hợp lệ hoặc trạng thái đã thay đổi. Hãy kiểm tra lại trước khi gửi.",
     "Some details are not valid, or the status has changed. Please check again before sending.",
   ],
+  COLLECTION_FULL: [
+    "Đã đủ chỗ: mỗi bộ sưu tập giữ tối đa 200 mục, mỗi tài khoản 50 bộ.",
+    "No room left: a collection holds up to 200 items, an account up to 50 collections.",
+  ],
   TRANSLATION_RATE_LIMITED: [
     "Bạn đã dịch nhiều bài trong giờ qua. Thử lại sau nhé.",
     "You have translated many posts in the last hour. Try again later.",

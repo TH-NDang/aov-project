@@ -7,7 +7,9 @@ public enum PageErrorCode implements ApiErrorCode {
     PAGE_NOT_FOUND(HttpStatus.NOT_FOUND),
     PAGE_INVALID_CONTENT(HttpStatus.UNPROCESSABLE_CONTENT),
     PAGE_CONFLICT(HttpStatus.CONFLICT),
-    PAGE_ACTION_FORBIDDEN(HttpStatus.FORBIDDEN);
+    PAGE_ACTION_FORBIDDEN(HttpStatus.FORBIDDEN),
+    /** The account has as many collections as it may, or a collection holds as many items. */
+    COLLECTION_FULL(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

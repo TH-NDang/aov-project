@@ -235,6 +235,7 @@ export function NotificationBell() {
 
 const accountLinks: { to: string; label: string; english: string; icon: StreamIconName }[] = [
   { to: "/account", label: "Hồ sơ của tôi", english: "My profile", icon: "user" },
+  { to: "/account?tab=collections", label: "Bộ sưu tập", english: "Collections", icon: "layers" },
   { to: "/account?tab=follows", label: "Trang đang theo dõi", english: "Following", icon: "heart" },
   { to: "/account?tab=history", label: "Đã xem", english: "History", icon: "eye" },
   { to: "/account?tab=notifications", label: "Thông báo", english: "Notifications", icon: "bell" },

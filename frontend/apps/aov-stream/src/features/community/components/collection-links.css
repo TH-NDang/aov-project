@@ -1,0 +1,67 @@
+/* The pasted links as they will stand in the collection: picture, what it is, a line about it. */
+.cl-links {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-links > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cl-link-picture {
+  display: grid;
+  overflow: hidden;
+  width: 88px;
+  height: 64px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+}
+.cl-link-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cl-link-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.cl-link-words > input {
+  height: 36px;
+  padding-block: 0;
+  border-color: var(--hub-border);
+  font-size: 14px;
+}
+.cl-link-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.cl-link-kind > em {
+  color: var(--hub-danger);
+  font-style: normal;
+}
+.cl-link-kind > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cl-link-out {
+  border-color: transparent;
+}
