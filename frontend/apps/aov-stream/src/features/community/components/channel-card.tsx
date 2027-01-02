@@ -51,7 +51,13 @@ export function ChannelCard({ channel: listed, order }: { channel: ListedChannel
                 tail={region && <RegionFlag code={region} />}
               />
             </strong>
-            {count && <small>{text(`${count} người đăng ký`, `${count} subscribers`)}</small>}
+            <MetaFacts
+              className="chc-facts"
+              facts={[
+                page.kind === "PLAYER" && { key: "kind", value: text("Tuyển thủ", "Player") },
+                count && { key: "count", value: text(`${count} người đăng ký`, `${count} subscribers`) },
+              ]}
+            />
             <Figure channel={listed} order={order} />
           </span>
         </Link>
@@ -82,7 +88,7 @@ export function ChannelCard({ channel: listed, order }: { channel: ListedChannel
   )
 }
 
-function RegionFlag({ code }: { code: string }) {
+export function RegionFlag({ code }: { code: string }) {
   const name = competitionRegionName(code, useStreamLocale().languageTag)
   return (
     <Tip label={name} cut>

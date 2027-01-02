@@ -111,6 +111,19 @@
   width: 13px;
   height: 13px;
 }
+/* A moon over the picture of a channel that rests. */
+.pf-socials .pf-social-resting {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
 .pf-social-popover {
   width: 272px;
   max-width: calc(100vw - 24px);

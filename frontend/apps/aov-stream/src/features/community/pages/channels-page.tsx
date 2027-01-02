@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react"
-import { Link, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -8,15 +8,16 @@ import { PageBar } from "../../../components/page-bar"
 import { PlaceTitle } from "../../../components/place-trail"
 import { StreamHead } from "../../../components/stream-head"
 import { channelsMeta } from "../../../lib/seo/page-meta"
-import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowedPages } from "../../../lib/community-queries"
-import { CHANNELS_NAME } from "../../../lib/people-lists"
-import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
+import { CHANNEL_SIDES, CHANNELS_NAME, type ChannelSide } from "../../../lib/people-lists"
+import { playerPageName } from "../../../lib/player-names"
+import { PAGE_SCOPES, pageListQuery, PLAYER_CHANNELS, type PageScope } from "../../../lib/search-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useNow } from "../../../lib/use-now"
 import { ChannelCard } from "../components/channel-card"
+import { EmptyChannels, RestingChannels } from "../components/resting-channels"
 import { useCreators, type Creator } from "../components/use-creators"
 import { CHANNEL_ORDERS, channelList, creatorName, type ChannelOrder, type ListedChannel } from "../model/creator-model"
 import "../components/community.css"
@@ -39,7 +40,7 @@ function useScope(scope: PageScope, kept: string) {
   useEffect(() => {
     if (hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false })
   }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
-  const items = useMemo(() => pages.data?.pages.flatMap((page) => page.items) ?? [], [pages.data])
+  const items = useMemo(() => pages.data?.pages.flatMap((page) => page.items.map(playerPageName)) ?? [], [pages.data])
   const { creators, answered } = useCreators(items, `${kept}-channels`)
   return { pages, items, creators, answered, complete: !!pages.data && !hasNextPage }
 }
@@ -47,8 +48,9 @@ function useScope(scope: PageScope, kept: string) {
 /**
  * The channels that publish about the game, each as a card with the flag of its region, the way to its page and three
  * of its videos, in one of three orders: the hottest, the newest, the most trusted. Those the reader follows stand
- * before the others. Every channel is read from YouTube through the service; a creator with no video to show stands
- * last by name. Order and name live in the URL.
+ * before the others, those that put nothing new out after them, and a creator with no video to show last by name. The
+ * list may be narrowed to creators or to players. Every channel is read from YouTube through the service. Side, order and
+ * name live in the URL.
  */
 export function ChannelsPage() {
   const { text, languageTag } = useStreamLocale()
@@ -58,25 +60,30 @@ export function ChannelsPage() {
   const follows = useFollowedPages()
   const [params, setParams] = useSearchParams()
   const order = CHANNEL_ORDERS.find((one) => one === params.get("sort")) ?? CHANNEL_ORDERS[0]
+  const side = CHANNEL_SIDES.find((one) => one === params.get("of")) ?? null
   const name = params.get("name") || ""
   const organizations = useScope(PAGE_SCOPES[0]!, "organizers")
-  const people = useScope(PAGE_SCOPES[2]!, "creators")
+  const creators = useScope(PAGE_SCOPES[2]!, "creators")
+  const players = useScope(PLAYER_CHANNELS, "players")
   const [waited, setWaited] = useState(false)
   useEffect(() => {
     const timer = window.setTimeout(() => setWaited(true), WAIT_MS)
     return () => window.clearTimeout(timer)
   }, [])
-  const both = [organizations, people]
+  const scopes = side === "players" ? [players] : side === "creators" ? [creators] : [organizations, creators, players]
   const ready =
     session !== "loading" &&
     !(session === "authenticated" && follows.isPending && !follows.failureCount) &&
-    both.every((scope) => scope.pages.isError || (scope.complete && (scope.answered || waited)))
+    scopes.every((scope) => scope.pages.isError || (scope.complete && (scope.answered || waited)))
 
   const needle = foldSearchText(name.trim())
   const wanted = ({ page, channel }: Creator) =>
     !needle || [creatorName(page), channel?.title].some((value) => value && foldSearchText(value).includes(needle))
-  const { following, others, quiet } = channelList(
-    { organizers: organizations.creators.filter(wanted), creators: people.creators.filter(wanted) },
+  const { following, others, resting, quiet } = channelList(
+    {
+      organizers: side ? [] : organizations.creators.filter(wanted),
+      people: scopes.filter((scope) => scope !== organizations).flatMap((scope) => scope.creators.filter(wanted)),
+    },
     { order, followed: new Set(follows.data?.items.map(({ id }) => id)), locale: languageTag, now },
   )
   const set = (key: string, value: string) =>
@@ -90,7 +97,12 @@ export function ChannelsPage() {
       { replace: true },
     )
 
-  const orders = <Orders value={order} onChange={(next) => set("sort", next === CHANNEL_ORDERS[0] ? "" : next)} />
+  const choices = (
+    <div className="nc-choices">
+      <Sides value={side} onChange={(next) => set("of", next ?? "")} />
+      <Orders value={order} onChange={(next) => set("sort", next === CHANNEL_ORDERS[0] ? "" : next)} />
+    </div>
+  )
   return (
     <StreamShell
       bar={compact && <PageBar title={text(...CHANNELS_NAME)} />}
@@ -106,18 +118,18 @@ export function ChannelsPage() {
         {compact ? (
           <header>
             <h1 className="sr-only">{text(...CHANNELS_NAME)}</h1>
-            {orders}
+            {choices}
           </header>
         ) : (
-          <PlaceTitle name={text(...CHANNELS_NAME)}>{orders}</PlaceTitle>
+          <PlaceTitle name={text(...CHANNELS_NAME)}>{choices}</PlaceTitle>
         )}
-        {both.every(({ pages }) => pages.isLoadingError) ? (
+        {scopes.every(({ pages }) => pages.isLoadingError) ? (
           <div className="hub-state" role="alert">
             <h2>{text("Chưa tải được danh sách", "The list could not be loaded")}</h2>
             <button
               type="button"
               className="cp-button"
-              onClick={() => both.forEach(({ pages }) => void pages.refetch())}
+              onClick={() => scopes.forEach(({ pages }) => void pages.refetch())}
             >
               {text("Thử lại", "Retry")}
             </button>
@@ -130,7 +142,7 @@ export function ChannelsPage() {
               ))}
             </div>
           </div>
-        ) : !following.length && !others.length && !quiet.length ? (
+        ) : !following.length && !others.length && !resting.length && !quiet.length ? (
           <div className="hub-state">
             <h2>{text("Không có kênh nào tên như vậy", "No channel has such a name")}</h2>
             <button type="button" className="cp-button" onClick={() => set("name", "")}>
@@ -145,11 +157,31 @@ export function ChannelsPage() {
               channels={others}
               order={order}
             />
-            {quiet.length > 0 && <Quiet creators={quiet} />}
+            <RestingChannels channels={resting} />
+            <EmptyChannels creators={quiet} />
           </>
         )}
       </div>
     </StreamShell>
+  )
+}
+
+/** Whose channels to list, as chips. */
+function Sides({ value, onChange }: { value: ChannelSide | null; onChange: (side: ChannelSide | null) => void }) {
+  const { text } = useStreamLocale()
+  const words: [ChannelSide | null, string][] = [
+    [null, text("Tất cả", "All")],
+    ["creators", text("Nhà sáng tạo", "Creators")],
+    ["players", text("Tuyển thủ", "Players")],
+  ]
+  return (
+    <div className="hub-pills" role="group" aria-label={text("Kênh của ai", "Whose channels")} data-padded="">
+      {words.map(([side, name]) => (
+        <button key={name} type="button" aria-pressed={side === value} onClick={() => onChange(side)}>
+          {name}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -211,26 +243,6 @@ function Group({
       <ul className="nc-cards" data-few={channels.length < 3 || undefined}>
         {channels.map((channel) => (
           <ChannelCard key={channel.creator.page.id} channel={channel} order={order} />
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** The channels with no video to show, which only lead to their pages. */
-function Quiet({ creators }: { creators: Creator[] }) {
-  const { text } = useStreamLocale()
-  return (
-    <section className="nc-quiet" aria-labelledby="nc-quiet">
-      <h2 id="nc-quiet">{text("Chưa có video", "No videos yet")}</h2>
-      <ul>
-        {creators.map(({ page, channel }) => (
-          <li key={page.id}>
-            <Link to={`/pages/${page.code}`}>
-              <StreamImage src={channel?.avatarUrl ?? page.content?.avatarUrl} name={creatorName(page)} />
-              {creatorName(page)}
-            </Link>
-          </li>
         ))}
       </ul>
     </section>

@@ -31,7 +31,7 @@ function kept<T extends { items: FeedVideo[] }>(client: QueryClient, answer: T) 
 
 /**
  * The videos of the feed of one form, newest first; `about` (`kind:id`) keeps those about one subject, `official` those
- * of the official channels or, when false, of the creators.
+ * of the official channels or, when false, of creators and players.
  */
 export const feedVideosQuery = (
   form: FeedVideoForm,
@@ -56,6 +56,27 @@ export const feedVideosQuery = (
     // Nothing about one subject is a whole answer; the feed itself without a video is not.
     meta: about ? undefined : keptAs(`${form}-${official ?? "all"}`),
     refetchInterval: ({ state }) => askAgain(state, !about && state.data?.pages[0]?.items.length === 0),
+  })
+
+/**
+ * One video of each channel that still publishes, those that did last first: of players, of creators (`PERSON`) or of
+ * both, and of one region or all.
+ */
+export const feedPicksQuery = ({ kind, region, size }: { kind?: "PLAYER" | "PERSON"; region?: string; size: number }) =>
+  queryOptions({
+    queryKey: communityKeys.feedPicks(kind, region, size),
+    queryFn: async ({ client }) =>
+      kept(
+        client,
+        await communityApi.feedPicks({
+          ...(kind ? { kind } : {}),
+          ...(region ? { region } : {}),
+          size: String(size),
+        }),
+      ),
+    staleTime: FRESH,
+    meta: region ? undefined : keptAs(`picks-${kind ?? "all"}`),
+    refetchInterval: ({ state }) => askAgain(state, !region && state.data?.items.length === 0),
   })
 
 /** One video by its YouTube id; one that is not of the site's channels is not found, and asking again finds no more. */

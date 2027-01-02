@@ -36,6 +36,8 @@ export const communityKeys = {
   postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
   feedVideos: (form: string, about?: string, official?: boolean) =>
     ["feed-videos", form, about ?? null, official ?? null] as const,
+  feedPicks: (kind: string | undefined, region: string | undefined, size: number) =>
+    ["feed-picks", kind ?? null, region ?? null, size] as const,
   feedVideo: (videoId: string) => ["feed-video", videoId] as const,
   videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
   liveNow: ["feed-live"] as const,

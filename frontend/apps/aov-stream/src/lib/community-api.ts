@@ -32,7 +32,13 @@ import type {
   YouTubeUploadForm,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
-import { competitionPagePlayerNames } from "./player-names"
+import {
+  competitionPagePlayerNames,
+  feedVideoPlayerName,
+  feedVideosPlayerNames,
+  livePlayerNames,
+  pagesPlayerNames,
+} from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
 import type { HistoryKind, Query } from "./community-keys"
 
@@ -59,18 +65,24 @@ export const communityApi = {
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
   /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
-  feedVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)),
-  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`),
+  feedVideos: (query: Query) =>
+    communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)).then(feedVideosPlayerNames),
+  /** One video of each creator's and player's channel that still publishes (ADR-108): `kind`, `region`, `size`. */
+  feedPicks: (query: Query) =>
+    communityRequest<{ items: FeedVideo[] }>(list("/feed/picks", query)).then(feedVideosPlayerNames),
+  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`).then(feedVideoPlayerName),
   /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
   videosAfter: (videoId: string, size: number) =>
-    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })).then(
+      feedVideosPlayerNames,
+    ),
   /** What the site's channels broadcast now, soon and lately (ADR-089). */
-  liveNow: () => communityRequest<LiveNow>("/feed/live"),
+  liveNow: () => communityRequest<LiveNow>("/feed/live").then(livePlayerNames),
   /** The official channels' videos: `region` (or `GLOBAL`) and `channel` narrow them. */
   officialVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/official/videos", query)),
   officialChannels: () => communityRequest<{ items: OfficialChannel[] }>("/feed/official/channels"),
   /** The pages that posted or published a video lately. */
-  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
+  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages").then(pagesPlayerNames),
   /** The heroes several voices talk about this week. */
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(

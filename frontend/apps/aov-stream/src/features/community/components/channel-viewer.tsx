@@ -14,7 +14,9 @@ import { watch } from "../../../components/watch-session"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import type { YouTubePlayer } from "@aov/ui/lib/youtube-player"
+import { restOf } from "../model/channel-activity"
 import { channelVideos, compactCount, splitShorts, subscribeUrl } from "../model/channel-model"
+import { useSilence } from "./channel-rest"
 import { ChannelVideoCard, ShortCard } from "./channel-video-card"
 import { WatchBar, WatchFrame, WatchScreen, upNext } from "./channel-watch"
 import { useAutoplay } from "./use-autoplay"
@@ -286,6 +288,8 @@ function ChannelHead({
 }) {
   const { text, languageTag } = useStreamLocale()
   const title = channel?.title || link.label
+  const rest = restOf(channel)
+  const silent = useSilence()
   const figures = [
     channel?.handle,
     channel?.subscriberCount != null &&
@@ -298,6 +302,9 @@ function ChannelHead({
         `${compactCount(channel.videoCount, languageTag)} video`,
         `${compactCount(channel.videoCount, languageTag)} videos`,
       ),
+    rest?.since &&
+      rest.state !== "elsewhere" &&
+      text(`${silent(rest.since)} chưa đăng video`, `${silent(rest.since)} without a new video`),
   ].filter(Boolean)
   return (
     <header className="pf-channel-head" data-pending={pending || undefined}>

@@ -28,7 +28,8 @@ export type YouTubeBroadcast = "LIVE" | "UPCOMING"
 export type YouTubeUploadForm = "VIDEO" | "SHORT" | "LIVE"
 /**
  * Length, views and broadcast come from the Data API, as does `streamed`, which marks a broadcast even once it is over;
- * `shortForm` comes from the channel's feed or its list of Shorts.
+ * `shortForm` comes from the channel's feed or its list of Shorts. `otherGame` marks a video whose title names another
+ * game; an answer the browser kept from before has none.
  */
 export type YouTubeVideo = {
   id: string
@@ -39,6 +40,7 @@ export type YouTubeVideo = {
   broadcast: YouTubeBroadcast | null
   shortForm: boolean
   streamed: boolean
+  otherGame?: boolean
 }
 /** Older uploads, newest first; `nextPageToken` asks for the ones after them. */
 export type YouTubeVideoPage = { videos: YouTubeVideo[]; nextPageToken: string | null }

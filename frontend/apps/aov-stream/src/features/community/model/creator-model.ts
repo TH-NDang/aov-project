@@ -1,4 +1,5 @@
 import type { CommunityProfile, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
+import { channelActivity, ours, released, type ChannelActivity } from "./channel-activity.ts"
 
 type Channel = { page: CommunityProfile; channel?: YouTubeChannel }
 
@@ -13,8 +14,6 @@ const DAY = 86_400_000
 const WEEK = 7 * DAY
 /** Videos a channel's card shows. */
 const SHOWN = 3
-/** An official channel that put nothing out for this long has stopped, and is not shown as one to follow. */
-const STOPPED = 365 * DAY
 
 /** A channel of the list, with the videos its card shows in the order asked for, the first of them large. */
 export type ListedChannel<T> = {
@@ -41,18 +40,12 @@ function usualViews(videos: readonly YouTubeVideo[], now: number) {
   return counts[Math.floor(counts.length / 2)] ?? 0
 }
 
-/** The videos of a channel there are to watch; one that is only announced is none yet. */
-const watchable = ({ channel }: Channel) => channel?.videos.filter((video) => video.broadcast !== "UPCOMING") ?? []
+/** A channel that rests: silent for half a year or more, or busy with another game. */
+export type RestingChannel<T> = { creator: T; activity: ChannelActivity }
 
-function listed<T extends Channel>(
-  creator: T,
-  official: boolean,
-  order: ChannelOrder,
-  now: number,
-): ListedChannel<T> | null {
-  const videos = watchable(creator)
-  const [newest] = videos
-  if (!newest) return null
+function listed<T extends Channel>(creator: T, official: boolean, order: ChannelOrder, now: number): ListedChannel<T> {
+  const videos = ours(released(creator.channel!.videos))
+  const newest = videos[0]!
   const week = videos.filter((video) => ageOf(video, now) < WEEK)
   const best = order === "new" ? videos : order === "hot" ? byViews(week) : byViews(videos)
   return {
@@ -78,11 +71,12 @@ const COMPARE: Record<ChannelOrder, Compare> = {
 }
 
 /**
- * The channels in the order asked for, each once: those the reader follows apart from the others. An official channel
- * that stopped is left out; `quiet` are the creators with nothing to show, by name.
+ * The channels in the order asked for, each once: those the reader follows apart from the others. Those that rest stand
+ * apart from both, the last to fall silent first, except an official channel that stopped, which is left out; `quiet`
+ * are the people with nothing to show, by name.
  */
 export function channelList<T extends Channel>(
-  { organizers, creators }: { organizers: readonly T[]; creators: readonly T[] },
+  { organizers, people }: { organizers: readonly T[]; people: readonly T[] },
   {
     order,
     followed,
@@ -90,18 +84,26 @@ export function channelList<T extends Channel>(
     now = Date.now(),
   }: { order: ChannelOrder; followed: ReadonlySet<string> | null; locale: string; now?: number },
 ) {
-  const channels = [
-    ...organizers
-      .flatMap((creator) => listed(creator, true, order, now) ?? [])
-      .filter(({ latestAt }) => now - Date.parse(latestAt) < STOPPED),
-    ...creators.flatMap((creator) => listed(creator, false, order, now) ?? []),
-  ].sort(COMPARE[order])
+  const channels: ListedChannel<T>[] = []
+  const resting: RestingChannel<T>[] = []
+  const quiet: T[] = []
+  for (const [official, side] of [
+    [true, organizers],
+    [false, people],
+  ] as const)
+    for (const creator of side) {
+      const activity = channelActivity(creator.channel?.videos ?? [], now)
+      if (activity?.state === "active") channels.push(listed(creator, official, order, now))
+      else if (!activity) !official && quiet.push(creator)
+      else if (!official || activity.state !== "stopped") resting.push({ creator, activity })
+    }
+  channels.sort(COMPARE[order])
   const isFollowed = ({ creator }: ListedChannel<T>) => !!followed?.has(creator.page.id)
+  const since = ({ activity }: RestingChannel<T>) => Date.parse(activity.since ?? "1970-01-01")
   return {
     following: channels.filter(isFollowed),
     others: channels.filter((channel) => !isFollowed(channel)),
-    quiet: creators
-      .filter((creator) => !watchable(creator).length)
-      .sort((a, b) => creatorName(a.page).localeCompare(creatorName(b.page), locale)),
+    resting: resting.sort((a, b) => since(b) - since(a)),
+    quiet: quiet.sort((a, b) => creatorName(a.page).localeCompare(creatorName(b.page), locale)),
   }
 }

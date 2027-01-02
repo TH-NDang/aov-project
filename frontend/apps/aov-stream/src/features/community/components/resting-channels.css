@@ -1,0 +1,77 @@
+/* Channels that are not to watch now: small, after all others. */
+.chq {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hub-border);
+}
+.chq h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.chq-group {
+  display: grid;
+  gap: 8px;
+}
+.chq h3 {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.chq h3 > small {
+  margin-left: 4px;
+  font-size: inherit;
+  font-weight: 500;
+}
+.chq ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  list-style: none;
+}
+.chq a {
+  --stream-image-size: 36px;
+  --stream-image-radius: 50%;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+}
+.chq a:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+.chq a > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.chq strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chq small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (max-width: 599.98px) {
+  .chq ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

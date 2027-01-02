@@ -76,6 +76,8 @@ import "../components/community-profile.css"
 import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
+import { useSilence } from "../components/channel-rest"
+import { restOf } from "../model/channel-activity"
 import { compactCount } from "../model/channel-model"
 
 export function CommunityProfilePage() {
@@ -329,6 +331,11 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         },
       ]
     : []
+  const rest = restOf(youtube.channel, now)
+  const silent = useSilence()
+  // Right after the subscribers: many follow a channel that puts nothing out any more.
+  if (rest?.since && rest.state !== "elsewhere")
+    subscribers.push({ value: silent(rest.since), label: text("chưa đăng video", "without a new video") })
   const figures = [
     // A channel is known by how many follow it there and how much it put out.
     ...(channel ? [...subscribers, ...figure(youtube.channel?.videoCount ?? undefined, text("video", "videos"))] : []),
@@ -413,7 +420,12 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         figuresPending={!!channel && youtube.pending}
         channels={
           content.links.length > 0 && (
-            <ProfileSocials pageId={profile.id} links={content.links} shown={channel && youtube.link} />
+            <ProfileSocials
+              pageId={profile.id}
+              links={content.links}
+              shown={channel && youtube.link}
+              resting={rest && youtube.link}
+            />
           )
         }
         actions={
@@ -474,7 +486,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
               ) : (
                 youtube.link && (
                   <ProfileChannel
-                    pageId={profile.id}
+                    profile={profile}
                     link={youtube.link}
                     channel={youtube.channel}
                     pending={youtube.pending}

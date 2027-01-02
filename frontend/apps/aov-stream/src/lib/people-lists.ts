@@ -10,9 +10,15 @@ export const TEAMS_NAME = ["Đội tuyển", "Teams"] as const
  */
 export const EXPLORE_NAME = ["Khám phá", "Explore"] as const
 
-/** Every channel to follow, a page of Explore: the official ones of each region, then the creators'. */
+/** Every channel to follow, a page of Explore: the official ones of each region, the creators' and the players'. */
 export const CHANNELS_PATH = "/channels"
 export const CHANNELS_NAME = ["Tất cả kênh", "All channels"] as const
+
+/** Whose channels the list may be narrowed to, as its address names them (`?of=players`). */
+export const CHANNEL_SIDES = ["creators", "players"] as const
+export type ChannelSide = (typeof CHANNEL_SIDES)[number]
+export const channelsPathOf = (kind: "PERSON" | "PLAYER") =>
+  `${CHANNELS_PATH}?of=${kind === "PLAYER" ? "players" : "creators"}`
 
 /** Whether an address belongs to the tournaments: their matches and games, and the teams with their people. */
 export const inTournamentPlace = (path: string) =>
