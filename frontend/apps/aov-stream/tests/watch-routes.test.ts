@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { readWatch, shareOf, targetOf, watchHref } from "../src/lib/watch-routes.ts"
+import { gameHref, readWatch, shareOf, targetOf, watchHref } from "../src/lib/watch-routes.ts"
 import { storyOf } from "../src/lib/watch-story.ts"
 import type { WatchLength, WatchMatch } from "../src/lib/watch-types.ts"
 import { BRU_EA, HKA_LIT, matchOf, SGP_BME, UNTIMED, viewAt, watchMatch } from "./fixtures/watch.ts"
@@ -41,6 +41,21 @@ test("an address is read as it was written", () => {
   assert.deepEqual(readWatch("?second=4000"), { game: null, at: null, second: 4000 })
   assert.deepEqual(readWatch("?game=2&second=4000"), { game: 2, at: null, second: 4000 })
   assert.deepEqual(readWatch("?game=2&at=5&second=4000"), { game: 2, at: 5, second: null })
+})
+
+test("an address names one player or one teamfight of its game, which stands without a second of its own", () => {
+  assert.equal(watchHref("s", { game: 3, player: "p-1" }), "/matches/s?game=3&player=p-1")
+  assert.equal(watchHref("s", { game: 3, fight: 888.4, at: 5, second: 9 }), "/matches/s?game=3&fight=888")
+  assert.equal(watchHref("s", { player: "p-1", fight: 888 }), "/matches/s", "neither stands without its game")
+  assert.deepEqual(readWatch("?game=3&player=blue-mid"), { game: 3, at: null, second: null, player: "blue-mid" })
+  assert.deepEqual(readWatch("?game=3&fight=888&at=5"), { game: 3, at: null, second: null, fight: 888 })
+  assert.deepEqual(readWatch("?game=3&player=%3Cb%3E&fight=-4"), { game: 3, at: null, second: null })
+  assert.equal(readWatch("?player=p-1&fight=888"), null)
+})
+
+test("a game without a video keeps what its address names on a page of its own", () => {
+  const address = { game: 2, at: null, second: null, player: "p-1" }
+  assert.equal(gameHref("g/1", address), "/games/g%2F1?game=2&player=p-1")
 })
 
 test("an address that names nothing is ignored", () => {

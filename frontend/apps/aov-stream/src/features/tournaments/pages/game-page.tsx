@@ -6,6 +6,7 @@ import { useAhead } from "../../../components/on-demand"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
 import { shortCompetitionName } from "../../../lib/season-name"
+import { momentMeta, sharedGame } from "../../../lib/seo/moment-meta"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -111,6 +112,7 @@ function PublishedGameView({
           `Ván ${number} giữa ${head.teams[0].name} và ${head.teams[1].name} tại ${game.tournament.name}: tướng, trang bị và chỉ số từng tuyển thủ.`,
           `Game ${number} between ${head.teams[0].name} and ${head.teams[1].name} at ${game.tournament.name}: heroes, items and every player's statistics.`,
         )}
+        image={momentMeta(sharedGame(game, {}, languageTag), { locale: languageTag }).image}
       />
       <NameGlances view={competition.data}>
         <div className="tn-match-page" aria-busy={busy || undefined}>

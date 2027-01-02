@@ -16,7 +16,7 @@ import { fightOutcome, fightTook, shortName, type Grown } from "../watch-words.t
 /*
  * What a link into a game says of itself: one game, one player's build in it, or one teamfight. The share panel of the
  * app shows these words and the share service writes them into the page a chat app reads, so the preview a reader sees
- * before sending is the one that arrives (ADR-102).
+ * before sending is the one that arrives (ADR-103).
  */
 
 /** What of a game a link leads to: the whole of it, one player, or one teamfight. */
@@ -154,12 +154,17 @@ function momentWords(shared: SharedGame, fight: WatchFight, say: LocaleText, gro
 const fromWords = (at: number, say: LocaleText) =>
   at < 0 ? say("từ lúc cấm chọn", "from the draft") : say(`từ ${clock(at)}`, `from ${clock(at)}`)
 
-/** The kills of both teams when the game ended; null while nobody read them. */
+/** A fight this near the end of its game leaves the board as the game ended with it. */
+const LAST_MINUTE = 60
+
+/** The kills of both teams when the game ended, from its statistics or the board of a fight that ended it; else null. */
 export function killsOf({ chapter, game }: SharedGame) {
   const of = (team: WatchTeam) => game.content.sides.find(({ side }) => side === chapter.sides[team])?.stats?.kills
   const [a, b] = [of("A"), of("B")]
   if (a != null && b != null) return { A: a, B: b }
-  return [...chapter.fights].reverse().find(({ board }) => board)?.board ?? null
+  const last = chapter.fights.at(-1)
+  const ended = game.content.durationSeconds
+  return last && ended && last.to >= ended - LAST_MINUTE ? last.board : null
 }
 
 function gameWords(shared: SharedGame, at: number | null, say: LocaleText) {

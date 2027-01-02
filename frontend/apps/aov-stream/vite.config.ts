@@ -8,6 +8,8 @@ import { fileURLToPath, URL } from "node:url"
 const proxy = {
   "/api/community": { target: process.env.COMMUNITY_API_TARGET || "http://localhost:8082", changeOrigin: true },
   "/api/wiki": { target: process.env.WIKI_API_TARGET || "http://localhost:8080", changeOrigin: true },
+  // The drawn pictures of shared links (ADR-103); a page without them shows its preview in words.
+  "/share/": { target: process.env.SHARE_CARDS_TARGET || "http://localhost:8097", changeOrigin: true },
 }
 
 export default defineConfig({

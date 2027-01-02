@@ -93,6 +93,10 @@ const DRAWN_COLORS: Record<string, readonly (readonly [constant: string, token: 
     ["STREAM_ACCENT", "--aov-stream-lavender"],
     ["STREAM_NIGHT", "--aov-stream-night"],
     ["STREAM_SOFT", "--aov-stream-text-muted"],
+    ["STREAM_BLUE", "--aov-stream-blue"],
+    ["STREAM_RED", "--aov-stream-red"],
+    ["STREAM_MIST", "--aov-stream-mist"],
+    ["STREAM_GRAPHITE", "--aov-stream-graphite"],
   ],
   "scripts/share/change-marks.mts": [
     ["STRONGER", "--aov-wiki-danger"],

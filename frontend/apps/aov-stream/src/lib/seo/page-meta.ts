@@ -30,6 +30,7 @@ import {
   type StreamPageMeta,
   type StreamPicture,
 } from "../stream-head.ts"
+import { matchPicture } from "./match-card.ts"
 
 /*
  * What each public page of Stream says about itself, in the words of `say`. The app passes the reader's language and the
@@ -365,8 +366,8 @@ export function plannedDay(entry: CompetitionMatch, locale: string) {
 
 /**
  * A match of a competition, at the competition's address of it. Its card names both teams, the round and the score
- * once there is one, or the day it is planned for. A match whose teams are still open is not indexed: its words change
- * once they are known.
+ * once there is one, or the day it is planned for, as its picture does. A match whose teams are still open is not
+ * indexed: its words change once they are known.
  */
 export function matchMeta(entry: CompetitionMatch, locale: string): StreamPageMeta {
   const say = localeText(locale)
@@ -401,7 +402,7 @@ export function matchMeta(entry: CompetitionMatch, locale: string): StreamPageMe
     path,
     noindex: !a.known || !b.known,
     breadcrumbs: trail(tournaments(say), { name: tournament.name, path: competitionPathOf }, { name: heading, path }),
-    image: tournamentPicture(tournament),
+    image: matchPicture(entry, locale) ?? tournamentPicture(tournament),
     about: {
       "@type": "SportsEvent",
       name: heading,
