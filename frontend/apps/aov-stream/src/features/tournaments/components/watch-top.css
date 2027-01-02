@@ -172,9 +172,13 @@
     padding-inline: 0 2px;
   }
 }
-/* Heading the companion of a turned phone, "‹" stands alone. */
-@container tn-room-over (max-width: 300px) {
+/* On the narrowest phones, and heading the companion of a turned phone, "‹" stands alone. */
+@container tn-room-over (max-width: 330px) {
   .tn-room-up {
+    display: none;
+  }
+  /* The lineup under the line says who the best player is. */
+  .tn-room-what:has(> .tn-room-ends) > .tn-room-best {
     display: none;
   }
 }

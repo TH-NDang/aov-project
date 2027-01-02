@@ -140,6 +140,7 @@ export function FightCard({
             Highlight
           </span>
         )}
+        <span className="tn-fight-number">{text(`giao tranh ${row.number}`, `fight ${row.number}`)}</span>
         <MomentShare
           game={game}
           address={{ game: game.content.number, fight: fight.fromSeconds }}

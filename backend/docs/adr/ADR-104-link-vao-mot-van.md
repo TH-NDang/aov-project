@@ -36,8 +36,8 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
   tuyển thủ bỏ các thanh theo phút: trước hết là các món giữ tới cuối ván, mỗi món có tên, giờ mua và món nó thay, rồi thứ tự
   mua theo ba chặng (đến 8 phút, 8 đến 16 phút, sau 16 phút), món đã bán hoặc đã ghép có màu xám. Tổng chỉ số ngọc nằm sau huy
   hiệu cấp của bảng ngọc.
-- **Tướng và trang bị trong đội hình của phòng xem là ô vuông không bo góc**, hàng món đã bán hoặc đã ghép lớn bằng ba phần tư hàng
-  trên.
+- **Tướng và trang bị trong đội hình là ô vuông không bo góc**, hàng món đã bán hoặc đã ghép lớn bằng ba phần tư hàng trên. Phòng
+  xem và trang của ván dùng chung phần vẽ này (`seat-parts.tsx`): luôn sáu chỗ cho trang bị, nên hai bên đối xứng dù ai chưa đủ món.
 - **Ô của tuyển thủ báo là bấm được**: trỏ vào ô, kể cả chỗ trống giữa các món, thì cả ô có khung vuông và góc ô hiện dấu
   phóng to; bấm chỗ nào trong ô cũng mở. Màn hình chạm không có trỏ nên khung và dấu luôn hiện.
 - **Build của tuyển thủ chia sẻ bằng cùng một bảng với build của Wiki** (ADR-092; chủ dự án yêu cầu ngày 02/01/2027). Phần chung ở
@@ -53,7 +53,10 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
     tên trang phục, vì không ai ghi lại tuyển thủ dùng trang phục nào.
 - **Nút chia sẻ đặt ở đúng thứ được chia sẻ**: trên thẻ chi tiết của từng tuyển thủ và trên từng giao tranh, ở cả phòng xem lẫn
   trang của ván. Nút của phòng xem thay nút chép link cũ: bảng chia sẻ (ADR-067) cho chọn Cả trận, Ván đang xem, Giao tranh
-  đang chiếu hay Từ giây này, và mở sẵn ở giây đang xem khi video đã chạy.
+  đang chiếu hay Từ giây này, và mở sẵn ở giây đang xem khi video đã chạy. Nút này đứng ngay cạnh video, không phải cuộn mới thấy.
+- **Dòng "Cả trận còn … phút" và chuông nhắc ở chân phòng xem thành một nút Cách xem** (chủ dự án không hiểu chúng để làm gì,
+  02/01/2027). Nút đứng cạnh Chia sẻ, mở một bảng nói rõ từng lựa chọn: xem phần nào của trận, mỗi cách bỏ gì và dài bao nhiêu; có
+  nhắc khi rồng hay Caesar xuất hiện không. Bảng mở trên phần theo dõi, vì không gì của Stream đứng trên video.
 - **Link mở ra đúng thứ đã chia sẻ**: link build mở thẻ của người đó, link giao tranh mở danh sách Giao tranh và video đứng ngay
   trước pha.
 - **`share-cards` vẽ ảnh và viết thẻ mô tả cho Stream** (ADR-066), cùng tiến trình với Wiki để không tốn thêm RAM. Hai app

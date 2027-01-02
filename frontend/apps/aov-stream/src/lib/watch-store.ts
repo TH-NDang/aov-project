@@ -8,7 +8,7 @@ import type { Chapter, KeptLength, Place, WatchCount, WatchLength, WatchMatch, W
 
 export type WatchFailure = YouTubeFailure
 export type WatchPlayerState = "CLOSED" | YouTubeState
-export type WatchPanel = "LENGTH" | "KEYS"
+export type WatchPanel = "OPTIONS" | "KEYS"
 export type WatchView = {
   /** The match whose video is open; null while none is. A failure leaves it open with the player CLOSED. */
   match: WatchMatch | null

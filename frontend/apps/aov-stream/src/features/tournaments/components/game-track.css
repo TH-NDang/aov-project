@@ -1,12 +1,20 @@
 /* The objectives of a game along its time: one team's above the line, the other's below it. */
 .tn-objectives {
   --track-head: 148px;
+  --level-step: 54px;
+  --mark: 30px;
   display: grid;
   grid-template-areas:
     "legend"
     "above"
     "line"
-    "below";
+    "below"
+    "minutes";
+}
+/* Over the list of the fights the marks go without their times. */
+.tn-objectives[data-bare] {
+  --level-step: 30px;
+  --mark: 26px;
 }
 .tn-objectives-legend {
   display: flex;
@@ -67,7 +75,7 @@
 }
 .tn-objectives-lane > ol {
   position: relative;
-  min-height: calc(var(--levels) * 54px + 6px);
+  min-height: calc(var(--levels) * var(--level-step) + 6px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -75,12 +83,12 @@
 /* An objective: its mark nearest the line, its time away from it; the marks that would meet step outwards. */
 .tn-objectives-lane li {
   position: absolute;
-  bottom: calc(6px + var(--level) * 54px);
+  bottom: calc(6px + var(--level) * var(--level-step));
   left: clamp(15px, calc(var(--at) * 100%), calc(100% - 15px));
   transform: translateX(-50%);
 }
 .tn-objectives-lane[data-at="below"] li {
-  top: calc(6px + var(--level) * 54px);
+  top: calc(6px + var(--level) * var(--level-step));
   bottom: auto;
 }
 .tn-objectives-mark {
@@ -95,8 +103,8 @@
 }
 .tn-objectives-mark > span {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: var(--mark);
+  height: var(--mark);
   place-items: center;
   border-radius: 50%;
   background: color-mix(in srgb, var(--side) 18%, var(--hub-bg));
@@ -140,6 +148,21 @@ a.tn-objectives-mark:is(:hover, :focus-visible) > time {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 22px;
+  transform: translateX(-50%);
+}
+.tn-objectives-minutes {
+  position: relative;
+  height: 18px;
+  grid-area: minutes;
+  margin: 4px 0 0 var(--track-head);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+.tn-objectives-minutes > span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
   transform: translateX(-50%);
 }
 /* Fights stand on the line itself, over its minutes: a pill as long as the fight, in the colour of the side ahead. */

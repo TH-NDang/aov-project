@@ -28,7 +28,7 @@ type Slot = "a" | "b"
 
 /**
  * Where a row stands on the spine of the list: its time, which leads into the video where every second of the game is
- * known there, and for a fight its number and the scoreboard it left, the first team's kills first.
+ * known there, and for a fight the scoreboard it left, the first team's kills first.
  */
 function Spine({
   game,
@@ -48,11 +48,6 @@ function Spine({
   const [first, second] = sides.order
   return (
     <span className="tn-fights-spine">
-      {fight && (
-        <b className="tn-fights-number" aria-hidden="true">
-          {fight.number}
-        </b>
-      )}
       {label ? (
         <WatchLink
           seriesId={game.content.seriesId}
@@ -197,7 +192,10 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
                 ) : (
                   <span className="tn-fights-moment" data-side={row.side ?? undefined}>
                     <Moment event={row.event} />
-                    {row.side && row.event.kind === "OBJECTIVE" && <small>{sides.name[row.side]}</small>}
+                    {/* A list with a half for each team says it by the half. */}
+                    {row.side && row.event.kind === "OBJECTIVE" && (
+                      <small className="tn-fights-whose">{sides.name[row.side]}</small>
+                    )}
                   </span>
                 )}
               </li>

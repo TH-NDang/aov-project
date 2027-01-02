@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
@@ -19,11 +19,14 @@ import { useEdges } from "./use-edges"
 import { WatchBreak } from "./watch-next"
 import { ResultBoard } from "./watch-result"
 import { WatchNow } from "./watch-now"
-import { WatchTools } from "./watch-tools"
+import { WatchPanels, WatchTools, type Opener } from "./watch-tools"
 import { WatchTop } from "./watch-top"
 import { WatchUsed } from "./watch-used"
 import { WatchViews, type RoomView } from "./watch-views"
 import "./watch-inside.css"
+
+/** What the line over a video names of its tools, by the width of the video. */
+const wordsOver = (width: number) => (width >= 1500 ? "ALL" : width >= 1300 ? "SHARE" : null)
 
 /** Where the video is, or that nobody knows. */
 const stateOf = ({ failure, place }: WatchView): Place["state"] => (failure || !place ? "UNKNOWN" : place.state)
@@ -108,7 +111,8 @@ function Body({
 /**
  * Beside or under the video: what is on, and the draft, the lineups and the end of the game on it, or its teamfights
  * where the match has any. Where the story of the match runs under the video the games head it as tabs, but on a phone,
- * whose bar has them already. A link to a teamfight opens on them, one to a player's build on its card.
+ * whose bar has them already. Under the video its first line ends with the tools of the room, which a line over the
+ * video has where the companion stands beside it. A link to a teamfight opens on them, one to a player's build on its card.
  */
 function Companion({
   match,
@@ -116,27 +120,32 @@ function Companion({
   shape,
   kind,
   named,
+  opener,
 }: {
   match: WatchMatch
   facts: RoomFacts
   shape: RoomShape
   kind: RoomBar
   named: WatchAddress | null
+  opener: Opener
 }) {
-  const turned = shape.shape === "turned"
   const stacked = shape.shape === "stack"
   const told = useTold(match)
   const [chosen, setChosen] = useState<RoomView>(named?.fight == null ? "LINEUP" : "FIGHTS")
   const [seat, setSeat] = useState(named?.player ? named : null)
   const offered = !!told.chapter && !told.several && match.story.chapters.some(({ fights }) => fights.length)
   const view = offered ? chosen : "LINEUP"
+  const panels = <WatchPanels match={match} opener={opener} />
   return (
     <>
+      {!stacked && panels}
       <WatchNow
         match={match}
         tabs={kind === "STORY" && !shape.phone}
         views={offered && <WatchViews view={view} fights={told.chapter!.fights.length} onView={setChosen} />}
+        tools={stacked && <WatchTools match={match} words={shape.phone ? null : "ALL"} opener={opener} />}
       />
+      {stacked && panels}
       <Body
         match={match}
         facts={facts}
@@ -146,15 +155,15 @@ function Companion({
         seat={seat}
         onSeen={() => setSeat(null)}
       />
-      <WatchTools match={match} stacked={stacked} bare={turned || shape.density === "tight"} />
     </>
   )
 }
 
 /**
  * What the room holds around its video: the line over it that says what match it is, what is happening beside it and
- * the story of the match under it. It comes with a file of its own, which the video does not wait for. Where the room
- * has nothing under the video, the line over it ends with the button that shares what is on.
+ * the story of the match under it. It comes with a file of its own, which the video does not wait for. The line over the
+ * video, or over the companion of a turned phone, ends with the tools of the room where the companion is beside it, and with the share button alone where the
+ * room has nothing to follow the match by.
  */
 export function WatchInside({
   match,
@@ -175,6 +184,7 @@ export function WatchInside({
 }): ReactNode {
   const { text } = useStreamLocale()
   const video = useWatch((view) => view.video)
+  const opener = useRef<HTMLButtonElement>(null)
   const lone = kind === "NONE" || kind === "CHAT"
   const over = (
     <div key="over" className="tn-room-over">
@@ -182,10 +192,12 @@ export function WatchInside({
         match={match}
         facts={facts}
         ends={
-          lone && (
+          lone ? (
             <RoomEnds>
               <RoomShare match={match} />
             </RoomEnds>
+          ) : (
+            shape.shape !== "stack" && <WatchTools match={match} words={wordsOver(shape.video.width)} opener={opener} />
           )
         }
       />
@@ -203,7 +215,7 @@ export function WatchInside({
   const barWidth = beside ? shape.video.width + shape.companion : width
   const companion = (
     <aside key="companion" className="tn-room-side" aria-label={text("Theo dõi trận", "Following the match")}>
-      <Companion match={match} facts={facts} shape={shape} kind={kind} named={named} />
+      <Companion match={match} facts={facts} shape={shape} kind={kind} named={named} opener={opener} />
     </aside>
   )
   const bar = (

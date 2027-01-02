@@ -1,5 +1,6 @@
 /*
- * What both teams took, across both columns of the board between the bans and the players: each kind's sign between the
+ * What both teams took, across both columns of the board between the bans and the players, in the room and in the lineup
+ * of a game's page, which sets its row (--versus-row) and the line around it (--room-line): each kind's sign between the
  * count of the team on the left and that of the team on the right, the larger count lit. The kinds share the width and
  * wrap two by two where it is narrow.
  */
@@ -8,7 +9,7 @@
   min-width: 0;
   flex-wrap: wrap;
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: var(--versus-row, 3);
   justify-content: space-around;
   gap: 2px 8px;
   margin: 0;
@@ -50,7 +51,24 @@
 .tn-room-versus[data-behind] > li > b {
   color: var(--hub-muted);
 }
+/* In the wide lineup of a game's page the kinds stand together in the middle, over the lane both sides meet at. */
+@container tn-lineup (min-width: 700px) {
+  .tn-room-versus {
+    justify-content: center;
+    column-gap: 56px;
+    padding-block: 7px;
+  }
+}
 @container tn-room-side (max-width: 300px) {
+  .tn-room-versus {
+    column-gap: 4px;
+    font-size: 14px;
+  }
+  .tn-room-versus > li {
+    gap: 2px;
+  }
+}
+@container tn-lineup (max-width: 330px) {
   .tn-room-versus {
     column-gap: 4px;
     font-size: 14px;

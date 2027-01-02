@@ -146,7 +146,18 @@ function useAhead(place: Place | null, note: string | null): ReactNode {
  * stand as tabs, which say who won each and play it. `views` chooses what the companion shows of the game: under the
  * tabs it leads the line of the way ahead, whose words then stand in its button; elsewhere it has a line of its own.
  */
-export function WatchNow({ match, tabs, views }: { match: WatchMatch; tabs: boolean; views: ReactNode }) {
+export function WatchNow({
+  match,
+  tabs,
+  views,
+  tools,
+}: {
+  match: WatchMatch
+  tabs: boolean
+  views: ReactNode
+  /** What closes the line of the way ahead, where the companion stands under the video. */
+  tools?: ReactNode
+}) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const drafted = useWatch((view) => (view.failure ? null : draftNow(match.story, view.place)))
@@ -171,12 +182,13 @@ export function WatchNow({ match, tabs, views }: { match: WatchMatch; tabs: bool
         <div className="tn-room-tabs">
           <GameTabs match={match} />
         </div>
-        {(views || said || ahead) && (
+        {(views || said || ahead || tools) && (
           <div className="tn-room-way" data-views={!!views || undefined} data-noted={(!!views && !!words) || undefined}>
             {views}
             {/* Beside the choice of what to see, the words are in the button of the way ahead. */}
             {(!views || asked || !ahead) && said}
             {ahead && !(views && asked) && <div className="tn-room-ahead">{ahead}</div>}
+            {tools}
           </div>
         )}
       </div>
@@ -191,6 +203,7 @@ export function WatchNow({ match, tabs, views }: { match: WatchMatch; tabs: bool
         </div>
         {said}
         {ahead && <div className="tn-room-ahead">{ahead}</div>}
+        {tools}
       </div>
       {views && <div className="tn-room-views-line">{views}</div>}
     </>

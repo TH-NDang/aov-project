@@ -98,6 +98,9 @@
   .tn-room-result {
     --result-mark-size: 11px;
   }
+  .tn-room-head {
+    gap: 6px;
+  }
 }
 /* The bans keep to the outer edge of their column, its first turn farthest from the middle. */
 .tn-room-tally {

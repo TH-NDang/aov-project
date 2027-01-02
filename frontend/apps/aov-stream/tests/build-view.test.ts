@@ -22,6 +22,7 @@ import {
   lineupRecord,
   pathPhases,
   seatBuild,
+  seatParts,
   shownBuild,
   type BuiltItem,
   type OtherItem,
@@ -488,6 +489,14 @@ test("a game counts the seats each thing is recorded for", () => {
   )
 
   assert.deepEqual(record, { spells: 1, enchantments: 1, items: 2 })
+})
+
+test("a lineup keeps room only for what somebody of the game has", () => {
+  const nothing = { kit: false, arcana: false, items: false }
+
+  assert.deepEqual(seatParts(game([seat({ playerId: "p1" })])), nothing)
+  assert.deepEqual(seatParts(game([seat({ build: [step("spear")] })])), { ...nothing, items: true })
+  assert.deepEqual(seatParts(game([seat({ spell: { id: "flash" } })])), { ...nothing, kit: true })
 })
 
 const bans = (...counts: number[]) =>

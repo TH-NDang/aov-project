@@ -11,7 +11,8 @@
   --seat-face: var(--room-seat);
   --seat-kit: var(--room-kit);
   --seat-item: min(26px, (100cqi - 10px) / 6);
-  --aov-gear-corner: 0px;
+  --seat-gap: 2px;
+  --seat-empty: var(--room-fill);
   position: relative;
   display: grid;
   width: calc(100% + 8px);
@@ -69,6 +70,7 @@
   grid-template-areas: "name face";
 }
 .tn-seat:is(:hover, [data-state="open"]) {
+  --seat-others: 1;
   z-index: 1;
   background: var(--room-fill);
   box-shadow: inset 0 0 0 1px var(--room-line);
@@ -210,88 +212,13 @@
     left: 1px;
   }
 }
-.tn-seat[data-mirrored] :is(.tn-seat-name, .tn-seat-kit) {
+.tn-seat[data-mirrored] .tn-seat-name {
   flex-direction: row-reverse;
 }
 /* A hero whose player nobody named. */
 .tn-seat-name[data-hero] {
   color: var(--hub-text-soft);
   font-weight: 600;
-}
-.tn-seat-kit {
-  --reference-size: var(--seat-kit);
-  --reference-radius: 50%;
-  display: flex;
-  align-self: start;
-  align-items: center;
-  gap: 4px;
-  grid-area: kit;
-}
-.tn-seat-items {
-  display: grid;
-  min-width: 0;
-  justify-items: start;
-  gap: 2px;
-  grid-area: items;
-}
-/* The column on the right fills its items from its hero outwards, as it does its kit. */
-.tn-seat[data-mirrored] .tn-seat-items {
-  justify-items: end;
-}
-.tn-seat[data-mirrored] :is(.tn-seat-held, .tn-seat-others) {
-  direction: rtl;
-}
-.tn-seat-held {
-  --reference-size: var(--seat-item);
-  display: grid;
-  grid-template-columns: repeat(6, var(--seat-item));
-  gap: 2px;
-}
-/*
- * The other items: eight to the width of six, all of one grey, whatever became of each. Pointed at or opened, the row of
- * the player brings them forward. Where more were recorded, the last place counts the rest.
- */
-.tn-seat-others {
-  --seat-other: calc(var(--seat-item) * 0.75 - 0.5px);
-  --reference-size: var(--seat-other);
-  display: grid;
-  grid-auto-columns: max-content;
-  grid-auto-flow: column;
-  gap: 2px;
-}
-.tn-seat-others > span {
-  display: flex;
-  filter: grayscale(1);
-  opacity: 0.7;
-  transition: opacity 120ms;
-}
-.tn-seat:is(:hover, [data-state="open"]) .tn-seat-others > span {
-  opacity: 1;
-}
-.tn-seat-others > small {
-  display: grid;
-  width: var(--seat-other);
-  height: var(--seat-other);
-  place-items: center;
-  background: var(--room-fill);
-  color: var(--hub-text-soft);
-  font: 700 10px/1 var(--hub-font);
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-}
-/* A place nobody read. Drawn where the system replaces the colours of the page. */
-.tn-seat-kit > i,
-.tn-seat-held > i {
-  border: 1px solid transparent;
-  background: var(--hub-sunken);
-  aspect-ratio: 1;
-}
-.tn-seat-kit > i {
-  width: var(--seat-kit);
-  border-radius: 50%;
-}
-.tn-seat-held > i {
-  width: var(--seat-item);
 }
 /* A wide column, as under the video of a tablet, has the items beside the name and the kit, as high as the hero. */
 @container tn-room-seat (min-width: 290px) {

@@ -272,6 +272,17 @@ export function lineupRecord({ content, catalog }: Pick<PublishedGame, "content"
   }
 }
 
+/** What a game recorded of its players, so that every seat keeps a place for it, and none where nothing was. */
+export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
+
+export function seatParts(game: Pick<PublishedGame, "content" | "catalog">): SeatParts {
+  const record = lineupRecord(game)
+  const arcana = game.content.sides.some((side) =>
+    side.participants.some((seat) => arcanaStones(seat, game.catalog).length > 0),
+  )
+  return { kit: record.spells + record.enchantments > 0 || arcana, arcana, items: record.items > 0 }
+}
+
 /**
  * The places for bans of each side: as many as the side that banned more, so a ban nobody saw keeps its place. None
  * while no ban of the game is known.

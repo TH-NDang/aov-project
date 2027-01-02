@@ -34,7 +34,13 @@ export function RoomIcon({
       {words && <span>{label}</span>}
     </button>
   )
-  return words ? press : <Tip label={said}>{press}</Tip>
+  return words ? (
+    press
+  ) : (
+    <Tip label={said} quiet={!!button["aria-expanded"]}>
+      {press}
+    </Tip>
+  )
 }
 
 /** The round buttons at the end of a line, whose signs keep to the margin. */

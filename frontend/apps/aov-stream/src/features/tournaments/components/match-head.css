@@ -210,6 +210,7 @@
 }
 /* The games of the match along the foot of the head. */
 .tn-track {
+  --aov-mark-pip: 0px;
   position: relative;
   display: flex;
   padding: 0 var(--stage-side, 0);

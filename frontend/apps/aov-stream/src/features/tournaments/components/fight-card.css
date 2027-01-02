@@ -12,9 +12,10 @@
     "chips short"
     "note short";
   grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: 6px 12px;
-  padding: 10px 12px 11px;
+  align-content: center;
+  column-gap: 12px;
+  min-height: 44px;
+  padding: 9px 12px;
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
   background: var(--hub-bg);
@@ -60,6 +61,12 @@
 .tn-fight-head > .tn-fight-share {
   margin: -6px -6px -6px auto;
 }
+/* Which pill of the line of time over the list it is. */
+.tn-fight-head > .tn-fight-number {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .tn-fight-lives {
   display: inline-flex;
   align-items: baseline;
@@ -71,6 +78,7 @@
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
 }
 .tn-fight-star {
   display: inline-flex;
@@ -90,7 +98,7 @@
   flex-wrap: wrap;
   grid-area: chips;
   gap: 6px;
-  margin: 0;
+  margin: 6px 0 0;
 }
 .tn-fight-chip {
   display: inline-flex;
@@ -111,7 +119,7 @@
 }
 .tn-fight-note {
   grid-area: note;
-  margin: 0;
+  margin: 6px 0 0;
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
@@ -147,27 +155,35 @@
   box-shadow: inset 0 0 0 2px var(--aov-medal-gold);
 }
 @media (min-width: 900px) {
-  /* On the first team's half the mark faces the times on its right, and the Short stands at the outer end. */
+  /* The first team's half mirrors the other: its logo is next to the times, its share button and Short at the outer end. */
   .tn-fight[data-slot="a"] {
     grid-template-areas:
       "short head"
       "short chips"
       "short note";
     grid-template-columns: auto minmax(0, 1fr);
-    padding: 10px 14px 11px 12px;
+    text-align: right;
   }
-  .tn-fight[data-slot="a"]::before {
-    right: -1px;
-    left: auto;
+  .tn-fight[data-slot="a"] :is(.tn-fight-head, .tn-fight-chips) {
+    justify-content: flex-end;
   }
-}
-@media (forced-colors: active) {
-  .tn-fight::before {
-    forced-color-adjust: none;
+  .tn-fight[data-slot="a"] .tn-fight-logo {
+    order: 1;
+  }
+  .tn-fight[data-slot="a"] .tn-fight-number {
+    order: -1;
+  }
+  .tn-fight[data-slot="a"] .tn-fight-share {
+    order: -2;
+    margin: -6px auto -6px -6px;
   }
 }
 /* A phone reads no text under 12px. */
 @media (max-width: 899.98px) {
+  /* A phone has no line of time over the list. */
+  .tn-fight-head > .tn-fight-number {
+    display: none;
+  }
   .tn-fight-short {
     font-size: 12px;
   }

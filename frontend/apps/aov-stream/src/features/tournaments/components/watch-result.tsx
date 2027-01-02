@@ -3,7 +3,7 @@ import type { GameSide } from "@aov/community-contracts"
 import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
-import { arcanaStones, lineupRecord } from "../../../lib/build-view"
+import { seatParts, type SeatParts } from "../../../lib/build-view"
 import { draftTurns } from "../../../lib/series-model"
 import { LANES, present } from "../../../lib/tournament-model"
 import { countsAt, teamsDown } from "../../../lib/watch-place"
@@ -12,7 +12,7 @@ import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
 import { seatKey } from "../../../lib/shared-moment"
-import { WatchSeat, type SeatParts } from "./watch-seat"
+import { WatchSeat } from "./watch-seat"
 import { WatchVersus } from "./watch-versus"
 import "./watch-result.css"
 
@@ -185,12 +185,7 @@ export function ResultBoard({
     return all.kinds.length ? all : null
   }, [chapter])
   const turns = useMemo(() => draftTurns(game), [game])
-  const parts = useMemo(() => {
-    const record = lineupRecord(game)
-    const seats = game.content.sides.flatMap((side) => side.participants)
-    const arcana = seats.some((seat) => arcanaStones(seat, game.catalog).length > 0)
-    return { kit: record.spells + record.enchantments > 0 || arcana, arcana, items: record.items > 0 }
-  }, [game])
+  const parts = useMemo(() => seatParts(game), [game])
   const order = teamsDown(chapter)
   const team = (key: WatchTeam, mirrored: boolean) => (
     <section className="tn-room-team" data-mirrored={mirrored || undefined} aria-label={shortName(match, key)}>
@@ -203,7 +198,9 @@ export function ResultBoard({
     <div className="tn-room-board">
       {team(order[0], false)}
       {team(order[1], true)}
-      {counts && <WatchVersus match={match} counts={counts} order={order} />}
+      {counts && (
+        <WatchVersus names={{ A: shortName(match, "A"), B: shortName(match, "B") }} counts={counts} order={order} />
+      )}
     </div>
   )
 }
