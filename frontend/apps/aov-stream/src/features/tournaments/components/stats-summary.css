@@ -63,20 +63,30 @@ button.tn-totals-tile:hover {
 button.tn-totals-tile:hover .tn-totals-go {
   color: var(--hub-text);
 }
-/* A wide window holds every tile on one line; four or five tiles share it. */
+/* On more than one line, an odd number of tiles leaves no hole: the first, the number of games, takes two places. */
+.tn-totals[data-odd] > li:first-child {
+  grid-column: span 2;
+}
+.tn-totals:is([data-count="4"], [data-count="7"]) {
+  --totals-columns: 4;
+}
+/* A wide window holds every tile on one line. */
 @media (min-width: 1100px) {
+  .tn-totals[data-odd] > li:first-child {
+    grid-column: auto;
+  }
+  .tn-totals[data-count="7"] {
+    --totals-columns: 7;
+  }
   .tn-totals[data-count="6"] {
     --totals-columns: 6;
   }
   .tn-totals[data-count="5"] {
     --totals-columns: 5;
   }
-  .tn-totals[data-count="4"] {
-    --totals-columns: 4;
-  }
 }
 @media (max-width: 899.98px) {
-  .tn-totals {
+  .tn-totals[data-count] {
     --totals-columns: 2;
     gap: 6px;
   }

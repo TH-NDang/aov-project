@@ -49,8 +49,6 @@ export function StageRounds({
       id={title ? undefined : stageAnchor(stage.code)}
       tabIndex={title ? undefined : -1}
       className="tn-stage-rounds"
-      data-toc={title ? text("Lịch theo vòng", "Matches by round") : undefined}
-      data-toc-level="2"
     >
       <ScheduleRounds
         parts={parts}

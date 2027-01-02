@@ -172,7 +172,7 @@ export function TodayMatches({
   const { undecided, rest } = unpairedOnDay(day.items, "stage")
   return (
     <>
-      <section className="tn-today" aria-labelledby="tn-today-title" data-toc={heading}>
+      <section className="tn-today" aria-labelledby="tn-today-title">
         <div className="tn-heading">
           {/* The day changes in place on a press; a screen reader hears which one it became. */}
           <h2 id="tn-today-title" aria-live="polite">

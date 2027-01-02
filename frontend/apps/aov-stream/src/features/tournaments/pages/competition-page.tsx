@@ -32,7 +32,6 @@ import { SeasonSwitch } from "../components/season-switch"
 import { EventPartRow, useEventParts } from "../components/event-parts"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
-import { SectionNav } from "../components/section-nav"
 import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
 import { competitionMeta } from "../../../lib/seo/page-meta"
@@ -193,7 +192,6 @@ export function PublicCompetitionPage() {
   const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLDivElement>(null)
-  const page = useRef<HTMLDivElement>(null)
   useTabsAhead(requested, !!query.data, !!statistics.data?.games)
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(!query.data)
@@ -241,7 +239,7 @@ export function PublicCompetitionPage() {
       <StreamHead {...competitionMeta(view, text)} />
       <MatchGlances>
         <NameGlances view={view}>
-          <div ref={page} className="cp-container tn-comp" data-arrived={arrived || undefined}>
+          <div className="cp-container tn-comp" data-arrived={arrived || undefined}>
             <CompetitionHead
               view={view}
               head={head}
@@ -312,8 +310,6 @@ export function PublicCompetitionPage() {
             <Activity mode={tab === "teams" ? "visible" : "hidden"}>
               <TeamsPane view={view} />
             </Activity>
-            {/* Drawn again for each tab, whose parts it lists; the hidden tabs' parts are not drawn. */}
-            <SectionNav key={tab} root={page} />
           </div>
         </NameGlances>
       </MatchGlances>
