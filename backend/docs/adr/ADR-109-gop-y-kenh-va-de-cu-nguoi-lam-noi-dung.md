@@ -17,8 +17,11 @@ liệu) và góp ý nội dung Wiki (ở dịch vụ khác, không gắn với p
 1. **Một bảng `channel_suggestion` cho cả hai việc.** Có `page_id` là góp ý kênh cho một page; không có thì là đề cử, kèm tên, loại
    người (`CREATOR`, `PLAYER`) và khu vực. Cả hai đều xoay quanh một kênh YouTube, chờ cùng một người duyệt và trả lời cùng một kiểu.
 2. **Chỉ nhận link kênh, đọc bằng `ChannelAddress` như mọi chỗ khác.** Link video, trang mạng xã hội khác bị từ chối ngay trong biểu
-   mẫu. Khóa của kênh (`HANDLE:...`, `ID:...`) giúp nhận ra cùng một kênh dù viết khác nhau.
-3. **Kênh đã có thì nói ngay là ở đâu.** `CHANNEL_SUGGESTION_LISTED` trả mã, tên và loại của page đang có kênh, biểu mẫu dẫn tới đó.
+   mẫu.
+3. **Kiểm tra kênh ngay khi dán link, trước khi gửi.** `GET /me/channel-check` so link với các page rồi hỏi YouTube: kênh đã có thì nói
+   ở trang nào, chưa có thì hiện hình, tên và số người đăng ký để người gửi thấy đúng kênh, không tồn tại thì nói ngay. Lúc gửi, máy chủ
+   kiểm tra lại. Một kênh được nhận ra bằng link đã viết, @tên và mã kênh (`KnownChannel`), nên trang ghi link kiểu nào cũng nhận ra;
+   khóa lưu lại là mã kênh, thứ không đổi khi kênh đổi tên. Không hỏi được YouTube thì vẫn gửi được và người duyệt kiểm tra sau.
 4. **Phải đăng nhập; mỗi tài khoản có tối đa 10 góp ý đang chờ**, và không gửi hai lần cùng một kênh cho cùng một page. Người gửi
    thấy góp ý của mình trong tài khoản và nhận thông báo khi có trả lời.
 5. **Người duyệt thấy kênh trước khi trả lời.** Admin đọc kênh từ YouTube lúc mở: tên, số người đăng ký, các video mới nhất với ngày
@@ -41,9 +44,12 @@ liệu) và góp ý nội dung Wiki (ở dịch vụ khác, không gắn với p
 - Người duyệt vẫn phải tự xem có đúng là kênh của người đó.
 - Page do đề cử tạo ra chỉ có tên, khu vực và kênh; phần còn lại bổ sung sau trong Admin.
 - Mở một góp ý tốn một lần đọc kênh (khoảng 3 đơn vị YouTube), dùng chung bản đã giữ nếu có.
+- Người đã đăng nhập hỏi được YouTube về kênh bất kỳ, khác với ADR-034. Mỗi lần tra tốn một đơn vị, kết quả giữ một ngày, và mỗi tài
+  khoản tra tối đa 60 link một ngày.
+- Trang ghi link kiểu cũ `/c/tên` chỉ được nhận ra khi người gửi viết đúng link ấy. Trong 129 link kênh hiện có chỉ có một link như vậy.
 
 ## Kiểm chứng
 
-- `ChannelLinksTest`, `ChannelSuggestionApiIntegrationTest`; phía Stream `channel-links.test.ts`, `notification-text.test.ts`; phía
-  Admin `community-inbox-model.test.ts`.
+- `ChannelLinksTest`, `KnownChannelTest`, `ChannelSuggestionApiIntegrationTest`; phía Stream `channel-check.test.ts`,
+  `channel-links.test.ts`, `notification-text.test.ts`; phía Admin `community-inbox-model.test.ts`.
 - Biểu mẫu, tài khoản và màn hình duyệt chạy với dữ liệu mẫu trên máy tính và điện thoại.
