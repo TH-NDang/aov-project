@@ -99,6 +99,10 @@ class MachineBuildIntegrationTest {
         assertThat(builds(detail)).hasSize(3).allSatisfy(build -> assertThat(build).containsEntry("status", "WAITING")
                 .containsEntry("note", null).containsEntry("items", items(1, 2, 3, 4, 5, 6)));
         var made = (Map<String, Object>) build(detail, "erin", "MAGICAL").get("made");
+        assertThat(made).containsEntry("kit", Map.of("basicShare", 40, "ranged", true, "healthScales", false));
+        assertThat((List<Map<String, Object>>) detail.get("items")).first().satisfies(note -> assertThat(note)
+                .containsEntry("itemId", id("item-1")).containsEntry("fresh", true).containsEntry("part", null)
+                .containsEntry("suits", "BASIC_ATTACKS").containsEntry("use", Map.of("vi-VN", "Does item-1")));
         assertThat(made).containsEntry("like", List.of(id("krixi"))).containsEntry("previous",
                 items(1, 2, 3, 4, 5, 8));
         var pick = ((List<Map<String, Object>>) made.get("picks")).getFirst();
@@ -128,6 +132,10 @@ class MachineBuildIntegrationTest {
         var twice = run("twice", ON_TEST);
         pick(twice, 0, 2).put("item", "item-1");
         assertThat(code(send(post(ADMIN), twice, 422, writer()))).isEqualTo("BUILD_INVALID");
+
+        var describedTwice = run("described-twice", ON_TEST);
+        ((List<Map<String, Object>>) describedTwice.get("items")).set(1, note("item-1", false));
+        assertThat(code(send(post(ADMIN), describedTwice, 422, writer()))).isEqualTo("BUILD_INVALID");
 
         var sameWay = run("same-way", ON_TEST);
         ((List<Map<String, Object>>) sameWay.get("builds")).get(1).put("damageKind", "MAGICAL");
@@ -234,9 +242,14 @@ class MachineBuildIntegrationTest {
         run.put("patchCode", patchCode);
         run.put("method", "habit-and-numbers-1");
         run.put("madeAt", "2027-01-02T03:00:00Z");
+        run.put("items", new ArrayList<>(List.of(note("item-1", true), note("item-7", false))));
         run.put("builds", new ArrayList<>(List.of(made("erin", "MAGICAL", 9), made("erin", "PHYSICAL", 2),
                 made("krixi", "MAGICAL", 11))));
         return run;
+    }
+
+    private static Map<String, Object> note(String item, boolean fresh) {
+        return Map.of("item", item, "fresh", fresh, "suits", "BASIC_ATTACKS", "use", Map.of("vi-VN", "Does " + item));
     }
 
     private static Map<String, Object> made(String hero, String damageKind, int ownBuilds) {
@@ -259,6 +272,7 @@ class MachineBuildIntegrationTest {
         build.put("hero", hero);
         build.put("damageKind", damageKind);
         build.put("place", "LANE");
+        build.put("kit", Map.of("basicShare", 40, "ranged", true, "healthScales", false));
         build.put("ownBuilds", ownBuilds);
         build.put("like", List.of("krixi"));
         build.put("previous", List.of("item-1", "item-2", "item-3", "item-4", "item-5", "item-8"));

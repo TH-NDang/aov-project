@@ -8,6 +8,7 @@ import com.wikiaov.build.internal.machine.application.MachineBuildCommands.Impor
 import com.wikiaov.build.internal.machine.application.MachineBuildCommands.ImportedBuild;
 import com.wikiaov.build.internal.machine.domain.BuildPlace;
 import com.wikiaov.build.internal.machine.domain.DamageKind;
+import com.wikiaov.build.internal.machine.domain.ItemNote;
 import com.wikiaov.build.internal.machine.domain.MadeBuild;
 import com.wikiaov.platform.ApiException;
 import java.util.HashMap;
@@ -20,7 +21,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Turns an imported run into builds named by identifier; an unknown code or an item used twice rejects all of it. */
+/** Turns an imported run into one named by identifier; an unknown code or an item used twice rejects all of it. */
 @Component
 class MachineRunReader {
     private final BuildReferences references;
@@ -38,7 +39,14 @@ class MachineRunReader {
     ) {
     }
 
-    List<ReadBuild> read(ImportRun request) {
+    /** The whole run, ready to be stored. */
+    record ReadRun(
+            List<ItemNote> items,
+            List<ReadBuild> builds
+    ) {
+    }
+
+    ReadRun read(ImportRun request) {
         var codes = resolve(request);
 
         record Way(
@@ -57,12 +65,21 @@ class MachineRunReader {
             }
         }
 
-        return request.builds().stream().map(build -> new ReadBuild(codes.hero(build.hero()), build.damageKind(),
-                build.place(), made(build, codes))).toList();
+        if (request.items().stream().map(item -> codes.item(item.item())).distinct().count() < request.items().size()) {
+            throw invalid("An item is described twice.");
+        }
+
+        return new ReadRun(
+                request.items().stream().map(item -> new ItemNote(codes.item(item.item()), item.fresh(), item.part(),
+                        item.suits(), item.guards(), item.use())).toList(),
+                request.builds().stream().map(build -> new ReadBuild(codes.hero(build.hero()), build.damageKind(),
+                        build.place(), made(build, codes))).toList());
     }
 
     private static MadeBuild made(ImportedBuild build, Codes codes) {
-        return new MadeBuild(build.ownBuilds(), build.like().stream().map(codes::hero).toList(),
+        var kit = build.kit();
+        return new MadeBuild(new MadeBuild.Kit(kit.basicShare(), kit.ranged(), kit.healthScales()),
+                build.ownBuilds(), build.like().stream().map(codes::hero).toList(),
                 build.previous().stream().map(codes::item).toList(),
                 build.picks().stream().map(pick -> new MadeBuild.Pick(codes.item(pick.item()), pick.fresh(),
                         pick.ownCount(), pick.ownTotal(),
@@ -81,6 +98,7 @@ class MachineRunReader {
 
     private Codes resolve(ImportRun request) {
         Set<String> heroes = new TreeSet<>(), items = new TreeSet<>();
+        request.items().forEach(item -> items.add(item.item()));
         for (var build : request.builds()) {
             heroes.add(build.hero());
             heroes.addAll(build.like());

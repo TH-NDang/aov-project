@@ -2,6 +2,7 @@ package com.wikiaov.build.internal.machine.application;
 
 import com.wikiaov.build.internal.machine.domain.BuildPlace;
 import com.wikiaov.build.internal.machine.domain.DamageKind;
+import com.wikiaov.build.internal.machine.domain.ItemNote;
 import com.wikiaov.build.internal.machine.domain.MadeBuild;
 import com.wikiaov.build.internal.machine.domain.ReviewStatus;
 import java.time.Instant;
@@ -31,6 +32,7 @@ public final class MachineBuildViews {
 
     public record RunDetail(
             Run run,
+            List<ItemNote> items,
             List<Build> builds
     ) {
     }
@@ -58,11 +60,12 @@ public final class MachineBuildViews {
     ) {
     }
 
-    /** The approved builds of a hero for the version being read; without any, {@code run} is null. */
+    /** The approved builds of a hero for the version being read, and the items they name; without any, no run. */
     public record HeroMachineBuilds(
             UUID heroId,
             String heroCode,
             @Nullable PublicRun run,
+            List<ItemNote> items,
             List<PublicBuild> builds
     ) {
     }

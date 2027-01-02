@@ -2,6 +2,7 @@ package com.wikiaov.build.internal.machine.domain;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -9,6 +10,7 @@ import org.jspecify.annotations.Nullable;
  * and identifiers, never sentences, so each front end words them in the reader's language. Percentages are whole
  * numbers; {@code damage} and {@code toughness} tell how a ten-second fight changes.
  *
+ * @param kit       what of the kit the reasons lean on
  * @param ownBuilds how many real builds of this hero, played this way, were read
  * @param like      the heroes with the most similar kit, whose builds were read as well
  * @param previous  the build of the version before, worked out the same way; empty for a hero that had none
@@ -17,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  * @param swaps     what to change against one kind of enemy team
  */
 public record MadeBuild(
+        Kit kit,
         int ownBuilds,
         List<UUID> like,
         List<UUID> previous,
@@ -30,6 +33,28 @@ public record MadeBuild(
         picks = List.copyOf(picks);
         tries = List.copyOf(tries);
         swaps = List.copyOf(swaps);
+    }
+
+    /** Every item its reasons name. */
+    public Stream<UUID> namedItems() {
+        return Stream.of(previous.stream(),
+                picks.stream().flatMap(pick -> Stream.concat(Stream.of(pick.itemId()),
+                        pick.next().stream().map(Runner::itemId))),
+                tries.stream().flatMap(trial -> Stream.of(trial.itemId(), trial.replaces())),
+                swaps.stream().flatMap(swap -> Stream.of(swap.out(), swap.in()))).flatMap(ids -> ids);
+    }
+
+    /**
+     * How the hero fights with this build.
+     *
+     * @param basicShare   the percent of their damage that comes from basic attacks
+     * @param healthScales whether more health of their own makes their abilities hit harder
+     */
+    public record Kit(
+            int basicShare,
+            boolean ranged,
+            boolean healthScales
+    ) {
     }
 
     /**

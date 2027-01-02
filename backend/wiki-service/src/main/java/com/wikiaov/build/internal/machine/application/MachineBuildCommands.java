@@ -2,6 +2,7 @@ package com.wikiaov.build.internal.machine.application;
 
 import com.wikiaov.build.internal.machine.domain.BuildPlace;
 import com.wikiaov.build.internal.machine.domain.DamageKind;
+import com.wikiaov.build.internal.machine.domain.ItemNote;
 import com.wikiaov.build.internal.machine.domain.Opponent;
 import com.wikiaov.build.internal.machine.domain.ReviewStatus;
 import com.wikiaov.platform.CatalogCodes;
@@ -16,6 +17,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -30,7 +32,19 @@ public final class MachineBuildCommands {
             @NotBlank @Size(max = 64) @Pattern(regexp = CatalogCodes.PATTERN) String method,
             @NotNull Instant madeAt,
             @Size(max = 2000) @Nullable String note,
+            @NotNull @Size(max = 300) List<@Valid @NotNull ImportedItem> items,
             @NotNull @Size(min = 1, max = 600) List<@Valid @NotNull ImportedBuild> builds
+    ) {
+    }
+
+    /** What the run knows of an item; {@code use} is a sentence for each locale it is written in. */
+    public record ImportedItem(
+            @NotBlank @Size(max = 120) String item,
+            boolean fresh,
+            ItemNote.@Nullable Part part,
+            ItemNote.@Nullable Suits suits,
+            ItemNote.@Nullable Guards guards,
+            @NotNull @Size(min = 1, max = 10) Map<@Pattern(regexp = "[a-z]{2}-[A-Z]{2}") String, @NotBlank @Size(max = 300) String> use
     ) {
     }
 
@@ -38,12 +52,20 @@ public final class MachineBuildCommands {
             @NotBlank @Size(max = 64) String hero,
             @NotNull DamageKind damageKind,
             @NotNull BuildPlace place,
+            @Valid @NotNull ImportedKit kit,
             @PositiveOrZero int ownBuilds,
             @NotNull @Size(max = 10) List<@NotBlank @Size(max = 64) String> like,
             @NotNull @Size(max = 6) List<@NotBlank @Size(max = 120) String> previous,
             @NotNull @Size(min = 6, max = 6) List<@Valid @NotNull ImportedPick> picks,
             @NotNull @Size(max = 10) List<@Valid @NotNull ImportedTrial> tries,
             @NotNull @Size(max = 10) List<@Valid @NotNull ImportedSwap> swaps
+    ) {
+    }
+
+    public record ImportedKit(
+            @Min(0) @Max(100) int basicShare,
+            boolean ranged,
+            boolean healthScales
     ) {
     }
 

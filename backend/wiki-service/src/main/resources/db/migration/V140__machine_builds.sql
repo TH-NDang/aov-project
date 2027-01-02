@@ -8,6 +8,8 @@ CREATE TABLE build.machine_run (
     method VARCHAR(64) NOT NULL CHECK (method ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
     made_at TIMESTAMP WITH TIME ZONE NOT NULL,
     note VARCHAR(2000),
+    -- What the items its builds name do at that version, told once for all of them.
+    items JSONB NOT NULL CHECK (jsonb_typeof(items) = 'array'),
     version BIGINT NOT NULL CHECK (version >= 0),
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     created_by_issuer VARCHAR(255) NOT NULL,

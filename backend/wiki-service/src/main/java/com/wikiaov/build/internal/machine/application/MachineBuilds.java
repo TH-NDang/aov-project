@@ -95,17 +95,17 @@ public class MachineBuilds {
         var actor = actors.require();
         var now = clock.instant();
         var run = MachineRun.imported(request.code(), patchVariantId, request.method(), request.madeAt(),
-                blankToNull(request.note()), actor.issuer(), actor.subject(), now);
+                blankToNull(request.note()), read.items(), actor.issuer(), actor.subject(), now);
         try {
             runs.saveAndFlush(run);
         } catch (DataIntegrityViolationException exception) {
             throw runExists(request.code());
         }
-        builds.saveAllAndFlush(read.stream().map(build -> MachineBuild.waiting(run.getId(), build.heroId(),
+        builds.saveAllAndFlush(read.builds().stream().map(build -> MachineBuild.waiting(run.getId(), build.heroId(),
                 build.damageKind(), build.place(), build.made(), now)).toList());
 
         audit.record(new AuditEntry(actor, "MACHINE_BUILDS_IMPORTED", AGGREGATE, run.getId(), null, null,
-                run.getVersion(), null, Map.of("code", run.getCode(), "builds", read.size())));
+                run.getVersion(), null, Map.of("code", run.getCode(), "builds", read.builds().size())));
         return detailOf(run);
     }
 
@@ -206,7 +206,7 @@ public class MachineBuilds {
         var counts = new EnumMap<ReviewStatus, Long>(rows.stream().collect(
                 Collectors.groupingBy(MachineBuild::getStatus, Collectors.counting())));
 
-        return new MachineBuildViews.RunDetail(view(run, counts),
+        return new MachineBuildViews.RunDetail(view(run, counts), run.getItems(),
                 rows.stream().map(build -> view(build, heroes)).toList());
     }
 

@@ -3,6 +3,7 @@ package com.wikiaov.build.internal.machine.application;
 import com.wikiaov.build.BuildReferenceKind;
 import com.wikiaov.build.internal.application.BuildErrorCode;
 import com.wikiaov.build.internal.application.BuildReferences;
+import com.wikiaov.build.internal.machine.domain.ItemNote;
 import com.wikiaov.build.internal.machine.domain.ReviewStatus;
 import com.wikiaov.build.internal.machine.persistence.MachineBuildRepository;
 import com.wikiaov.build.internal.machine.persistence.MachineRunRepository;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +69,7 @@ public class PublicMachineBuilds {
                 .map(run -> new MachineBuildViews.HeroMachineBuilds(hero.id(), hero.code(),
                         new MachineBuildViews.PublicRun(run.run().getPatchVariantId(),
                                 contexts.patchCode(run.run().getPatchVariantId()), run.run().getMadeAt()),
+                        named(run.run(), approved.get(run.run().getId())),
                         approved.get(run.run().getId()).stream()
                                 .sorted(Comparator.comparing((MachineBuild build) -> build.getMade().ownBuilds())
                                         .reversed().thenComparing(MachineBuild::getDamageKind)
@@ -74,7 +77,15 @@ public class PublicMachineBuilds {
                                 .map(build -> new MachineBuildViews.PublicBuild(build.getDamageKind(), build.getPlace(),
                                         build.getItems(), build.getMade()))
                                 .toList()))
-                .orElseGet(() -> new MachineBuildViews.HeroMachineBuilds(hero.id(), hero.code(), null, List.of()));
+                .orElseGet(() -> new MachineBuildViews.HeroMachineBuilds(hero.id(), hero.code(), null, List.of(),
+                        List.of()));
+    }
+
+    /** What the run says of the items these builds name, and nothing of the rest. */
+    private static List<ItemNote> named(MachineRun run, List<MachineBuild> shown) {
+        var ids = shown.stream().flatMap(build -> Stream.concat(build.getItems().stream(),
+                build.getMade().namedItems())).collect(Collectors.toSet());
+        return run.getItems().stream().filter(item -> ids.contains(item.itemId())).toList();
     }
 
     /** A run with where its version stands in the ruleset. */
