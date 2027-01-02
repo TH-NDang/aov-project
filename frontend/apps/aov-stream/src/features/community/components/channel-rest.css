@@ -25,6 +25,10 @@
   margin: 0;
   gap: 2px;
 }
+.chr-action {
+  display: grid;
+  margin-left: auto;
+}
 .chr-note strong {
   color: var(--hub-text);
   font-size: 15px;
@@ -43,9 +47,17 @@
   --sl-card: 224px;
 }
 @media (max-width: 899.98px) {
+  /* The words keep the width; the button stands under them. */
   .chr-note {
+    flex-wrap: wrap;
     gap: 12px;
     padding: 12px 14px;
+  }
+  .chr-note > p {
+    flex: 1 1 0;
+  }
+  .chr-note:not([data-short]) > .chr-action {
+    width: 100%;
   }
   .chr-cards {
     --sl-card: min(52vw, 220px);

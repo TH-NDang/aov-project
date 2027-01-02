@@ -99,7 +99,7 @@ export function ProfileChannel({
           <StreamIcon name="arrow" size={15} />
         </button>
       </div>
-      {rest && <ChannelRestNote activity={rest} />}
+      {rest && <ChannelRestNote profile={profile} activity={rest} />}
       {stopped && shown.length > 0 && <h3 className="pf-yt-name">{text("Được xem nhiều nhất", "Most watched")}</h3>}
       {pending ? (
         <div className="pf-yt-ghost" role="status" aria-label={text("Đang tải video", "Loading videos")}>

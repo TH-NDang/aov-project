@@ -6,6 +6,7 @@ import { foldSearchText } from "@aov/ui/lib/search-text"
 import { HeadingHelp } from "../../../components/heading-help"
 import { PageBar } from "../../../components/page-bar"
 import { PlaceTitle } from "../../../components/place-trail"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamHead } from "../../../components/stream-head"
 import { channelsMeta } from "../../../lib/seo/page-meta"
 import { StreamShell } from "../../../components/stream-shell"
@@ -17,6 +18,7 @@ import { PAGE_SCOPES, pageListQuery, PLAYER_CHANNELS, type PageScope } from "../
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useNow } from "../../../lib/use-now"
 import { ChannelCard } from "../components/channel-card"
+import { SuggestChannelButton } from "../components/channel-suggest"
 import { EmptyChannels, RestingChannels } from "../components/resting-channels"
 import { useCreators, type Creator } from "../components/use-creators"
 import { CHANNEL_ORDERS, channelList, creatorName, type ChannelOrder, type ListedChannel } from "../model/creator-model"
@@ -101,11 +103,28 @@ export function ChannelsPage() {
     <div className="nc-choices">
       <Sides value={side} onChange={(next) => set("of", next ?? "")} />
       <Orders value={order} onChange={(next) => set("sort", next === CHANNEL_ORDERS[0] ? "" : next)} />
+      {!compact && (
+        <SuggestChannelButton className="cp-button nc-nominate">
+          <StreamIcon name="plus" size={15} />
+          {text("Đề cử kênh", "Nominate a channel")}
+        </SuggestChannelButton>
+      )}
     </div>
   )
   return (
     <StreamShell
-      bar={compact && <PageBar title={text(...CHANNELS_NAME)} />}
+      bar={
+        compact && (
+          <PageBar
+            title={text(...CHANNELS_NAME)}
+            menu={
+              <SuggestChannelButton className="hub-icon-button" label={text("Đề cử kênh", "Nominate a channel")}>
+                <StreamIcon name="plus" size={20} />
+              </SuggestChannelButton>
+            }
+          />
+        )
+      }
       search={{
         value: name,
         onChange: (value) => set("name", value),
@@ -145,6 +164,9 @@ export function ChannelsPage() {
         ) : !following.length && !others.length && !resting.length && !quiet.length ? (
           <div className="hub-state">
             <h2>{text("Không có kênh nào tên như vậy", "No channel has such a name")}</h2>
+            <SuggestChannelButton name={name} className="cp-button cp-primary">
+              {text("Đề cử kênh này", "Nominate this channel")}
+            </SuggestChannelButton>
             <button type="button" className="cp-button" onClick={() => set("name", "")}>
               {text("Xem tất cả kênh", "See all channels")}
             </button>
@@ -159,6 +181,10 @@ export function ChannelsPage() {
             />
             <RestingChannels channels={resting} />
             <EmptyChannels creators={quiet} />
+            <div className="nc-missing">
+              <p>{text("Thiếu kênh bạn hay xem?", "Is a channel you watch missing?")}</p>
+              <SuggestChannelButton>{text("Đề cử kênh", "Nominate a channel")}</SuggestChannelButton>
+            </div>
           </>
         )}
       </div>

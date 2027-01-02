@@ -9,6 +9,7 @@ import { feedPicksQuery } from "../../../lib/feed-queries"
 import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { useNow } from "../../../lib/use-now"
 import { silence, type ChannelActivity } from "../model/channel-activity"
+import { SuggestChannelButton } from "./channel-suggest"
 import { SlidePart } from "./slide-part"
 import { VideoCard } from "./video-card"
 import "./channel-rest.css"
@@ -27,8 +28,17 @@ export function useSilence() {
   }
 }
 
-/** Says that a channel rests: since when it is silent, or that it makes videos about another game now. */
-export function ChannelRestNote({ activity: { state, since, otherGame } }: { activity: ChannelActivity }) {
+/**
+ * Says that a channel rests: since when it is silent, or that it makes videos about another game now. A reader who knows
+ * where its owner is now can tell.
+ */
+export function ChannelRestNote({
+  profile,
+  activity: { state, since, otherGame },
+}: {
+  profile: CommunityProfile
+  activity: ChannelActivity
+}) {
   const { text, languageTag } = useStreamLocale()
   const silent = useSilence()
   const day = since && (
@@ -56,6 +66,27 @@ export function ChannelRestNote({ activity: { state, since, otherGame } }: { act
           </span>
         )}
       </p>
+      <div className="chr-action">
+        <SuggestChannelButton profile={profile}>{text("Họ có kênh khác?", "Another channel?")}</SuggestChannelButton>
+      </div>
+    </div>
+  )
+}
+
+/** In place of the videos of a player or a creator whose page has no channel: the way to tell one. */
+export function MissingChannel({ profile }: { profile: CommunityProfile }) {
+  const { text } = useStreamLocale()
+  return (
+    <div className="chr-note" data-short="">
+      <span className="chr-moon">
+        <StreamIcon name="play" size={18} />
+      </span>
+      <p>
+        <strong>{text("Trang chưa có kênh YouTube", "No YouTube channel on this page yet")}</strong>
+      </p>
+      <div className="chr-action">
+        <SuggestChannelButton profile={profile}>{text("Góp ý kênh", "Suggest one")}</SuggestChannelButton>
+      </div>
     </div>
   )
 }

@@ -76,7 +76,7 @@ import "../components/community-profile.css"
 import { officialOf } from "../../../lib/official"
 import { CHANNELS_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
-import { useSilence } from "../components/channel-rest"
+import { MissingChannel, useSilence } from "../components/channel-rest"
 import { restOf } from "../model/channel-activity"
 import { compactCount } from "../model/channel-model"
 
@@ -279,6 +279,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     queryFn: () => communityApi.pagePostCount(profile.id),
   })
   const youtube = useProfileChannel(profile)
+  const showsChannel = profile.kind === "PLAYER" || !!content.personRoles?.includes("CREATOR")
   const channel = useChannelPage(profile, youtube)
   const writer = ["OWNER", "EDITOR"].includes(viewer.data?.role || "")
   // Posts get a tab once the page's own people speak on it: a claimed page with posts, or its writers before the first.
@@ -483,15 +484,15 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             channel={
               channel ? (
                 <ChannelOverview profile={profile} page={channel} open={openTab} />
+              ) : youtube.link ? (
+                <ProfileChannel
+                  profile={profile}
+                  link={youtube.link}
+                  channel={youtube.channel}
+                  pending={youtube.pending}
+                />
               ) : (
-                youtube.link && (
-                  <ProfileChannel
-                    profile={profile}
-                    link={youtube.link}
-                    channel={youtube.channel}
-                    pending={youtube.pending}
-                  />
-                )
+                showsChannel && <MissingChannel profile={profile} />
               )
             }
             posts={speaks ? (posts.data?.totalElements ?? 0) : 0}

@@ -16,6 +16,20 @@
   align-items: center;
   gap: 8px;
 }
+.nc-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hub-border);
+}
+.nc-missing > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+}
 .nc-part {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

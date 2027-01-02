@@ -80,7 +80,7 @@ export function ChannelOverview({
   )
   return (
     <>
-      {rest && <ChannelRestNote activity={rest} />}
+      {rest && <ChannelRestNote profile={profile} activity={rest} />}
       {live.map((video) => (
         <LiveSpotlight key={video.id} video={video} by={false} />
       ))}

@@ -17,6 +17,7 @@ import type {
   LiveNow,
   MemberSettings,
   OfficialChannel,
+  ChannelSuggestion,
   PageClaim,
   PageManager,
   PageSlice,
@@ -31,6 +32,7 @@ import type {
   YouTubePageChannels,
   YouTubeUploadForm,
   YouTubeVideoPage,
+  SuggestedPerson,
 } from "@aov/community-contracts"
 import {
   competitionPagePlayerNames,
@@ -172,6 +174,7 @@ export const communityApi = {
 
   managedPages: () => communityRequest<CommunityProfile[]>("/me/pages"),
   claims: () => communityRequest<PageClaim[]>("/me/claims"),
+  channelSuggestions: () => communityRequest<ChannelSuggestion[]>("/me/channel-suggestions"),
   managedPage: (pageId: string) => communityRequest<CommunityProfile>(`/me/pages/${pageId}/profile`),
   viewer: (pageId: string) => communityRequest<PageViewer>(`/me/pages/${pageId}`),
   savePresentation: (pageId: string, body: { version: number; content: unknown }) =>
@@ -224,6 +227,17 @@ export const communityApi = {
   /** A claim of a page, or a correction suggested for it. */
   sendPageRequest: (pageId: string, kind: "claims" | "reports", body: { evidence: string } | { reason: string }) =>
     communityRequest(`/me/pages/${pageId}/${kind}`, { body }),
+  /** Another YouTube channel for a page. */
+  suggestChannel: (pageId: string, body: { url: string; note: string | null }) =>
+    communityRequest<ChannelSuggestion>(`/me/pages/${pageId}/channel-suggestions`, { body }),
+  /** A creator or player the site has no page of, with their channel. */
+  nominateChannel: (body: {
+    name: string
+    person: SuggestedPerson
+    country: string | null
+    url: string
+    note: string | null
+  }) => communityRequest<ChannelSuggestion>("/me/channel-nominations", { body }),
   startLive: (pageId: string, body: { url: string; title: string }) =>
     communityRequest(`/me/pages/${pageId}/live`, { method: "PUT", body }),
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),

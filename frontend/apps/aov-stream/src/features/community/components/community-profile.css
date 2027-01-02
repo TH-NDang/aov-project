@@ -520,7 +520,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: var(--cp-actions-gap, 16px);
 }
 .cp-profile-request-success {
   display: grid;
