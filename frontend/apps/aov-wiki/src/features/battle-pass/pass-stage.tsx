@@ -102,7 +102,7 @@ export function PassStage({
           </h3>
           <PassRail className="wiki-pass-video-row">
             {rest.map(({ video, kind }) => (
-              <li key={video.id}>
+              <li key={video.id} className="wiki-ov-cell">
                 <OfficialVideoCard
                   video={video}
                   faces={facesOf(faces, video.heroIds)}

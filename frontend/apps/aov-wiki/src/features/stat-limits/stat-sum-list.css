@@ -1,0 +1,22 @@
+/* How stats add up: the question on the left, its answer beside it, a thin line between two. */
+.wiki-limit-sums {
+  display: grid;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-limit-sums > li {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 8px 24px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 16px 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 24px);
+}
+.wiki-limit-sums h3 {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+@media (max-width: 899.98px) {
+  .wiki-limit-sums > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

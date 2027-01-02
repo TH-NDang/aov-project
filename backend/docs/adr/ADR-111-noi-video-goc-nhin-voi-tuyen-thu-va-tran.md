@@ -37,9 +37,12 @@ lần. Các ván đã ghi thì cho biết ai chơi tướng nào ở ván nào, 
   của kênh.
 - **Cùng tuyển thủ, cùng trận ở nhiều kênh là một thẻ.** Danh sách lấy bản của kênh nói tiếng người đọc, không có thì theo
   thứ tự kênh của thư viện; các bản kia nằm trong `versions` và người xem chọn kênh ngay dưới trình phát.
-- **Tên thẻ lấy từ dữ liệu của trang**, theo ngôn ngữ người đọc: "Góc nhìn KHOA: SGP gặp FW". Tiêu đề gốc của kênh nằm
-  dưới tên đó. Video chưa rõ tuyển thủ giữ tiêu đề gốc, hoặc ghi "Góc nhìn tuyển thủ" nếu kênh nói tiếng khác.
+- **Tên thẻ lấy từ dữ liệu của trang**, theo ngôn ngữ người đọc: "Góc nhìn KHOA: SGP gặp FW". Tiêu đề gốc của kênh hiện
+  khi mở video, và ở Stream khi trỏ vào tên. Video chưa rõ tuyển thủ giữ tiêu đề gốc, hoặc ghi "Góc nhìn tuyển thủ" nếu kênh nói tiếng khác.
 - **Một loại riêng** `PLAYER_VIEW` trong thư viện thay cho Highlight và Hướng dẫn, trừ video biên tập viên đã chọn loại.
+- **Mọi thẻ cùng một khuôn.** Tướng đã chơi luôn ở góc trái dưới của ảnh, độ dài ở góc phải. Dưới ảnh, Stream có đúng ba
+  dòng, mỗi dòng cắt vừa chỗ: tên, giải hoặc ván, rồi thời gian viết như lời nói ("3 tuần trước") và bản của kênh khác.
+  Trên Wiki các tên trong một hàng cao bằng tên dài nhất, nên dòng dưới tên luôn thẳng nhau.
 - **Hiện ở ba nơi:** trang tướng và mục Video của Wiki, trang tuyển thủ và trang trận của Stream.
 
 Đọc thử 463 video thật bằng đúng các quy tắc này, với 2.157 trận đã ghi:

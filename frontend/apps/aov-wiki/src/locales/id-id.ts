@@ -3158,4 +3158,118 @@ export const phrases: Phrases = {
     "Siapa meng-counter siapa di Arena of Valor: counter, hero yang dikalahkan, dan item counter tiap hero, dengan tier list T0 sampai T4 dari turnamen, ranked, dan pemain pro.",
   "Who counters {0}, whom {1} counters, and what to build against {2}.":
     "Siapa yang meng-counter {0}, siapa yang di-counter {1}, dan item apa untuk melawan {2}.",
+  "How far does attack speed go, and what is lost past it?":
+    "Sampai berapa Attack Speed bisa naik, dan apa yang hilang setelah itu?",
+  Most: "Maksimal",
+  Least: "Minimal",
+  "No limit found": "Batas belum ditemukan",
+  "See items": "Lihat item",
+  "as the game writes it": "menurut teks di game",
+  "from other sources": "dari sumber lain",
+  reasoned: "kesimpulan",
+  "Tried in training mode on {0}, version {1}. Not tried again in version {2}.":
+    "Dicoba di mode latihan pada {0}, versi {1}. Belum dicoba lagi di versi {2}.",
+  "Tried in training mode on {0}, version {1}.": "Dicoba di mode latihan pada {0}, versi {1}.",
+  "Could not load this page": "Halaman ini tidak bisa dimuat",
+  "The limits": "Batas maksimal",
+  "How they add up": "Cara penjumlahannya",
+  "Passives of the same name": "Pasif dengan nama sama",
+  "Of two items in a group, only the stronger one works.":
+    "Dari dua item dalam satu kelompok, hanya yang lebih kuat yang berlaku.",
+  "Heroes with their own rules": "Hero dengan aturan sendiri",
+  "Its limit and how it adds up": "Batas dan cara penjumlahannya",
+  "Stat Limits": "Batas Atribut",
+  "The limit of every stat in Arena of Valor: attack speed, movement speed, cooldown reduction, critical chance, lifesteal, resistance and pierce; what goes past it and how it adds up, tried in the game.":
+    "Batas setiap atribut di Arena of Valor: Attack Speed, Movement Speed, Cooldown Reduction, Critical Rate, Life Steal, Resistance, dan Pierce; apa yang terjadi jika lewat dan cara penjumlahannya, dicoba langsung di game.",
+  "Cooldown reduction shortens none of its abilities. Each 1% turns into 4 attack damage, at most 160 at 40%.":
+    "Cooldown Reduction tidak memperpendek skill apa pun. Setiap 1% menjadi 4 Attack Damage, paling banyak 160 pada 40%.",
+  "Each 1% of attack speed from items turns into 2 attack damage, at most 400 at 200%.":
+    "Setiap 1% Attack Speed dari item menjadi 2 Attack Damage, paling banyak 400 pada 200%.",
+  "Attack speed does not quicken its normal attacks. Each 1% turns into 2 attack damage.":
+    "Attack Speed tidak mempercepat Normal Attack. Setiap 1% menjadi 2 Attack Damage.",
+  "Ability 1 and the ultimate throw more darts at 75% and 150% attack speed.":
+    "Skill 1 dan Ultimate melempar lebih banyak shuriken pada 75% dan 150% Attack Speed.",
+  "Its normal attacks never crit. Each 1% of critical chance turns into 3 attack damage, past 100% too: 150% gives 450.":
+    "Normal Attack tidak pernah Critical. Setiap 1% Critical Rate menjadi 3 Attack Damage, termasuk di atas 100%: 150% memberi 450.",
+  "Crits only from behind, and always. Critical chance makes that hit stronger: 125% at 0%, 175% at 100%, 200% at 150%.":
+    "Critical hanya dari belakang, dan selalu. Critical Rate membuat serangan itu lebih kuat: 125% pada 0%, 175% pada 100%, 200% pada 150%.",
+  "Starts with 22% critical chance, but its critical damage starts at only 175%.":
+    "Punya 22% Critical Rate bawaan, tetapi Critical Damage dasarnya hanya 175%.",
+  "Pierce and lifesteal serve both kinds of damage, whichever of the two is higher.":
+    "Pierce dan Life Steal berlaku untuk kedua jenis damage, memakai nilai yang lebih tinggi.",
+  "Starts with 20% magic lifesteal.": "Punya 20% Magic Life Steal bawaan.",
+  "At 40%, a 40 second cooldown becomes 24 seconds. Three to four items with the stat get there.":
+    "Pada 40%, cooldown 40 detik menjadi 24 detik. Tiga sampai empat item dengan atribut ini sudah cukup.",
+  "Battle spells and active items do not come back any faster.": "Talent dan item aktif tidak pulih lebih cepat.",
+  "The enchantment that shortens the ultimate counts within the same 40%.":
+    "Rune yang memperpendek Ultimate juga dihitung dalam 40% yang sama.",
+  "Abilities cannot go past it either. {hero:zanis} reaches 200% by landing ability 2, even with no items.":
+    "Skill pun tidak bisa melewatinya. {hero:zanis} mencapai 200% saat Skill 2 kena, bahkan tanpa item.",
+  "Base speed plus the boots, then times the sum of the percents. 350 with 60 from boots and 20% more is 410 × 1.2 = 492.":
+    "Kecepatan dasar ditambah sepatu, lalu dikali jumlah semua persen. Dasar 350, sepatu 60, dan 20% lagi berarti 410 × 1.2 = 492.",
+  "High speed gains no less than low speed, until it stops at 800.":
+    "Kecepatan tinggi tetap bertambah penuh sampai berhenti di 800.",
+  "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.":
+    "Normal Attack paling cepat sekitar 2.5 kali per detik, tercapai sebelum 147%. {hero:tel-annas}, {hero:valhein}, dan {hero:violet} sama saja, meski panel tetap naik sampai 200%.",
+  "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.":
+    "Dari sana sampai 200%, hanya berguna bagi hero yang mengubah Attack Speed menjadi hal lain, seperti {hero:capheny}.",
+  "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.":
+    "Slow mengurangi jumlah persen yang sama, jadi kelebihan di atas 800 tetap membantu menutupinya: {hero:annette} dengan hitungan 817 masih punya 602 saat terkena slow 50%.",
+  "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.":
+    "Paling lambat yang dicoba adalah 140, dan belum tertahan. Batas terendah 120 adalah angka dari versi lama.",
+  "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.":
+    "Pemulihan dihitung dari damage setelah Armor: pada 100%, serangan 454 memulihkan 454.",
+  "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
+    "Panel atribut saat bertanding menampilkan lebih dari 100%, tetapi setiap serangan sudah pasti Critical, jadi sisanya sia-sia.",
+  "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":
+    "Kecuali {hero:elsu} dan {hero:quillen}, yang tetap mengubah sisanya menjadi damage.",
+  "It starts at 200%, twice a normal hit. {item:thanh-kiem} adds 40%, and two of them still make 240%.":
+    "Dasarnya 200%, dua kali serangan biasa. {item:thanh-kiem} menambah 40%, dan dua buah tetap 240%.",
+  "Ten red arcana with the stat add 36% more, so the most one can buy is 276%.":
+    "Sepuluh Arcana merah dengan atribut ini menambah 36%, jadi maksimal yang bisa dicapai 276%.",
+  "Hits on towers never crit.": "Serangan ke tower tidak pernah Critical.",
+  "Items and abilities add up plainly and stop at 100%.": "Item dan skill dijumlahkan langsung dan berhenti di 100%.",
+  "Many pages say 48%, which is out of date: four {item:quyen-truong-rhea} reach the full 100%.":
+    "Banyak halaman menulis 48%, angka itu sudah lama: empat {item:quyen-truong-rhea} mencapai 100% penuh.",
+  "Area abilities heal only half, even when they hit one target. Healing counts the damage left after magic defense.":
+    "Skill area hanya memulihkan setengahnya, meski hanya mengenai satu target. Pemulihan dihitung dari damage setelah Magic Defense.",
+  "35% is only what {item:giay-kien-cuong} gives. Abilities add to it: {hero:lu-bu} gets 55% with the ultimate, {hero:max} stops at 60%.":
+    "35% hanya bagian dari {item:giay-kien-cuong}. Skill menambahnya: {hero:lu-bu} mendapat 55% dengan Ultimate, {hero:max} berhenti di 60%.",
+  "{item:giay-kien-cuong} and {item:song-dao-bao-tap} do not add to each other, it stays 35%.":
+    "{item:giay-kien-cuong} dan {item:song-dao-bao-tap} tidak saling menambah, tetap 35%.",
+  "Shortens slows, stuns, roots and silences. Does not shorten knock-ups, knock-backs and pulls.":
+    "Memperpendek slow, stun, root, dan silence. Tidak memperpendek knock up, knock back, dan tarikan.",
+  "Armor Pierce, Magic Pierce": "Armor Pierce, Magic Pierce",
+  "{item:kiem-muramasa} and {item:diet-than-cung} share one passive, only the higher one counts.":
+    "{item:kiem-muramasa} dan {item:diet-than-cung} punya pasif yang sama, hanya yang lebih tinggi dihitung.",
+  "What an ability gives adds to it: {hero:elsu} has 60% after standing still for 5 seconds, 100% with {item:diet-than-cung}.":
+    "Bagian dari skill ikut ditambahkan: {hero:elsu} punya 60% setelah diam 5 detik, 100% dengan {item:diet-than-cung}.",
+  "Damage Reduction": "Pengurangan Damage",
+  "Sources that say damage reduction add up. {hero:omen} with 60% from ability 2 and 40% from {item:thuong-khung-kiem} still takes 10% of the damage.":
+    "Sumber yang bertuliskan pengurangan damage dijumlahkan. {hero:omen} dengan 60% dari Skill 2 dan 40% dari {item:thuong-khung-kiem} tetap menerima 10% damage.",
+  "Armor and the 10% of {item:giay-ho-ve} are counted apart and multiply after it.":
+    "Armor dan 10% dari {item:giay-ho-ve} dihitung terpisah, lalu dikalikan setelahnya.",
+  "Armor, Magic Defense": "Armor, Magic Defense",
+  "However much is taken off or pierced, it never goes below nothing.":
+    "Sebanyak apa pun dikurangi atau ditembus, nilainya tidak pernah minus.",
+  "No upper limit was found. 600 armor blocks half the damage, 1200 blocks two thirds.":
+    "Batas atas tidak ditemukan. 600 Armor menahan separuh damage, 1200 menahan dua pertiga.",
+  "HP, Attack Damage, Ability Power": "HP, Attack Damage, Ability Power",
+  "Six items still add up in full: 16254 HP, 1507 attack damage, 2740 ability power.":
+    "Enam item tetap dijumlahkan penuh: 16254 HP, 1507 Attack Damage, 2740 Ability Power.",
+  "Buying the same item twice": "Membeli item yang sama dua kali",
+  "The stats of each one count in full, and the shop sells six of the same item.":
+    "Atribut setiap item dihitung penuh, dan toko menjual enam item yang sama.",
+  "A passive marked unique counts once: two {item:vuong-mien-hecate} still raise ability power by 35%.":
+    "Pasif bertanda unik hanya dihitung sekali: dua {item:vuong-mien-hecate} tetap menaikkan Ability Power 35%.",
+  "A passive without that mark stacks: every {item:quyen-truong-rhea} turns magic lifesteal into cooldown reduction.":
+    "Pasif tanpa tanda itu menumpuk: setiap {item:quyen-truong-rhea} mengubah Magic Life Steal menjadi Cooldown Reduction.",
+  "Flat and percent pierce": "Pierce poin dan pierce persen",
+  "Points come off first, the percent counts on what is left. Magic defense works the same.":
+    "Poin dikurangi dulu, persen dihitung dari sisanya. Magic Defense juga begitu.",
+  "A target with 500 armor against 60 points and 35%: (500 − 60) × 65% = 286 armor.":
+    "Target dengan 500 Armor melawan 60 poin dan 35%: (500 − 60) × 65% = 286 Armor.",
+  "So points suit squishy targets, and the percent suits targets with much armor.":
+    "Jadi poin cocok untuk target tipis, persen cocok untuk target dengan banyak Armor.",
+  "tried once": "baru dicoba sekali",
 }

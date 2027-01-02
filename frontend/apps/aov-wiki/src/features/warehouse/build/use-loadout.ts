@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../../../context/wiki-context"
 import { heroKitIndexQuery, heroStatIndexQuery, heroStatRulesQuery, type HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
+import { statsPastLimit } from "../../../lib/stat-limits/past-limit"
 import { warehouseText } from "../../../lib/warehouse-types"
 import { loadoutArcana, loadoutEnchantments, loadoutItems } from "./build-loadout"
 import { growsWithMagic, loadoutMoments, loadoutStats } from "./loadout-stats"
@@ -50,7 +51,10 @@ export function useLoadout({
     (codes: readonly (string | null)[]) =>
       loadoutStats({
         level: MAX_HERO_LEVEL,
-        hero: heroCode && stats && shared ? { stats, magic: growsWithMagic(kit) } : undefined,
+        hero:
+          heroCode && stats && shared
+            ? { stats, magic: growsWithMagic(kit), pastLimit: statsPastLimit(heroCode) }
+            : undefined,
         rules: shared,
         items: itemsOf(codes),
         enchantments,
@@ -70,7 +74,7 @@ export function useLoadout({
         heroCode && stats && shared
           ? loadoutStats({
               level: MAX_HERO_LEVEL,
-              hero: { stats, magic: false },
+              hero: { stats, magic: false, pastLimit: statsPastLimit(heroCode) },
               rules: shared,
               items: [],
               arcana: [],

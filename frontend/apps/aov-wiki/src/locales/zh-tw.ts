@@ -3088,4 +3088,113 @@ export const phrases: Phrases = {
     "傳說對決中誰剋制誰：每名英雄的剋星、剋制對象與剋制裝備，並依賽事、排位與職業選手列出 T0 至 T4 強度榜。",
   "Who counters {0}, whom {1} counters, and what to build against {2}.":
     "誰剋制{0}、{1}剋制誰，以及對上{2}時該出什麼裝。",
+  "How far does attack speed go, and what is lost past it?": "攻擊速度最高能到多少？超過的部分會怎樣？",
+  Most: "最高",
+  Least: "最低",
+  "No limit found": "未發現上限",
+  "See items": "查看裝備",
+  "as the game writes it": "依遊戲內文字",
+  "from other sources": "依其他來源",
+  reasoned: "推論",
+  "Tried in training mode on {0}, version {1}. Not tried again in version {2}.":
+    "{0} 於訓練模式實測，版本 {1}。版本 {2} 尚未重新測試。",
+  "Tried in training mode on {0}, version {1}.": "{0} 於訓練模式實測，版本 {1}。",
+  "Could not load this page": "無法載入此頁面",
+  "The limits": "上限",
+  "How they add up": "如何疊加",
+  "Passives of the same name": "同名被動",
+  "Of two items in a group, only the stronger one works.": "同一組的兩件裝備，只有較強的一件生效。",
+  "Heroes with their own rules": "有特殊規則的英雄",
+  "Its limit and how it adds up": "上限與疊加方式",
+  "Stat Limits": "屬性上限",
+  "The limit of every stat in Arena of Valor: attack speed, movement speed, cooldown reduction, critical chance, lifesteal, resistance and pierce; what goes past it and how it adds up, tried in the game.":
+    "傳說對決各項屬性的上限：攻擊速度、跑速、冷卻縮減、暴擊率、吸血、韌性與穿透；超過的部分會怎樣、如何疊加，皆於遊戲內實測。",
+  "Cooldown reduction shortens none of its abilities. Each 1% turns into 4 attack damage, at most 160 at 40%.":
+    "冷卻縮減不會縮短任何技能。每 1% 轉化為 4 點物理攻擊，40% 時最多 160 點。",
+  "Each 1% of attack speed from items turns into 2 attack damage, at most 400 at 200%.":
+    "裝備提供的攻擊速度每 1% 轉化為 2 點物理攻擊，200% 時最多 400 點。",
+  "Attack speed does not quicken its normal attacks. Each 1% turns into 2 attack damage.":
+    "普攻不會因攻擊速度變快。每 1% 轉化為 2 點物理攻擊。",
+  "Ability 1 and the ultimate throw more darts at 75% and 150% attack speed.":
+    "攻擊速度達 75% 與 150% 時，一技能與大招會多擲飛鏢。",
+  "Its normal attacks never crit. Each 1% of critical chance turns into 3 attack damage, past 100% too: 150% gives 450.":
+    "普攻不會暴擊。每 1% 暴擊率轉化為 3 點物理攻擊，超過 100% 仍會轉化：150% 為 450 點。",
+  "Crits only from behind, and always. Critical chance makes that hit stronger: 125% at 0%, 175% at 100%, 200% at 150%.":
+    "只有從背後攻擊才會暴擊，而且必定暴擊。暴擊率會讓這一擊更強：0% 為 125%，100% 為 175%，150% 為 200%。",
+  "Starts with 22% critical chance, but its critical damage starts at only 175%.":
+    "自帶 22% 暴擊率，但基礎暴擊效果只有 175%。",
+  "Pierce and lifesteal serve both kinds of damage, whichever of the two is higher.":
+    "穿透與吸血對兩種傷害都有效，取物理與魔法中較高者。",
+  "Starts with 20% magic lifesteal.": "自帶 20% 魔法吸血。",
+  "At 40%, a 40 second cooldown becomes 24 seconds. Three to four items with the stat get there.":
+    "達 40% 時，40 秒的冷卻會變成 24 秒。三到四件有此屬性的裝備就夠。",
+  "Battle spells and active items do not come back any faster.": "挑戰者技能與主動裝備不會冷卻得更快。",
+  "The enchantment that shortens the ultimate counts within the same 40%.": "縮短大招冷卻的魔紋也算在這 40% 之內。",
+  "Abilities cannot go past it either. {hero:zanis} reaches 200% by landing ability 2, even with no items.":
+    "技能也無法超過上限。{hero:zanis}命中二技能就達 200%，沒有裝備也一樣。",
+  "Base speed plus the boots, then times the sum of the percents. 350 with 60 from boots and 20% more is 410 × 1.2 = 492.":
+    "基礎跑速加上鞋子，再乘以百分比總和。基礎 350、鞋子 60、加成 20% 即為 410 × 1.2 = 492。",
+  "High speed gains no less than low speed, until it stops at 800.": "跑速再高，加成也不會遞減，直到 800 為止。",
+  "Normal attacks come at most about 2.5 times a second, reached before 147%. {hero:tel-annas}, {hero:valhein} and {hero:violet} all stop there, though the panel goes on to 200%.":
+    "普攻最快約每秒 2.5 次，攻擊速度未到 147% 就已達到。{hero:tel-annas}、{hero:valhein}、{hero:violet}都是如此，雖然面板仍會顯示到 200%。",
+  "From there to 200%, it only helps heroes who turn attack speed into something else, such as {hero:capheny}.":
+    "從那裡到 200%，只對會把攻擊速度轉成其他能力的英雄有用，例如{hero:capheny}。",
+  "Slows come off that same sum of percents, so what goes past 800 still makes up for them: {hero:annette} at a worked-out 817 keeps 602 when slowed by 50%.":
+    "減速會從同一個百分比總和中扣除，所以超過 800 的部分仍能抵銷減速：{hero:annette}計算值 817，被減速 50% 後仍有 602。",
+  "The slowest tried was 140, and nothing stopped it there. The least of 120 is a figure from an old version.":
+    "實測最慢到 140，仍未碰到下限。最低 120 是舊版本的數字。",
+  "Healing counts the damage left after armor: at 100%, a hit of 454 heals 454.":
+    "依物理防禦減免後的傷害回復：100% 時，454 的攻擊就回復 454。",
+  "The stats panel in a match shows more than 100%, but every hit already crits, so the rest is wasted.":
+    "對戰中的屬性面板會顯示超過 100%，但每一擊都已必定暴擊，多出的部分等於浪費。",
+  "Except for {hero:elsu} and {hero:quillen}, who still turn the rest into damage.":
+    "{hero:elsu}與{hero:quillen}例外：多出的部分仍會轉化為傷害。",
+  "It starts at 200%, twice a normal hit. {item:thanh-kiem} adds 40%, and two of them still make 240%.":
+    "基礎為 200%，即普通一擊的兩倍。{item:thanh-kiem}增加 40%，兩把仍是 240%。",
+  "Ten red arcana with the stat add 36% more, so the most one can buy is 276%.":
+    "十顆有此屬性的紅色奧義再加 36%，因此最高可達 276%。",
+  "Hits on towers never crit.": "攻擊防禦塔不會暴擊。",
+  "Items and abilities add up plainly and stop at 100%.": "裝備與技能直接相加，到 100% 為止。",
+  "Many pages say 48%, which is out of date: four {item:quyen-truong-rhea} reach the full 100%.":
+    "許多地方寫 48%，那是舊數字：四把{item:quyen-truong-rhea}就能達到 100%。",
+  "Area abilities heal only half, even when they hit one target. Healing counts the damage left after magic defense.":
+    "範圍技能只恢復一半，即使只命中一個目標。恢復量以扣除魔法防禦後的傷害計算。",
+  "35% is only what {item:giay-kien-cuong} gives. Abilities add to it: {hero:lu-bu} gets 55% with the ultimate, {hero:max} stops at 60%.":
+    "35% 只是{item:giay-kien-cuong}提供的部分。技能會直接加上去：{hero:lu-bu}開大招為 55%，{hero:max}停在 60%。",
+  "{item:giay-kien-cuong} and {item:song-dao-bao-tap} do not add to each other, it stays 35%.":
+    "{item:giay-kien-cuong}與{item:song-dao-bao-tap}不會相加，仍是 35%。",
+  "Shortens slows, stuns, roots and silences. Does not shorten knock-ups, knock-backs and pulls.":
+    "可縮短減速、暈眩、禁錮與沉默，無法縮短擊飛、擊退與拉扯。",
+  "Armor Pierce, Magic Pierce": "物理穿透、魔法穿透",
+  "{item:kiem-muramasa} and {item:diet-than-cung} share one passive, only the higher one counts.":
+    "{item:kiem-muramasa}與{item:diet-than-cung}是同一個被動，只計算較高者。",
+  "What an ability gives adds to it: {hero:elsu} has 60% after standing still for 5 seconds, 100% with {item:diet-than-cung}.":
+    "技能提供的部分會相加：{hero:elsu}站定 5 秒後有 60%，加上{item:diet-than-cung}為 100%。",
+  "Damage Reduction": "減傷",
+  "Sources that say damage reduction add up. {hero:omen} with 60% from ability 2 and 40% from {item:thuong-khung-kiem} still takes 10% of the damage.":
+    "標示「減傷」的來源會直接相加。{hero:omen}二技能 60% 加上{item:thuong-khung-kiem} 40%，仍會受到 10% 傷害。",
+  "Armor and the 10% of {item:giay-ho-ve} are counted apart and multiply after it.":
+    "防禦與{item:giay-ho-ve}的 10% 另外計算，最後再相乘。",
+  "Armor, Magic Defense": "物理防禦、魔法防禦",
+  "However much is taken off or pierced, it never goes below nothing.": "無論降低或穿透多少，都不會變成負數。",
+  "No upper limit was found. 600 armor blocks half the damage, 1200 blocks two thirds.":
+    "未發現上限。600 點防禦擋下一半傷害，1200 點擋下三分之二。",
+  "HP, Attack Damage, Ability Power": "生命、物理攻擊、魔法攻擊",
+  "Six items still add up in full: 16254 HP, 1507 attack damage, 2740 ability power.":
+    "買滿六件仍會全部相加：16254 生命、1507 物理攻擊、2740 魔法攻擊。",
+  "Buying the same item twice": "重複購買同一件裝備",
+  "The stats of each one count in full, and the shop sells six of the same item.":
+    "每一件的屬性都完整計算，商店可以買六件相同的裝備。",
+  "A passive marked unique counts once: two {item:vuong-mien-hecate} still raise ability power by 35%.":
+    "標示「唯一」的被動只計算一次：兩頂{item:vuong-mien-hecate}仍只提高 35% 魔法攻擊。",
+  "A passive without that mark stacks: every {item:quyen-truong-rhea} turns magic lifesteal into cooldown reduction.":
+    "沒有標示「唯一」的被動會疊加：每一把{item:quyen-truong-rhea}都會把魔法吸血轉化為冷卻縮減。",
+  "Flat and percent pierce": "固定值與百分比穿透",
+  "Points come off first, the percent counts on what is left. Magic defense works the same.":
+    "先扣固定值，百分比再以剩餘防禦計算。魔法防禦也一樣。",
+  "A target with 500 armor against 60 points and 35%: (500 − 60) × 65% = 286 armor.":
+    "目標有 500 點防禦，你有 60 點與 35% 穿透：(500 − 60) × 65% = 286 點。",
+  "So points suit squishy targets, and the percent suits targets with much armor.":
+    "因此固定值適合對付脆皮，百分比適合對付高防禦的目標。",
+  "tried once": "僅實測一次",
 }

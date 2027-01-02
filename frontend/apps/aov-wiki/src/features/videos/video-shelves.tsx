@@ -227,7 +227,7 @@ export function VideoShelf({
     return (
       <Rail title={title} total={total} shape="wide" onAll={onAll}>
         {videos.map((video) => (
-          <li key={video.id}>
+          <li key={video.id} className="wiki-ov-cell">
             <OfficialVideoCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
           </li>
         ))}
@@ -349,7 +349,7 @@ export function VideoGrid({
           )}
           <ul className="wiki-vids-grid" data-shape={shape} data-list={rows ? "rows" : undefined}>
             {part.videos.map((video) => (
-              <li key={video.id}>
+              <li key={video.id} className={shape === "wide" && wide ? "wiki-ov-cell" : undefined}>
                 {shape === "tall" ? (
                   <OfficialShortCard
                     video={video}

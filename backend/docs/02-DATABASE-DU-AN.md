@@ -441,7 +441,8 @@ Giá trị mọi tướng dùng chung cho một chỉ số, không theo patch. T
 Phải có ít nhất một trong `base_value`, `growth_per_level`, `cap_value`. V086 chép giá trị mới nhất của mỗi chỉ số từ
 `patch.stat_default` (ưu tiên patch đã xuất bản, rồi `ruleset_ordinal` lớn nhất), thêm các giá trị cả 128 tướng giống
 nhau ngày 28/11/2026 và giới hạn của Học viện Liên Quân (tốc đánh cộng thêm 200%, giảm hồi chiêu 40%, tốc chạy 800, tỷ lệ
-chí mạng 100%). Giá trị chung không được nhân bản vào các dòng chỉ số riêng của tướng (ADR-036).
+chí mạng 100%). V141 thêm giới hạn đo trong Thao trường ngày 02/01/2027: hút máu 100%, hút máu phép 100%, kháng hiệu ứng
+60% (ADR-112). Giá trị chung không được nhân bản vào các dòng chỉ số riêng của tướng (ADR-036).
 
 Canonical stat dictionary table tùy chọn:
 

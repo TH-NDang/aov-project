@@ -33,6 +33,7 @@ import { alsoCalled, findPlace } from "../../src/lib/patch-places.ts"
 import { SKIN_PARAM } from "../../src/lib/skin-address.ts"
 import { localizedPageMeta } from "../../src/lib/seo/localized-meta.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
+import { statsPastLimit } from "../../src/lib/stat-limits/past-limit.ts"
 import {
   cardLocale,
   drawnStamp,
@@ -142,7 +143,8 @@ export function createShareServer(options: ShareServerOptions) {
     if (!catalog.stats) return null
     if (!own) return []
     const kit = catalog.stats.kits.find((hero) => hero.code === own.code)
-    return sharedBuildStats(build.query, catalog, { stats: own.stats, rules: catalog.stats.rules, kit }, locale)
+    const source = { stats: own.stats, rules: catalog.stats.rules, kit, pastLimit: statsPastLimit(own.code) }
+    return sharedBuildStats(build.query, catalog, source, locale)
   }
 
   function buildCardOf(build: SharedBuild, catalog: ShareCatalog, locale: WikiLocale, prefix: string, tall = false) {

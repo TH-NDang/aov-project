@@ -339,6 +339,10 @@
 .wiki-vids-spotlight > li:first-child {
   grid-row: span 2;
 }
+/* The four beside the large one keep the room of two title lines, so the lines under them stand level. */
+.wiki-vids-spotlight > li:not(:first-child) {
+  --wiki-ov-title-room: 2lh;
+}
 
 /* A long list is cut where its years change, each part under a line that names the year. */
 .wiki-vids-year {
@@ -431,6 +435,9 @@
   .wiki-vids-spotlight > li:first-child {
     grid-row: auto;
     margin-bottom: 4px;
+  }
+  .wiki-vids-spotlight > li:not(:first-child) {
+    --wiki-ov-title-room: 0;
   }
   .wiki-vids-grid[data-shape="wide"] {
     grid-template-columns: minmax(0, 1fr);

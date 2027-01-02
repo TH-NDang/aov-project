@@ -12,6 +12,7 @@ import { playerViewsQuery } from "../lib/feed-queries"
 import { wikiCatalogQuery } from "../lib/reference-api"
 import { useFold } from "../lib/use-fold"
 import { videoPath } from "../lib/video-paths"
+import { roughAgo } from "./community-ui"
 import { FoldButton } from "./fold-button"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -20,8 +21,8 @@ import "./player-views.css"
 
 /** Cards shown before the rest unfold: a row on a computer, two of two on a phone. */
 const SHOWN = 4
-/** Heroes a card shows; a match has at most seven games. */
-const HEROES = 7
+/** Places for heroes on a picture, beside the length of the video; with more heroes the last one counts the rest. */
+const HEROES = 4
 
 /**
  * The official channels' videos that follow a player through a match (ADR-111). On a player's page each card is named by
@@ -62,25 +63,38 @@ export function PlayerViews(whose: { playerId: string } | { seriesId: string }) 
   )
 }
 
-/** One video: its picture, whom or what it shows, when that was, and the heroes played. */
+/** The region a channel speaks to, as players write it: "TH" of "th-TH". */
+const regionOf = (locale: string) => locale.split("-").at(-1)!.toUpperCase()
+
+/**
+ * One video: its picture with the heroes played in one corner and the length in the other, then always three lines: whom
+ * or what it shows, which part of what, and when. Each is cut to its line, so the cards of a row stand alike.
+ */
 function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean }) {
   const { text, languageTag, eventName } = useStreamLocale()
   const followed = video.playerMatch
   const match = followed?.match ?? null
   const length = clockLength(video.durationSeconds)
-  const named = ofMatch ? followed && playerName(followed.playerName) : match && playedTeams(match, languageTag)
   const title = libraryTitle(video)
   // A title the reader may not be able to read stays in the tip: what the site knows of the video stands for it.
   const abroad = titledAbroad(video, languageTag)
-  const called = (abroad && playerViewTitle(video, languageTag)) || title
+  const known = ofMatch ? followed && playerName(followed.playerName) : match && playedTeams(match, languageTag)
+  const name = known || (abroad && playerViewTitle(video, languageTag)) || title
+  const when = match?.playedAt ?? video.publishedAt
   const games = match?.games.join(", ")
   const shown = games && text(`Ván ${games}`, `${match!.games.length > 1 ? "Games" : "Game"} ${games}`)
+  // Without the games the channel's own words tell what part of the match it is.
+  const part = ofMatch ? shown || (abroad ? video.channel.title : title) : match && eventName(match.competitionName)
+  const about = part || video.channel.title
   return (
     <article className="pov-card">
-      <span className="pov-picture">
+      <div className="pov-picture">
         <img src={videoThumbnail({ providerVideoId: video.id }, "hq") ?? ""} alt="" loading="lazy" decoding="async" />
-        {length && <span className="pov-length">{length}</span>}
-      </span>
+        <div className="pov-corners">
+          <Heroes ids={video.heroIds} />
+          {length && <span className="pov-length">{length}</span>}
+        </div>
+      </div>
       <h3 className="pov-name">
         {(ofMatch ? match?.teams.slice(0, 1) : match?.teams)?.map((team) => (
           <StreamImage
@@ -92,63 +106,64 @@ function ViewCard({ video, ofMatch }: { video: LibraryVideo; ofMatch: boolean })
             name={team.shortName || team.name}
           />
         ))}
-        <Tip label={title} cut>
-          <Link to={videoPath(video)}>{named || called}</Link>
+        <Tip label={name} line={name === title ? undefined : title} cut={name === title}>
+          <Link to={videoPath(video)}>{name}</Link>
         </Tip>
       </h3>
-      <p className="pov-facts" data-own={ofMatch && !shown ? "" : undefined}>
-        {ofMatch ? (
-          // Without the games the channel's own words tell what part of the match it is.
-          shown || (abroad ? video.channel.title : title)
-        ) : (
-          <>
-            {match ? `${eventName(match.competitionName)}, ` : abroad && `${video.channel.title}, `}
-            <LocalTime value={match?.playedAt ?? video.publishedAt} format={DAY} locale={languageTag} />
-          </>
+      <p className="pov-facts">
+        <Tip label={about} cut>
+          <span className="pov-about">{about}</span>
+        </Tip>
+      </p>
+      <p className="pov-facts">
+        <LocalTime value={when} label={() => roughAgo(when, Date.now(), languageTag)} locale={languageTag} />
+        {video.versions.length > 0 && (
+          <span className="pov-others">
+            {text("Bản", "Also")}{" "}
+            {video.versions.map((version, at) => (
+              <span key={version.id}>
+                {at > 0 && ", "}
+                <Tip label={version.channel.title}>
+                  <Link className="pov-other" to={videoPath(version)} aria-label={version.channel.title}>
+                    {regionOf(version.channel.locale)}
+                  </Link>
+                </Tip>
+              </span>
+            ))}
+          </span>
         )}
       </p>
-      <Heroes ids={video.heroIds} />
-      {video.versions.length > 0 && (
-        <p className="pov-facts">
-          {text("Cũng có trên", "Also on")}{" "}
-          {video.versions.map((version, at) => (
-            <span key={version.id}>
-              {at > 0 && ", "}
-              <Link className="pov-other" to={videoPath(version)}>
-                {version.channel.title}
-              </Link>
-            </span>
-          ))}
-        </p>
-      )}
     </article>
   )
 }
-
-const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
 /** The heroes played, each by its picture; nothing until the Wiki has answered with them. */
 function Heroes({ ids }: { ids: readonly string[] }) {
   const { text, languageTag } = useStreamLocale()
   const catalog = useQuery({ ...wikiCatalogQuery(languageTag), enabled: ids.length > 0 }).data
-  const heroes = ids.flatMap((id) => catalog?.find((entity) => entity.kind === "hero" && entity.id === id) ?? [])
+  const heroes = ids.flatMap((id) => {
+    const hero = catalog?.find((entity) => entity.kind === "hero" && entity.id === id)
+    return hero?.icon ? { id, icon: hero.icon, name: referenceTranslation(hero, languageTag)?.name ?? "" } : []
+  })
   if (!heroes.length) return null
+  const shown = heroes.length > HEROES ? HEROES - 1 : HEROES
+  const rest = heroes.slice(shown)
   return (
     <ul className="pov-heroes" aria-label={text("Tướng", "Heroes")}>
-      {heroes.slice(0, HEROES).map((hero) => {
-        const name = referenceTranslation(hero, languageTag)?.name ?? ""
-        return (
-          <li key={hero.id}>
-            {hero.icon ? (
-              <Tip label={name}>
-                <img src={hero.icon} alt={name} loading="lazy" decoding="async" />
-              </Tip>
-            ) : (
-              name
-            )}
-          </li>
-        )
-      })}
+      {heroes.slice(0, shown).map((hero) => (
+        <li key={hero.id}>
+          <Tip label={hero.name}>
+            <img src={hero.icon} alt={hero.name} loading="lazy" decoding="async" />
+          </Tip>
+        </li>
+      ))}
+      {rest.length > 0 && (
+        <li>
+          <Tip label={rest.map((hero) => hero.name).join(", ")}>
+            <span>+{rest.length}</span>
+          </Tip>
+        </li>
+      )}
     </ul>
   )
 }
