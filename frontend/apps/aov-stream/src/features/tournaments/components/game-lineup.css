@@ -140,6 +140,12 @@
 .tn-lane-duel + .tn-lane-duel {
   border-top: 1px solid var(--hub-border);
 }
+/* On a touch screen each seat has a frame of its own (loadout-seat.css), which parts the lanes too. */
+@media (hover: none) {
+  .tn-lane-duel + .tn-lane-duel {
+    border-top: 0;
+  }
+}
 .tn-lane-mark {
   display: grid;
   place-items: center;

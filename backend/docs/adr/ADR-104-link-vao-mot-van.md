@@ -39,7 +39,7 @@ khắc giao tranh, và "có link thì preview phải đủ thông tin để hi�
 - **Tướng và trang bị trong đội hình của phòng xem là ô vuông không bo góc**, hàng món đã bán hoặc đã ghép lớn bằng ba phần tư hàng
   trên.
 - **Ô của tuyển thủ báo là bấm được**: trỏ vào ô, kể cả chỗ trống giữa các món, thì cả ô có khung vuông và góc ô hiện dấu
-  phóng to; bấm chỗ nào trong ô cũng mở. Màn hình chạm không có trỏ nên dấu luôn hiện, mờ hơn.
+  phóng to; bấm chỗ nào trong ô cũng mở. Màn hình chạm không có trỏ nên khung và dấu luôn hiện.
 - **Build của tuyển thủ chia sẻ bằng cùng một bảng với build của Wiki** (ADR-092; chủ dự án yêu cầu ngày 02/01/2027). Phần chung ở
   `@aov/ui/components/picture-share`: ảnh đúng như `share-cards` vẽ, đổi ngay theo lựa chọn, khổ Ngang hoặc Dọc, dải trang phục,
   Hiện trên ảnh, Kèm tên, rồi Sao chép link, Chép ảnh, Tải ảnh, các mạng. Mở từ thẻ của tuyển thủ trên điện thoại thì bảng là một trang của
