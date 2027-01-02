@@ -772,6 +772,7 @@ export const phrases: Phrases = {
   "Player POV": "POV pemain",
   "{0}'s POV: {1} vs {2}": "POV {0}: {1} vs {2}",
   "{0}'s POV": "POV {0}",
+  "{0} vs {1}": "{0} vs {1}",
   "+{0} channel": "+{0} channel",
   "+{0} channels": "+{0} channel",
   "Choose a channel": "Pilih channel",

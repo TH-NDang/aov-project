@@ -767,6 +767,7 @@ export const phrases: Phrases = {
   "Player POV": "ส่องจอโปร",
   "{0}'s POV: {1} vs {2}": "ส่องจอ {0}: {1} พบ {2}",
   "{0}'s POV": "ส่องจอ {0}",
+  "{0} vs {1}": "{0} พบ {1}",
   "+{0} channel": "+{0} ช่อง",
   "+{0} channels": "+{0} ช่อง",
   "Choose a channel": "เลือกช่อง",

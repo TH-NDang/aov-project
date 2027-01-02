@@ -1,5 +1,7 @@
 /* What a player's view shows, under the name the Wiki gives the video. */
 .wiki-pv {
+  --wiki-versions-top: 6px;
+
   display: grid;
   width: 100%;
   min-width: 0;
@@ -11,9 +13,6 @@
   margin: 0;
   color: var(--aov-wiki-text-muted);
   overflow-wrap: anywhere;
-}
-.wiki-pv .wiki-versions {
-  margin-top: 6px;
 }
 /* Where the match and the player are: two quiet links on one line, the logos of the teams before the tournament. */
 .wiki-pv-links {

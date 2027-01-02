@@ -766,6 +766,7 @@ export const phrases: Phrases = {
   "Player POV": "選手視角",
   "{0}'s POV: {1} vs {2}": "{0} 選手視角：{1} vs {2}",
   "{0}'s POV": "{0} 選手視角",
+  "{0} vs {1}": "{0} vs {1}",
   "+{0} channel": "+{0} 個頻道",
   "+{0} channels": "+{0} 個頻道",
   "Choose a channel": "選擇頻道",

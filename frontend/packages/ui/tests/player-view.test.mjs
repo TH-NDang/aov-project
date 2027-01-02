@@ -15,7 +15,13 @@ const upload = (id, locale) => ({
   games: [],
   channel: channel(locale),
 })
-const match = { seriesId: "s", competitionId: "c", competitionName: "Cup", playedAt: "2026-10-25T05:00:00Z", games: [1] }
+const match = {
+  seriesId: "s",
+  competitionId: "c",
+  competitionName: "Cup",
+  playedAt: "2026-10-25T05:00:00Z",
+  games: [1],
+}
 const view = (playerMatch, versions = []) => ({
   ...upload("vn", "vi-VN"),
   viewCount: 10,
@@ -26,7 +32,11 @@ const view = (playerMatch, versions = []) => ({
 })
 
 test("a player's view is named by the player and the teams, in the reader's language", () => {
-  const video = view({ playerId: "p", playerName: "BéTrọc", match: { ...match, teams: [team("fpl"), team(null, "Team B")] } })
+  const video = view({
+    playerId: "p",
+    playerName: "BéTrọc",
+    match: { ...match, teams: [team("fpl"), team(null, "Team B")] },
+  })
   assert.equal(playerViewTitle(video, "vi-VN"), "Góc nhìn BETROC: FPL gặp Team B")
   assert.equal(playerViewTitle(video, "en-US"), "BETROC's POV: FPL vs Team B")
   assert.equal(playerViewTitle(view({ playerId: "p", playerName: "Yuu", match: null }), "vi-VN"), "Góc nhìn YUU")

@@ -5,7 +5,7 @@
   max-width: 100%;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0;
+  margin: var(--wiki-versions-top, 0) 0 0;
   padding: 0;
   list-style: none;
 }
