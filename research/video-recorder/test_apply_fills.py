@@ -45,6 +45,27 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(done, [])
         self.assertEqual(content, recorded)
 
+    def test_objectives_fill_a_timeline_without_events(self):
+        taken = [{"id": f"auto-{k}", "atSeconds": at} for k, at in enumerate((130, 1220), 1)]
+        fights = {"fights": [{"id": "mine"}], "pauses": [], "events": []}
+
+        content, done = merged(game(durationSeconds=1200, timeline=fights), {"objectives": taken})
+        again, twice = merged(content, {"objectives": taken})
+
+        self.assertEqual((done, content["timeline"]["events"]), (["objectives"], taken[:1]))
+        self.assertEqual((twice, again), ([], content))
+
+    def test_an_old_reading_that_ends_at_fifteen_minutes_takes_what_came_later(self):
+        read = [{"id": f"auto-{k}", "atSeconds": at} for k, at in enumerate((130, 890, 930), 1)]
+
+        def events(*recorded):
+            timeline = {"events": [{"id": i, "atSeconds": at} for i, at in recorded]}
+            return [e["id"] for e in merged(game(timeline=timeline), {"objectives": read})[0]["timeline"]["events"]]
+
+        self.assertEqual(events(("v1", 131)), ["v1", "auto-3"])
+        self.assertEqual(events(("v1", 131), ("v2", 1100)), ["v1", "v2"])
+        self.assertEqual(events(("mine", 131)), ["mine"])
+
     def test_a_player_already_seated_elsewhere_is_not_seated_twice(self):
         content, done = merged(game(), {"players": [{"side": "BLUE", "heroId": "h1", "playerId": "p2"}]})
 

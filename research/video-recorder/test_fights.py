@@ -41,6 +41,11 @@ class FightsTest(unittest.TestCase):
 
         self.assertEqual((found[0]["place"], found[0]["favoured"]), ("hang-rong", "BLUE"))
 
+    def test_a_boss_taken_right_after_an_even_fight_tells_who_came_out_ahead(self):
+        found = fights_of([kill("RED", 1000), kill("BLUE", 1005), ("BOSS", "RED", 1, 1015, 1030)])
+
+        self.assertEqual((found[0]["favoured"], found[0]["place"]), ("RED", None))
+
     def test_the_small_map_knows_the_place_better_than_a_dragon_taken_later(self):
         asked = []
 

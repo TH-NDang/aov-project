@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from collections.abc import Sequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -41,10 +42,12 @@ LOOKS = {
 
 
 def level(cut: np.ndarray, colour: str) -> np.ndarray:
-    """How much of this colour each pixel has, 0 to 255."""
+    """How much of this colour each pixel has, 0 to 255; LIGHT is any colour."""
     b, g, r = (cut[..., i].astype(np.int16) for i in range(3))
     if colour == "WHITE":
         level = np.minimum(np.minimum(b, g), r)
+    elif colour == "LIGHT":
+        level = np.maximum(np.maximum(b, g), r)
     elif colour == "BLUE":
         level = b - r
     else:
@@ -60,7 +63,7 @@ def ink(cut: np.ndarray, colour: str) -> np.ndarray:
 
 
 def digits() -> dict[tuple[str, int], np.ndarray]:
-    """The blue and the red digits of the game's own bar, from score_digits.txt."""
+    """The digits of the game's own bar, from score_digits.txt: blue and red for kills, light for the counters."""
     out: dict[tuple[str, int], list] = {}
     rows: list = []
     with open(os.path.join(HERE, "score_digits.txt"), encoding="ascii") as handle:
@@ -129,11 +132,24 @@ def number(cut: np.ndarray, colour: str, size: float = 1.0) -> dict[int, float]:
     return {value: round(doubt - least, 3) for value, doubt in out.items()}
 
 
+def weigh(read: dict[int, float], seen: dict[int, float]) -> None:
+    """Puts what the digits laid over a cut may show into what the recognizer read there."""
+    both = {value: cost / 2 if value in read else cost for value, cost in seen.items()}
+    both.update({value: OTHER_READER for value in read if value not in seen})
+    read.clear()
+    read.update(both)
+
+
 def best_fit(cut: np.ndarray, colour: str, size: float) -> float:
     shown = cv2.copyMakeBorder(level(cut, colour), 6, 6, 10, 10, cv2.BORDER_REPLICATE)
     return max(float(cv2.matchTemplate(shown, cv2.resize(drawn, None, fx=size, fy=size, interpolation=cv2.INTER_AREA),
                                        cv2.TM_CCOEFF_NORMED).max())
                for (team, _), drawn in DIGITS.items() if team == colour)
+
+
+def size_of(cuts: list[tuple[np.ndarray, str]], sizes: Sequence[float]) -> float:
+    """The size the digits of these cuts, each with its colour, are drawn in."""
+    return max(sizes, key=lambda size: sum(best_fit(c, colour, size) for c, colour in cuts[::max(1, len(cuts) // 8)]))
 
 
 def grown(image: np.ndarray) -> np.ndarray:
@@ -207,11 +223,29 @@ class KillScores:
             out += [(text, float(sure)) for text, sure, *_ in engine.recognize(page, np.array(boxes, np.float32))]
         return out
 
-    def read(self, bars: list[np.ndarray]) -> tuple[str | None, list[dict]]:
+    def scores(self, drawn: list[tuple[list[np.ndarray], Sequence[str]]]) -> list[tuple[re.Match | None, float]]:
+        """The two numbers of each picture, given as one cut that holds both or as one of each with a dash put between
+        them, and the colours they are in. None where no two numbers were read for sure."""
+        pages = []
+        for cuts, colours in drawn:
+            inks = [grown(ink(c, colour)) for c, colour in zip(cuts, colours)]
+            if len(inks) == 2:
+                height = inks[0].shape[0]
+                dash = np.full((height, 16 * GROWTH), 255, np.uint8)
+                dash[height // 2 - 3:height // 2 + 4, 3 * GROWTH:13 * GROWTH] = 0
+                inks = [inks[0], dash, inks[1]]
+            pages.append(np.hstack(inks))
+        return [(SCORE.match(text.strip()) if sure >= MIN_SURE else None, sure) for text, sure in self.lines(pages)]
+
+    def pairs(self, drawn: list[tuple[list[np.ndarray], Sequence[str]]]) -> list[tuple[dict, dict]]:
+        """The same as the numbers each of the two may be and what believing each costs, {} where nothing was read."""
+        return [(with_slashed(hit.group(1), sure), with_slashed(hit.group(2), sure)) if hit else ({}, {})
+                for hit, sure in self.scores(drawn)]
+
+    def read(self, bars: list[np.ndarray], place: tuple[float, float] | None) -> tuple[str | None, list[dict]]:
         """(the look, {clock, blue, red} of every frame): the clock in seconds or None, each team's kills as the numbers
-        they may be and what believing each costs ({} where nothing was read)."""
+        they may be and what believing each costs ({} where nothing was read). `place` is the clock's (clock_place)."""
         rows: list[dict] = [{"clock": None, "blue": {}, "red": {}} for _ in bars]
-        place = self.clock_place(bars)
         if place is None:
             return None, rows
         cx, cy = place
@@ -219,20 +253,11 @@ class KillScores:
             row["clock"] = clock
         looks = {}
         for name, parts in LOOKS.items():
-            cuts = []
-            for bar in bars:
-                inks = [grown(ink(cut(bar, cx + x0, cx + x1, cy + y0, cy + y1), colour))
-                        for colour, x0, x1, y0, y1 in parts]
-                if len(inks) == 2:
-                    height = inks[0].shape[0]
-                    dash = np.full((height, 16 * GROWTH), 255, np.uint8)
-                    dash[height // 2 - 3:height // 2 + 4, 3 * GROWTH:13 * GROWTH] = 0
-                    inks = [inks[0], dash, inks[1]]
-                cuts.append(np.hstack(inks))
-            looks[name] = [(SCORE.match(text.strip()), sure) for text, sure in self.lines(cuts)]
-        name = max(looks, key=lambda n: sum(sure for hit, sure in looks[n] if hit and sure >= MIN_SURE))
+            looks[name] = self.scores([([cut(bar, cx + x0, cx + x1, cy + y0, cy + y1) for _, x0, x1, y0, y1 in parts],
+                                        [colour for colour, *_ in parts]) for bar in bars])
+        name = max(looks, key=lambda n: sum(sure for hit, sure in looks[n] if hit))
         for row, (hit, sure) in zip(rows, looks[name]):
-            if hit and sure >= MIN_SURE:
+            if hit:
                 row["blue"], row["red"] = (with_slashed(hit.group(side), sure) for side in (1, 2))
         if name == "versus":
             self.add_digits(bars, rows, cx, cy)
@@ -242,9 +267,6 @@ class KillScores:
         """The game's own bar has one typeface: its digits are laid over the cuts, and both readings weighed."""
         for side, (colour, x0, x1, y0, y1) in zip(("blue", "red"), LOOKS["versus"]):
             cuts = [cut(bar, cx + x0, cx + x1, cy + y0, cy + y1) for bar in bars]
-            by_size = [[number(c, colour, size) for c in cuts] for size in SIZES]
-            fits = [sum(best_fit(c, colour, size) for c in cuts[::max(1, len(cuts) // 8)]) for size in SIZES]
-            for row, mine in zip(rows, by_size[fits.index(max(fits))]):
-                for value in row[side]:
-                    mine[value] = mine[value] / 2 if value in mine else OTHER_READER
-                row[side] = mine
+            size = size_of([(c, colour) for c in cuts], SIZES)
+            for row, c in zip(rows, cuts):
+                weigh(row[side], number(c, colour, size))

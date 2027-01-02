@@ -1,9 +1,12 @@
+import json
+import os
 import tempfile
 import unittest
 from unittest import mock
 
 import numpy as np
 
+import games
 import kept_frames
 import run_fights
 
@@ -58,6 +61,36 @@ class WhereTest(unittest.TestCase):
         where = run_fights.where_of([(300, mid), (400, base)])
 
         self.assertEqual((where(295, 310), where(390, 405), where(340, 350)), ("duong-giua", "nha-xanh", None))
+
+
+class WantedTest(unittest.TestCase):
+    def wanted(self, timeline, kept, reading=None):
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(run_fights, "OUT", out), \
+                mock.patch.object(kept_frames, "has", lambda _: kept):
+            if reading is not None:
+                with open(os.path.join(out, "game.json"), "w", encoding="utf-8") as handle:
+                    json.dump(reading, handle)
+            return run_fights.wanted({"id": "game", "content": {"timeline": timeline}}, again=False)
+
+    def test_objectives_alone_are_read_from_kept_frames_only(self):
+        fights = {"fights": [{"id": "auto-1"}]}
+
+        self.assertEqual([self.wanted(fights, kept) for kept in (True, False)], [True, False])
+        self.assertFalse(self.wanted({**fights, "events": [{"id": "auto-1", "atSeconds": 130}]}, kept=True))
+
+    def test_an_old_reading_that_ends_before_the_bosses_come_is_read_on(self):
+        content = {"durationSeconds": 1200, "timeline": {"events": [{"id": "v1", "atSeconds": 880}]}}
+
+        self.assertTrue(games.lacks_objectives(content))
+        self.assertFalse(games.lacks_objectives({**content, "durationSeconds": 890}))
+        content["timeline"]["events"].append({"id": "v2", "atSeconds": 1100})
+        self.assertFalse(games.lacks_objectives(content))
+
+    def test_a_reading_without_objectives_is_made_anew_where_its_frames_are_kept(self):
+        old, new = {"status": "OK", "fights": []}, {"status": "OK", "fights": [], "objectives": []}
+
+        self.assertEqual([self.wanted({}, True, old), self.wanted({}, False, old), self.wanted({}, True, new)],
+                         [True, False, False])
 
 
 class KeptFramesTest(unittest.TestCase):

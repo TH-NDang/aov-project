@@ -2,7 +2,7 @@
 
 Đọc ván đấu từ video phát sóng trên YouTube: thứ tự cấm chọn, giờ bắt đầu và tạm dừng của ván trong video, lối đi
 trang bị của từng tuyển thủ theo thời gian, tên tuyển thủ trên thẻ chọn tướng và trên bảng người chơi trong trận
-(kèm phép bổ trợ và phù hiệu chính), và các pha giao tranh. Kết quả chỉ điền
+(kèm phép bổ trợ và phù hiệu chính), các pha giao tranh và mục tiêu mỗi đội lấy. Kết quả chỉ điền
 vào ô còn trống của ván, ở dạng bản nháp; không đổi gì đã có và không xuất bản.
 
 Công cụ chỉ tải khung hình khoá (keyframe) đầu mỗi đoạn DASH bằng yêu cầu theo khoảng byte, khoảng 250 KB một khung ở
@@ -49,7 +49,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_finals_mvp.py <videoId> [--game=id] [--until=3000] [--again]` | Trận chung kết: tìm người nhận FMVP trong phần trao giải sau ván cuối (`finals_mvp.py`), ra `out/finals_mvp/<ván>.json` kèm các khung hình để người quản trị xem lại; không ghi gì vào giải |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
-| `python run_fights.py "<tên giải>" ... [--rest=20] [--limit=N] [--kept] [--again]` | Giao tranh của các ván đã có giờ bắt đầu mà chưa có pha nào: đọc tỉ số và bản đồ nhỏ trên một khung mỗi 15 giây, ra `out/fights/<ván>.json`. Ván đã có khung giữ sẵn (kể cả do `run_build.py` giữ) thì không tải gì; `--kept` chỉ đọc các ván đó; chạy lại thì bỏ qua ván đã đọc |
+| `python run_fights.py "<tên giải>" ... [--rest=20] [--limit=N] [--kept] [--again]` | Giao tranh và mục tiêu (trụ, Rồng, Tà thần, boss) của các ván đã có giờ bắt đầu mà chưa có: đọc tỉ số, các ô đếm và bản đồ nhỏ trên một khung mỗi 15 giây, ra `out/fights/<ván>.json`. Ván đã có khung giữ sẵn (kể cả do `run_build.py` giữ) thì không tải gì; `--kept` chỉ đọc các ván đó; chạy lại thì bỏ qua ván đã đọc |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
 | `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
@@ -146,6 +146,13 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   được giữ trong `cache/fights/<ván>/`, khoảng 85 KB một khung, cả khi `run_build.py` đọc trang bị; đọc lại không cần
   tải video. Đo ngày 02/01/2027 trên 1.972 khung của 242 ván thuộc 7 giải 2025–2026: trên 98% số đọc được khớp diễn biến
   ván. Giả lập khung mỗi 15 giây trên 854 ván từng đọc dày cho 88% số pha có đúng các mạng như khi đọc dày.
+- **Mục tiêu** (`counters.py`, ADR-109): trụ, Rồng, Tà thần và boss mỗi đội đã lấy, từ các ô đếm hai bên đồng hồ của cùng
+  các khung đó. Chỗ của từng ô ghi trong `ROWS`, theo kiểu thanh và theo giây của ván: thanh riêng của AIC và của Đấu
+  Trường Danh Vọng mở thêm ô boss lúc 15:00 và đẩy các ô khác ra ngoài; thanh của trò chơi cộng boss vào ô Tà thần, nên
+  Tà thần từ 15:00 là boss. Số đếm khớp cả ván một lượt như số mạng. Ván có ô đọc được ở dưới 60% số khung thì không ghi
+  mục tiêu nào; nhật ký có tỉ lệ đọc được của từng ô (`counters`). Ván đã có giao tranh mà thiếu mục tiêu được đọc lại khi
+  còn khung giữ sẵn, không tải video vì mục tiêu. Dịch vụ từ trước ADR-109 không nhận `BOSS`: cập nhật nó trước khi
+  chạy `apply_fills.py`.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
   xanh bên trái, đội đỏ bên phải; mỗi người một dòng tên (thường có tên đội phía trước, như "SGP Jiro") trên một hàng
   gồm ảnh tướng ở mép ngoài, phù hiệu chính cấp 3 và phép bổ trợ. Bộ đọc lấy 10 khung trải đều trong ván (bỏ phút đầu
