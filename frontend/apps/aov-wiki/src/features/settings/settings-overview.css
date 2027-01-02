@@ -52,8 +52,8 @@
   columns: 3;
   column-gap: 28px;
   padding: 18px 22px 0;
+  border: 1px solid var(--aov-line);
   background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
 }
 .wiki-settings-menu-tab {
   display: grid;
@@ -102,7 +102,9 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
+  /* Each holds the words only a screen reader gets, which would else widen the page past the row. */
   .wiki-settings-need-cards > li {
+    position: relative;
     display: grid;
     flex: 0 0 86%;
     margin: 0;

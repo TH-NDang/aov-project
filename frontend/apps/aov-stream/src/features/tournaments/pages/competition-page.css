@@ -32,12 +32,9 @@
    * On a phone every tab is an icon over a short name, all of them in the width. The row keeps that height all the way
    * down the page: one that grew thinner once the page scrolled moved everything under it while the reader scrolled.
    */
-  .cp-tabs.tn-comp-tabs[data-icons] {
-    gap: 0;
-  }
   .cp-tabs.tn-comp-tabs[data-icons] button {
     min-width: 0;
-    height: 56px;
+    height: 57px;
     flex: 1 1 auto;
     flex-direction: column;
     justify-content: center;
@@ -45,12 +42,5 @@
     padding: 0 4px;
     font-size: 12px;
     font-weight: 600;
-  }
-  .cp-tabs.tn-comp-tabs[data-icons] button[aria-current] {
-    color: var(--hub-accent);
-  }
-  .cp-tabs.tn-comp-tabs[data-icons] button[aria-current]::after {
-    left: 6px;
-    right: 6px;
   }
 }

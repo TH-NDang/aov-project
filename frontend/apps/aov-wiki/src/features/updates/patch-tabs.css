@@ -1,23 +1,20 @@
 /*
  * The tabs of a patch, on a line across the page that stays under the header. Each wears the mark of its section; the
- * open one stands on a lit plate with slanted ends, which glides from tab to tab. On a phone the mark stands over the
+ * open one opens into its part (open-tabs.css), its frame gliding from tab to tab. On a phone the mark stands over the
  * name, like the tabs of an app, and the row slides under the button at its end.
  */
 .wiki-patch-tabs {
-  --tab-slant: 12px;
   position: sticky;
   top: var(--wiki-sticky-top);
   z-index: 5;
   display: flex;
   align-items: stretch;
-  gap: 8px 16px;
   margin: 0 0 20px;
-  border-bottom: 1px solid color-mix(in srgb, var(--wiki-edge) 26%, transparent);
 }
-/* Under the header it takes the header's ground, out to both sides of the screen. */
+/* Under the header it takes the page's ground, out to both sides of the screen. */
 .wiki-patch-tabs[data-stuck] {
-  background: var(--aov-wiki-bar);
-  box-shadow: 0 0 0 100vmax var(--aov-wiki-bar);
+  background: var(--aov-bg);
+  box-shadow: 0 0 0 100vmax var(--aov-bg);
   clip-path: inset(0 -100vmax);
 }
 .wiki-patch-tabs > nav {
@@ -32,25 +29,17 @@
   padding: 0;
   list-style: none;
 }
-.wiki-patch-tabs-row::before {
+.wiki-patch-tabs-row > .open-tabs-mark {
   position: absolute;
   z-index: -1;
   top: 0;
   bottom: 0;
   left: 0;
   width: var(--tab-room, 0);
-  background:
-    linear-gradient(var(--aov-accent), var(--aov-accent)) bottom / 100% 2px no-repeat,
-    linear-gradient(180deg, color-mix(in srgb, var(--aov-accent) 7%, transparent), var(--aov-accent-soft));
-  clip-path: polygon(var(--tab-slant) 0, 100% 0, calc(100% - var(--tab-slant)) 100%, 0 100%);
-  content: "";
   transform: translateX(var(--tab-at, 0));
 }
 .wiki-patch-tabs-row > li {
   flex: none;
-}
-.wiki-patch-tabs-row > li + li {
-  margin-left: calc(var(--tab-slant) * -0.5);
 }
 .wiki-patch-tabs-row a {
   font: var(--wiki-type-category);
@@ -59,10 +48,9 @@
   align-items: center;
   gap: 8px;
   padding: 0 17px;
-  color: var(--aov-text-soft);
+  color: var(--aov-muted);
   text-decoration: none;
   white-space: nowrap;
-  clip-path: polygon(var(--tab-slant) 0, 100% 0, calc(100% - var(--tab-slant)) 100%, 0 100%);
   transition:
     background 140ms ease-out,
     color 140ms ease-out;
@@ -86,12 +74,11 @@
 }
 .wiki-patch-tabs-row a[aria-current],
 .wiki-patch-tabs-row a[aria-current] svg {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-patch-tabs-row a:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -4px;
-  clip-path: none;
 }
 .wiki-patch-tabs-tools {
   display: flex;
@@ -100,6 +87,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  border-bottom: 1px solid var(--open-tabs-line);
 }
 /* Finds an entry; once the page has moved on, it wears the face of the one being read. */
 .wiki-patch-tabs-find {
@@ -130,7 +118,7 @@
   border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wiki-patch-tabs-row[data-placed]::before {
+  .wiki-patch-tabs-row[data-placed] > .open-tabs-mark {
     transition:
       transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1),
       width 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -138,7 +126,6 @@
 }
 @media (max-width: 899.98px) {
   .wiki-patch-tabs {
-    --tab-slant: 8px;
     gap: 4px;
     margin-inline: calc(var(--wiki-gutter) * -1);
     margin-bottom: 14px;
@@ -148,7 +135,7 @@
     min-width: 0;
   }
   .wiki-patch-tabs-row {
-    padding-left: calc(var(--wiki-gutter) - 8px);
+    padding-left: var(--wiki-gutter);
   }
   .wiki-patch-tabs-row a {
     font: 600 0.75rem/1rem var(--wiki-font-reading);
@@ -166,9 +153,6 @@
     position: absolute;
     top: 8px;
     left: calc(50% + 13px);
-  }
-  .wiki-patch-tabs-row a[aria-current] small {
-    color: var(--aov-accent);
   }
   .wiki-patch-tabs-find {
     width: 40px;

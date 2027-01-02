@@ -607,7 +607,7 @@ function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageV
           <StreamIcon name="arrow" size={15} />
         </Link>
       </header>
-      <nav className="cp-tabs" aria-label={text("Mục quản lý", "Management sections")}>
+      <nav className="cp-tabs open-tabs" aria-label={text("Mục quản lý", "Management sections")}>
         {managerTabs.map(([value, label]) => (
           <button key={value} aria-current={tab === value ? "page" : undefined} onClick={() => setTab(value)}>
             {text(...label)}

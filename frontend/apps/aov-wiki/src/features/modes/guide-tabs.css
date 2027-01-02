@@ -1,20 +1,16 @@
 /*
  * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header (--wiki-sticky-top, the top of the
  * screen while the compact header is tucked away), and scrolls sideways when it is narrow. The row sits on the dark
- * bar over a grey rule; the open tab is in gold and stands on a brighter grey rule. Sticky parts of the
- * guide sit right under this row (--guide-tabs-height).
+ * bar; the open tab opens into the guide (open-tabs.css). Sticky parts of the guide sit right under this row
+ * (--guide-tabs-height).
  */
 .wiki-guide-tabs {
   position: sticky;
   top: var(--wiki-sticky-top);
   z-index: 5;
   display: flex;
-  gap: 4px;
   overflow-x: auto;
-  background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 45%, transparent) 15% 85%, transparent) left
-      bottom / 100% 1px no-repeat,
-    color-mix(in srgb, var(--aov-wiki-bar) 90%, transparent);
+  background: color-mix(in srgb, var(--aov-wiki-night) 92%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   scrollbar-width: none;
@@ -30,7 +26,7 @@
   align-items: center;
   min-height: 45px;
   padding: 0 14px;
-  color: var(--aov-text-soft);
+  color: var(--aov-muted);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -38,15 +34,7 @@
   color: var(--aov-text);
 }
 .wiki-guide-tab[aria-current="page"] {
-  color: var(--aov-accent);
-}
-.wiki-guide-tab[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 10px 0;
-  height: 2px;
-  border-radius: var(--aov-radius-mark);
-  background: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-guide-tab:focus-visible {
   outline-offset: -2px;
@@ -69,10 +57,7 @@
   display: flex;
   align-items: stretch;
   margin-inline: calc(-1 * var(--wiki-gutter));
-  background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 45%, transparent) 15% 85%, transparent) left
-      bottom / 100% 1px no-repeat,
-    color-mix(in srgb, var(--aov-wiki-bar) 92%, transparent);
+  background: color-mix(in srgb, var(--aov-wiki-night) 92%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -80,7 +65,7 @@
   position: static;
   flex: 1;
   min-width: 0;
-  padding-inline: calc(var(--wiki-gutter) - 12px) 24px;
+  padding-inline: var(--wiki-gutter) 24px;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -95,7 +80,7 @@
   place-items: center;
   width: 48px;
   border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  border-bottom: 1px solid var(--open-tabs-line);
   background: none;
   color: var(--aov-text-soft);
   cursor: pointer;

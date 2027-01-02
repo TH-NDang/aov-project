@@ -72,6 +72,7 @@ export function WikiFilterBar({
   label,
   children,
   below,
+  tabs = false,
 }: {
   ref?: Ref<HTMLDivElement>
   label: string
@@ -79,9 +80,11 @@ export function WikiFilterBar({
   children: ReactNode
   /** A row pinned with the fields, under them. */
   below?: ReactNode
+  /** The bar holds a row of tabs rather than fields: they stand on its foot, from edge to edge. */
+  tabs?: boolean
 }) {
   return (
-    <div ref={ref} className="wiki-filter-bar" data-under-header>
+    <div ref={ref} className="wiki-filter-bar" data-tabs={tabs || undefined} data-under-header>
       <div className="wiki-filter-bar-plate" role="group" aria-label={label}>
         {children}
       </div>

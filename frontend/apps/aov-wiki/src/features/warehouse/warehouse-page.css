@@ -39,7 +39,6 @@
   min-width: 0;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--aov-line);
 }
 /* The stats' place while the page's code arrives, as tall as item-stat-filter.css draws them. */
 .wiki-item-stat-filter-waiting {

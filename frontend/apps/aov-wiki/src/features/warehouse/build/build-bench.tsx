@@ -145,7 +145,7 @@ export function BuildBench({
         >
           {part === "items" ? (
             <>
-              <div className="wiki-build-items-tabs">
+              <div className="wiki-build-items-tabs open-tabs">
                 <button type="button" aria-pressed={!ordering} onClick={() => setOrdering(false)}>
                   {text("Chọn đồ", "Items")}
                 </button>

@@ -4,23 +4,23 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
+/* The line of the tabs runs on under the button at the end of the row. */
 .wiki-matchups-tabs {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 16px;
-  border-bottom: 1px solid var(--aov-line-strong);
   margin-top: 6px;
+}
+.wiki-matchups-tabs > * {
+  grid-area: 1 / 1;
 }
 .wiki-matchups-tabs > nav {
   display: flex;
-  gap: 24px;
 }
 .wiki-matchups-tabs > nav > a {
   display: flex;
   height: 46px;
   align-items: center;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  padding-inline: 14px;
   color: var(--aov-muted);
   font: var(--wiki-type-entry);
   text-decoration: none;
@@ -29,7 +29,6 @@
   color: var(--aov-text);
 }
 .wiki-matchups-tabs > nav > a[aria-current] {
-  border-color: var(--aov-accent);
   color: var(--aov-text);
 }
 .wiki-matchups-tabs > nav > a:focus-visible {

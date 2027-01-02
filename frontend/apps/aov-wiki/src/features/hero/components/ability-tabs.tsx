@@ -137,7 +137,7 @@ export function AbilityTabs({
         )
       })}
       <i
-        className="wiki-kit-marker"
+        className="wiki-kit-marker open-tabs-mark"
         ref={marker}
         data-follows={marker ? "" : undefined}
         style={marker ? undefined : ({ "--wiki-swipe-at": chosen } as CSSProperties)}

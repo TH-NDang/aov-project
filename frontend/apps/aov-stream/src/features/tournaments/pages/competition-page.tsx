@@ -128,7 +128,7 @@ function Tabs({
   return (
     <nav
       ref={row}
-      className="cp-tabs tn-comp-tabs"
+      className="cp-tabs tn-comp-tabs open-tabs"
       data-flush=""
       data-icons={compact || undefined}
       aria-label={text("Nội dung giải đấu", "Tournament content")}

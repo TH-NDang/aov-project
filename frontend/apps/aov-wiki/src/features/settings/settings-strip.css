@@ -1,22 +1,20 @@
 /*
  * The page's tabs (settings-strip.tsx): flat, in the page's own colour over one grey line, so the bar reads as the
- * top edge of the page rather than a box on it. The tab being read is in full white with a straight gold line under
- * it that glides from tab to tab; the others are muted. It stays under the header while the page scrolls.
+ * top edge of the page rather than a box on it. The tab being read is in full white and opens into the page
+ * (open-tabs.css), its frame gliding from tab to tab; the others are muted. It stays under the header while the page
+ * scrolls.
  */
 .wiki-settings-strip {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
   z-index: 5;
   margin: 0 0 20px;
-  background:
-    linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) bottom / 100% 1px no-repeat,
-    color-mix(in srgb, var(--aov-wiki-night) 94%, transparent);
+  background: color-mix(in srgb, var(--aov-wiki-night) 94%, transparent);
   backdrop-filter: blur(8px);
 }
 .wiki-settings-strip-row {
   position: relative;
   display: flex;
-  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -30,9 +28,6 @@
 .wiki-settings-strip-row[data-before][data-after] {
   mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
-.wiki-settings-strip-mark {
-  color: var(--aov-wiki-gold-bright);
-}
 .wiki-settings-tab {
   font: var(--wiki-type-category);
   display: inline-flex;
@@ -40,7 +35,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 14px;
   color: var(--aov-muted);
   text-decoration: none;
   white-space: nowrap;
@@ -67,8 +62,7 @@
     margin-bottom: 16px;
   }
   .wiki-settings-strip-row {
-    gap: 0;
-    padding-inline: calc(var(--wiki-gutter) - 10px);
+    padding-inline: var(--wiki-gutter);
   }
   .wiki-settings-tab {
     height: 46px;

@@ -56,7 +56,11 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
     })
   const compact = usePageLayout() === "compact"
   const tabRow = history.length > 0 && (
-    <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}>
+    <nav
+      className="cp-tabs open-tabs"
+      data-card=""
+      aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}
+    >
       <button
         type="button"
         aria-current={tab === "overview" ? "page" : undefined}

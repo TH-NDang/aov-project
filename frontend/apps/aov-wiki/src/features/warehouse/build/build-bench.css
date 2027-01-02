@@ -33,19 +33,18 @@
   padding: 0;
   background: none;
 }
-/* The shop or the order the items are bought in, the open one in the accent; the way back to the usual order at the end. */
+/*
+ * The shop or the order the items are bought in, the open one open into the panel (open-tabs.css); the way back to the
+ * usual order at the end.
+ */
 .wiki-build-items-tabs {
   display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--aov-line);
   margin-top: -6px;
 }
 .wiki-build-items-tabs > button {
   min-height: 40px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 0;
+  padding: 0 14px;
   background: none;
   color: var(--aov-muted);
   font: var(--wiki-type-entry);
@@ -55,7 +54,6 @@
   color: var(--aov-text);
 }
 .wiki-build-items-tabs > button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
   color: var(--aov-text);
 }
 .wiki-build-items-tabs > button[data-reset] {

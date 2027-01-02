@@ -352,7 +352,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     ...(channel ? [] : subscribers),
   ]
   const tabRow = tabs.length > 1 && (
-    <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
+    <nav className="cp-tabs open-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
       {tabs.map(([value, label]) => (
         <button
           key={value}

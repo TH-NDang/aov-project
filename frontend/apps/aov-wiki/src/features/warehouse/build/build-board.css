@@ -118,14 +118,7 @@ button.wiki-build-part-name:hover {
 }
 .wiki-build-part[aria-pressed="true"] {
   background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
-}
-/* A gold rule under the open part. */
-.wiki-build-part[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: var(--aov-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 45%, transparent);
 }
 .wiki-build-part-body {
   display: flex;
