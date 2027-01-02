@@ -133,10 +133,11 @@ def named(event: tuple[str, str, int, float, float]) -> tuple[str, str, int, flo
 
 
 def timeline(events: list[tuple[str, str, int, float, float]], duration: int | None) -> list[dict]:
-    """What was taken as the game's TimelineEvent JSON, one for each, in the order of the clock."""
+    """What was taken as the game's TimelineEvent JSON, one for each, in the order of the clock. Pages list fights and
+    objectives together, so their ids differ from those of fights ("auto-1")."""
     out = []
     for kind, side, added, first, last in events:
         at = round(last if last - first > LOOSE else (first + last) / 2)
         out += [(at if duration is None else min(at, duration), side, OBJECTIVES[kind])] * added
-    return [{"id": f"auto-{k}", "atSeconds": at, "kind": "OBJECTIVE", "side": side, "objective": objective}
+    return [{"id": f"auto-o{k}", "atSeconds": at, "kind": "OBJECTIVE", "side": side, "objective": objective}
             for k, (at, side, objective) in enumerate(sorted(out, key=lambda event: event[0]), 1)]

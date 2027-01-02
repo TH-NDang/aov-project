@@ -59,8 +59,8 @@ class TimelineTest(unittest.TestCase):
 
         self.assertEqual({e["kind"] for e in events}, {"OBJECTIVE"})
         self.assertEqual([(e["id"], e["atSeconds"], e["side"], e["objective"]) for e in events],
-                         [("auto-1", 608, "BLUE", "TURRET"), ("auto-2", 608, "BLUE", "TURRET"),
-                          ("auto-3", 1008, "RED", "BOSS")])
+                         [("auto-o1", 608, "BLUE", "TURRET"), ("auto-o2", 608, "BLUE", "TURRET"),
+                          ("auto-o3", 1008, "RED", "BOSS")])
 
     def test_what_was_taken_while_no_frame_was_read_is_put_where_it_was_first_seen(self):
         self.assertEqual(timeline([("DRAGON", "RED", 1, 300, 420)], 1400)[0]["atSeconds"], 420)
