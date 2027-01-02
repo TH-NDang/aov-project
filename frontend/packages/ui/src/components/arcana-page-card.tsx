@@ -116,7 +116,9 @@ function Gem({
 
 /**
  * An arcana page in one card, the same wherever a page is shown, laid out as the game's Prepare screen lays it out: the
- * level ring, each kind of stone once in a row with how many of it under it, then what the page gives in all.
+ * level ring, each kind of stone once in a row with how many of it under it, then what the page gives in all. `brief`
+ * is the page in one line: smaller, each count beside its stone, and what the page gives behind the ring, for a card
+ * that tells of more than the page.
  */
 export function ArcanaPageCard({
   level,
@@ -125,6 +127,7 @@ export function ArcanaPageCard({
   resolveIcon,
   peek,
   untitled,
+  brief,
   locale,
 }: {
   level: number
@@ -136,14 +139,19 @@ export function ArcanaPageCard({
   peek?: ArcanaGemPeek
   /** Leaves out the card's title, where the card stands under a label of its own. */
   untitled?: boolean
+  brief?: boolean
   locale: string
 }) {
   const text = localeText(locale)
   return (
-    <div className="aov-arcana-card">
+    <div className="aov-arcana-card" data-brief={brief || undefined}>
       {!untitled && <p className="aov-arcana-card-title">{text("Bảng ngọc", "Arcana page")}</p>}
       <div className="aov-arcana-card-page">
-        <ArcanaRingMark level={level} locale={locale} className="aov-arcana-card-ring" />
+        {brief ? (
+          <ArcanaLevelRing level={level} totals={totals} locale={locale} className="aov-arcana-card-ring" />
+        ) : (
+          <ArcanaRingMark level={level} locale={locale} className="aov-arcana-card-ring" />
+        )}
         <TooltipPrimitive.Provider delayDuration={80}>
           <ul className="aov-arcana-card-gems">
             {pieces.map((piece) => (
@@ -152,7 +160,7 @@ export function ArcanaPageCard({
           </ul>
         </TooltipPrimitive.Provider>
       </div>
-      <ArcanaTotals totals={totals} locale={locale} className="aov-arcana-card-totals" />
+      {!brief && <ArcanaTotals totals={totals} locale={locale} className="aov-arcana-card-totals" />}
     </div>
   )
 }

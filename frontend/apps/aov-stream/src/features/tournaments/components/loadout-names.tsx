@@ -26,7 +26,7 @@ export function heroHref(game: PublishedGame, seat: Participant) {
  * Who sat in a seat: the player over the hero, or the hero alone while nobody knows the player. `linked` names open the
  * player's page and the hero in the statistics of the competition; `mvp` says who the MVP was; `told` leaves out that
  * the player is not known, where it has been said of the whole side; `withHero` false leaves the hero of a known player
- * to its picture, which names it when pointed at.
+ * to its picture, which names it when pointed at; `beside` are more words of the line under the name.
  */
 export function SeatNames({
   game,
@@ -35,6 +35,7 @@ export function SeatNames({
   mvp = false,
   told = false,
   withHero = true,
+  beside = "",
 }: {
   game: PublishedGame
   seat: Participant
@@ -42,6 +43,7 @@ export function SeatNames({
   mvp?: boolean
   told?: boolean
   withHero?: boolean
+  beside?: string
 }) {
   const { text } = useStreamLocale()
   const nickname = nicknameOf(game, seat)
@@ -65,8 +67,13 @@ export function SeatNames({
         {mvp && isMvp(game, seat) && <MvpBadge className="tn-loadout-mvp" label={text("MVP ván", "Game MVP")} />}
       </strong>
       {nickname
-        ? withHero && <span>{heroName}</span>
-        : !told && <small>{text("Chưa rõ tuyển thủ", "Player not known")}</small>}
+        ? withHero && (
+            <span>
+              {heroName}
+              {beside && `, ${beside}`}
+            </span>
+          )
+        : !told && <small>{[text("Chưa rõ tuyển thủ", "Player not known"), beside].filter(Boolean).join(", ")}</small>}
     </span>
   )
 }

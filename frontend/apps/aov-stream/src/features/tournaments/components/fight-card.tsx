@@ -5,7 +5,7 @@ import { ObjectiveMark, PlaceMark, useObjectiveNoun } from "../../../components/
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import type { FightRow } from "../../../lib/fight-story"
+import { aheadWords, EVEN_WORDS, type FightRow } from "../../../lib/fight-story"
 import { clock } from "../../../lib/tournament-model"
 import { useTakenName } from "./game-track"
 import { MomentShare } from "./moment-share"
@@ -34,12 +34,13 @@ export function useGameSides(game: PublishedGame): GameSides {
 export function useFightWords(sides: GameSides) {
   const { text } = useStreamLocale()
   const takenName = useTakenName()
-  const outcome = (row: FightRow) =>
-    row.trade
-      ? text("Trao đổi chiêu", "Skills traded")
-      : row.ahead
-        ? text(`${sides.name[row.ahead]} có lợi`, `${sides.name[row.ahead]} came out ahead`)
-        : text("Cân nhau", "Even")
+  const outcome = (row: FightRow) => {
+    if (row.trade) return text("Trao đổi chiêu", "Skills traded")
+    if (!row.ahead) return text(...EVEN_WORDS)
+    const behind = row.ahead === "BLUE" ? "RED" : "BLUE"
+    const did = aheadWords(row.lives && [row.lives[row.ahead], row.lives[behind]])
+    return `${sides.name[row.ahead]} ${text(...did)}`
+  }
   const lives = (row: FightRow) => {
     if (!row.lives || row.trade) return null
     const [first, second] = row.ahead === sides.order[1] ? [sides.order[1], sides.order[0]] : sides.order

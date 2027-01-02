@@ -1,6 +1,6 @@
 /**
- * What Stream's drawn cards have in common (ADR-104): the page they stand on, the line at their foot with the owl and
- * the name of the top bar, and the faces and logos of a game. They are drawn with the Wiki's canvas helpers, by the one
+ * What Stream's drawn cards have in common (ADR-104): the page they stand on, the owl and the name of the top bar,
+ * the line at their foot, and the faces and logos of a game. They are drawn with the Wiki's canvas helpers, by the one
  * service that draws both apps' cards.
  */
 import { fileURLToPath } from "node:url"
@@ -86,13 +86,28 @@ export function write(
   return context.measureText(line).width
 }
 
-/** Where the game was played at the left of the foot, the owl and the name of the site at the right. */
+const brandWidth = (context: SKRSContext2D, logo: Image | null) =>
+  wordmarkWidth(context, BRAND.size, "stream") + (logo ? BRAND.owl + BRAND.gap : 0)
+
+/** The owl and the name of the site, from `start` on. */
+function drawOwn(context: SKRSContext2D, logo: Image | null, start: number, baseline: number) {
+  if (logo) context.drawImage(logo, start, baseline - BRAND.size * 0.36 - BRAND.owl / 2, BRAND.owl, BRAND.owl)
+  drawWordmark(context, start + (logo ? BRAND.owl + BRAND.gap : 0), baseline, BRAND.size, "left", "stream")
+}
+
+/** The same at the top of a card, in the corner its picture leaves free. */
+export const drawBrand = (context: SKRSContext2D, logo: Image | null, at: "left" | "right" = "right") =>
+  drawOwn(context, logo, at === "left" ? EDGE : WIDTH - EDGE - brandWidth(context, logo), EDGE + BRAND.size * 0.86)
+
+/** Where a game was played, at the left of the foot. */
+export const drawWhere = (context: SKRSContext2D, where: string, width: number) =>
+  write(context, where, EDGE, FOOT, { size: 28, color: STREAM_SOFT, width, least: 20 })
+
+/** The same with the owl and the name of the site at the right of the foot. */
 export function drawFoot(context: SKRSContext2D, where: string, logo: Image | null) {
-  const own = wordmarkWidth(context, BRAND.size, "stream") + (logo ? BRAND.owl + BRAND.gap : 0)
-  const start = WIDTH - EDGE - own
-  if (logo) context.drawImage(logo, start, FOOT - BRAND.size * 0.36 - BRAND.owl / 2, BRAND.owl, BRAND.owl)
-  drawWordmark(context, WIDTH - EDGE, FOOT, BRAND.size, "right", "stream")
-  write(context, where, EDGE, FOOT, { size: 28, color: STREAM_SOFT, width: start - EDGE - 32, least: 20 })
+  const own = brandWidth(context, logo)
+  drawOwn(context, logo, WIDTH - EDGE - own, FOOT)
+  drawWhere(context, where, WIDTH - EDGE * 2 - own - 32)
 }
 
 /** A picture whole inside a square, as a logo is shown. */

@@ -89,6 +89,32 @@
   border-top: 1px solid var(--aov-line);
 }
 
+/* The page in one line: the count beside each stone. */
+.aov-arcana-card[data-brief] {
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+}
+.aov-arcana-card[data-brief] .aov-arcana-card-page {
+  align-items: center;
+  gap: 10px;
+}
+.aov-arcana-card[data-brief] .aov-arcana-card-ring {
+  --aov-arcana-ring-size: 34px;
+}
+.aov-arcana-card[data-brief] .aov-arcana-card-gems {
+  gap: 4px 8px;
+}
+.aov-arcana-card[data-brief] .aov-arcana-card-stone {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 3px;
+}
+.aov-arcana-card[data-brief] .aov-arcana-card-gem-art {
+  width: 26px;
+  height: 26px;
+}
+
 /* A stone named, over the card. */
 .aov-arcana-card-tip {
   z-index: 110;

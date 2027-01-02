@@ -5,7 +5,7 @@ import { marksOf, pressAt, staffOf } from "../src/lib/watch-bar.ts"
 import { countsAt } from "../src/lib/watch-place.ts"
 import { rowsOf, toldAt } from "../src/lib/watch-rows.ts"
 import { storyOf } from "../src/lib/watch-story.ts"
-import { fightWords, rowWords } from "../src/lib/watch-words.ts"
+import { fightOutcome, fightWords, rowWords } from "../src/lib/watch-words.ts"
 import { SGP_BME, en, matchOf, vi, watchGames } from "./fixtures/watch.ts"
 
 // Game 1 of SGP–BME: team b plays blue, so A is red; 0:00 is second 1546 of the video.
@@ -138,17 +138,38 @@ test("a fight is a row of its own, told once it has ended; what it took is not t
   assert.deepEqual(
     rows.map((row) => rowWords(row, match, vi)),
     [
-      "Cân nhau 1–1 mạng ở Sông",
+      "Hòa 1–1 mạng ở Sông",
       "Murad vòng ra sau",
-      "SGP có lợi 3–1 mạng ở Hang Rồng, hạ Rồng, BME phá trụ",
+      "SGP thắng 3–1 mạng ở Hang Rồng, hạ Rồng, BME phá trụ",
       "SGP phá trụ",
       "Trao đổi chiêu ở Đường giữa",
     ],
   )
   assert.equal(
     fightWords(rows[2]!.fight!, match, en),
-    "SGP came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon, BME destroyed a tower",
+    "SGP won 3–1 at Abyssal Dragon pit, took the Abyssal Dragon, BME destroyed a tower",
   )
+})
+
+test("a side ahead of a fight won it only where it took more lives", () => {
+  const { chapter: one } = chapter()
+  const fight = rowsOf(one)[2]!.fight!
+  const match = matchOf(chapter().story)
+  const told = (lives: typeof fight.lives) => fightOutcome({ ...fight, lives }, match, vi)
+  const { team } = fight
+  const even = { A: 2, B: 2 }
+  assert.deepEqual(told({ A: team === "A" ? 3 : 1, B: team === "B" ? 3 : 1 }), {
+    outcome: "SGP thắng",
+    did: "thắng",
+    count: "3–1",
+  })
+  assert.deepEqual(told(even), { outcome: "SGP có lợi", did: "có lợi", count: "2–2" })
+  assert.deepEqual(told(null), { outcome: "SGP có lợi", did: "có lợi", count: null })
+  assert.deepEqual(fightOutcome({ ...fight, team: null, lives: even }, match, en), {
+    outcome: "Even",
+    did: null,
+    count: "2–2",
+  })
 })
 
 test("a fight that took the dragon once it had grown calls it by its grown name", () => {
@@ -156,10 +177,10 @@ test("a fight that took the dragon once it had grown calls it by its grown name"
   const fight = rowsOf(one)[2]!.fight!
   const match = matchOf(chapter().story)
   const grown = (kind: string, at: number) => kind === "ABYSSAL_DRAGON" && at >= 300
-  assert.equal(fightWords(fight, match, vi, grown), "SGP có lợi 3–1 mạng ở Hang Rồng, hạ Rồng tiến hóa, BME phá trụ")
+  assert.equal(fightWords(fight, match, vi, grown), "SGP thắng 3–1 mạng ở Hang Rồng, hạ Rồng tiến hóa, BME phá trụ")
   assert.equal(
     fightWords(fight, match, en, grown),
-    "SGP came out ahead 3–1 at Abyssal Dragon pit, took an evolved Abyssal Dragon, BME destroyed a tower",
+    "SGP won 3–1 at Abyssal Dragon pit, took an evolved Abyssal Dragon, BME destroyed a tower",
   )
 })
 

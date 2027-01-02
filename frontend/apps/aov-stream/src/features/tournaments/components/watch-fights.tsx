@@ -1,155 +1,83 @@
 import { useEffect, useRef } from "react"
 import type { ObjectiveKind } from "@aov/community-contracts"
 import { fightPlace } from "@aov/ui/lib/fight-places"
-import { ObjectiveMark, PlaceMark, useObjectiveNoun } from "../../../components/objective-mark"
+import { ObjectiveMark, PlaceMark } from "../../../components/objective-mark"
 import { StreamIcon } from "../../../components/stream-icon"
+import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { Tip } from "../../../components/stream-tip"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
 import { clock } from "../../../lib/tournament-model"
-import { fightOn, teamsDown } from "../../../lib/watch-place"
+import { fightOn } from "../../../lib/watch-place"
 import { leadIn } from "../../../lib/watch-story"
 import type { Chapter, MomentKind, WatchFight, WatchMatch, WatchTeam } from "../../../lib/watch-types"
-import { fightOutcome, fightWords, shortName } from "../../../lib/watch-words"
+import { fightOutcome, fightTook, fightWords } from "../../../lib/watch-words"
 import { MomentShare } from "./moment-share"
 import "./watch-fights.css"
 
 const isObjective = (kind: MomentKind): kind is ObjectiveKind => kind !== "KILL" && kind !== "NOTE"
 
-/** What a team took in a fight, as the signs of it; each says what it was when pointed at. */
-function Taken({ chapter, fight, team }: { chapter: Chapter; fight: WatchFight; team: WatchTeam }) {
-  const { text } = useStreamLocale()
-  const noun = useObjectiveNoun()
+/** The team that came out ahead by its logo; both teams', one over the other, where neither did. */
+function Ahead({ match, team }: { match: WatchMatch; team: WatchTeam | null }) {
+  const shown: WatchTeam[] = team ? [team] : ["A", "B"]
   return (
-    <span className="tn-room-fight-took">
-      {fight.taken.map(({ kind, count, team: owner, at }) => {
-        if (owner !== team || !isObjective(kind)) return null
-        return (
-          <Tip key={kind} label={text(...noun(kind, at))}>
-            <span>
-              <ObjectiveMark objective={kind} size={16} at={at} side={chapter.sides[team]} />
-              {count > 1 && <small>×{count}</small>}
-            </span>
-          </Tip>
-        )
+    <span className="tn-room-fight-ahead" data-both={!team || undefined}>
+      {shown.map((own) => {
+        const { logoUrl, logoDarkUrl, name } = match.teams[own]
+        return <StreamImage key={own} src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
       })}
     </span>
   )
 }
 
 /**
- * The lives both teams took, face to face as on the board over the lineups: the count of the team on the left, that of
- * the one on the right, and between them one line in the colours of their sides, parted as the lives were. Nothing was
- * lost in a trade of skills, and where nobody counted only who came out ahead is said.
+ * One teamfight, read as a sentence: when it began, who came out ahead and by how many lives, and under it where it was
+ * and what was taken. Pressed, its video plays.
  */
-function Lives({
-  match,
-  chapter,
-  fight,
-  order: [left, right],
-}: {
-  match: WatchMatch
-  chapter: Chapter
-  fight: WatchFight
-  order: [WatchTeam, WatchTeam]
-}) {
-  const { text } = useStreamLocale()
-  const { lives, trade, team } = fight
-  if (trade || !lives)
-    return (
-      <span className="tn-room-fight-said">
-        {trade
-          ? text("Trao đổi chiêu, không ai chết", "Skills traded, nobody died")
-          : fightOutcome(fight, match, text).outcome}
-      </span>
-    )
-  const none = lives[left] + lives[right] === 0
-  const part = (own: WatchTeam) =>
-    (none || lives[own] > 0) && (
-      <i data-side={(!none && chapter.sides[own]) || undefined} style={{ flexGrow: lives[own] || 1 }} />
-    )
-  const side = (own: WatchTeam) => (
-    <span className="tn-room-fight-team" data-ahead={team === own || undefined}>
-      <small>{shortName(match, own)}</small>
-      <b>{lives[own]}</b>
-    </span>
-  )
-  return (
-    <span className="tn-room-fight-lives">
-      {side(left)}
-      <span className="tn-room-fight-bar">
-        {part(left)}
-        {part(right)}
-      </span>
-      {side(right)}
-    </span>
-  )
-}
-
-/**
- * One teamfight: when and where, and the kills of the game once it was over; the lives both teams took in it; and what
- * each took with them. Pressed, its video plays.
- */
-function Fight({
-  match,
-  chapter,
-  fight,
-  order,
-  on,
-}: {
-  match: WatchMatch
-  chapter: Chapter
-  fight: WatchFight
-  order: [WatchTeam, WatchTeam]
-  on: boolean
-}) {
+function Fight({ match, chapter, fight, on }: { match: WatchMatch; chapter: Chapter; fight: WatchFight; on: boolean }) {
   const { text } = useStreamLocale()
   const { video, number } = chapter
-  const { second, board } = fight
-  const [left, right] = order
+  const { second } = fight
+  const { outcome, count } = fightOutcome(fight, match, text)
   const place = fightPlace(fight.place)
   const where = place ? text(place.name, place.en) : fight.place
   const words = `${clock(fight.from)}–${clock(fight.to)}: ${fightWords(fight, match, text)}`
-  const taken = fight.taken.some(({ kind }) => isObjective(kind))
-  const kills = board && {
-    short: text(`mạng ${board[left]}–${board[right]}`, `kills ${board[left]}–${board[right]}`),
-    whole: text(
-      `Tỉ số mạng sau giao tranh: ${shortName(match, left)} ${board[left]}, ${shortName(match, right)} ${board[right]}`,
-      `Kills after the fight: ${shortName(match, left)} ${board[left]}, ${shortName(match, right)} ${board[right]}`,
-    ),
-  }
+  const took = fightTook(fight, match, text, { told: fight.team })
+  const taken = fight.taken.flatMap(({ kind, at, team }, index) =>
+    isObjective(kind) ? [{ kind, at, side: team ? chapter.sides[team] : undefined, said: took[index]! }] : [],
+  )
   const body = (
     <>
-      <span className="tn-room-fight-head">
-        <span className="tn-room-fight-time">
-          {second != null && <StreamIcon name="play" size={10} />}
-          <time>{clock(fight.from)}</time>
+      <time>{clock(fight.from)}</time>
+      <Ahead match={match} team={fight.team} />
+      <span className="tn-room-fight-say">
+        <span className="tn-room-fight-outcome">
+          <span>{outcome}</span>
+          {count && <b>{count}</b>}
+          {fight.highlight && (
+            <span className="tn-room-fight-star">
+              <StreamIcon name="star" size={13} />
+            </span>
+          )}
         </span>
-        {where && (
-          <span className="tn-room-fight-place">
-            {place && <PlaceMark place={place} size={14} />}
-            <span>{where}</span>
+        {(where || taken.length > 0 || fight.trade) && (
+          <span className="tn-room-fight-facts">
+            {fight.trade && <span>{text("không ai chết", "nobody died")}</span>}
+            {where && (
+              <span>
+                {place && <PlaceMark place={place} size={14} />}
+                {where}
+              </span>
+            )}
+            {taken.map(({ kind, at, said }) => (
+              <span key={said}>
+                <ObjectiveMark objective={kind} size={14} at={at} />
+                {said}
+              </span>
+            ))}
           </span>
-        )}
-        {fight.highlight && (
-          <span className="tn-room-fight-star">
-            <StreamIcon name="star" size={13} />
-          </span>
-        )}
-        {kills && (
-          <Tip label={kills.whole}>
-            <span className="tn-room-fight-board">{kills.short}</span>
-          </Tip>
         )}
       </span>
-      <Lives match={match} chapter={chapter} fight={fight} order={order} />
-      {taken && (
-        <span className="tn-room-fight-foot">
-          <Taken chapter={chapter} fight={fight} team={left} />
-          <Taken chapter={chapter} fight={fight} team={right} />
-        </span>
-      )}
     </>
   )
   return (
@@ -201,7 +129,7 @@ function useKept(current: number | null) {
 
 /**
  * The teamfights of a game beside its video, in the order they began, each to be watched or shared; the one on screen
- * is marked. The team on the blue side stands on the left, as on the board of the lineups.
+ * is marked.
  */
 export function WatchFights({ match, chapter }: { match: WatchMatch; chapter: Chapter }) {
   const { text } = useStreamLocale()
@@ -210,7 +138,6 @@ export function WatchFights({ match, chapter }: { match: WatchMatch; chapter: Ch
     return fight?.number ?? null
   })
   const list = useKept(on)
-  const order = teamsDown(chapter)
   if (!chapter.fights.length)
     return (
       <p className="tn-room-fact">
@@ -220,14 +147,7 @@ export function WatchFights({ match, chapter }: { match: WatchMatch; chapter: Ch
   return (
     <ol ref={list} className="tn-room-fights" aria-label={text("Các giao tranh của ván", "Teamfights of the game")}>
       {chapter.fights.map((fight) => (
-        <Fight
-          key={fight.number}
-          match={match}
-          chapter={chapter}
-          fight={fight}
-          order={order}
-          on={fight.number === on}
-        />
+        <Fight key={fight.number} match={match} chapter={chapter} fight={fight} on={fight.number === on} />
       ))}
     </ol>
   )

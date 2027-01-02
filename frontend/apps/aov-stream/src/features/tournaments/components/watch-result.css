@@ -141,17 +141,15 @@
 }
 .tn-room-ban {
   --reference-size: 100%;
-  --reference-radius: var(--aov-radius-control);
+  --reference-radius: 0px;
   display: flex;
   width: var(--room-ban);
   height: var(--room-ban);
   flex: none;
-  border-radius: var(--aov-radius-control);
 }
 /* A ban wears the shared look (BAN_FACE); one nobody saw or made is a plate in a dashed line. */
 .tn-room-ban > i {
   width: 100%;
-  border-radius: inherit;
   background: var(--hub-plate);
 }
 /* A ban still to come while the game is being drafted: its place is open. */

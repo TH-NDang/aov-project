@@ -22,7 +22,7 @@ const ROOM = { top: 72, right: 12, bottom: 12, left: 12 }
 export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
 
 /** Places in the row of a player's other items; where more were recorded, the last one counts the rest. */
-const OTHER_PLACES = 10
+const OTHER_PLACES = 8
 
 /**
  * Every other item recorded of a player, in a row under the items they ended with, smaller and faded: what was bought

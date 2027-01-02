@@ -1,5 +1,6 @@
 import { fightPlace } from "@aov/ui/lib/fight-places"
 import { videoToGame } from "@aov/ui/lib/game-video"
+import { aheadWords, EVEN_WORDS } from "./fight-story.ts"
 import { clock } from "./tournament-model.ts"
 import { pausedBy, scoreAt } from "./watch-place.ts"
 import type { WatchFailure, WatchView } from "./watch-store.ts"
@@ -131,17 +132,27 @@ function doneWords(team: WatchTeam | null, title: string | null, taken: Taken[],
   return team ? `${shortName(match, team)} ${what}` : what
 }
 
-/** How a fight went: who came out ahead, or that it was even or a trade of skills, and the lives, the ahead side's first. */
-export function fightOutcome(fight: WatchFight, match: Teams, text: Say): { outcome: string; count: string | null } {
+/**
+ * How a fight went: who came out ahead, or that it was even or a trade of skills, and the lives, the ahead side's first;
+ * `did` is what the side ahead did, for a place that names the team by itself.
+ */
+export function fightOutcome(
+  fight: WatchFight,
+  match: Teams,
+  text: Say,
+): { outcome: string; did: string | null; count: string | null } {
   const { team, lives, trade } = fight
-  const other = (of: WatchTeam): WatchTeam => (of === "A" ? "B" : "A")
-  const count = lives && !trade ? (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`) : null
-  const outcome = trade
-    ? text("Trao đổi chiêu", "Skills traded")
-    : team
-      ? text(`${shortName(match, team)} có lợi`, `${shortName(match, team)} came out ahead`)
-      : text("Cân nhau", "Even")
-  return { outcome, count }
+  const pair = lives && ([lives[team ?? "A"], lives[team === "B" ? "A" : "B"]] as const)
+  const did = team && !trade ? text(...aheadWords(pair)) : null
+  return {
+    outcome: trade
+      ? text("Trao đổi chiêu", "Skills traded")
+      : team
+        ? `${shortName(match, team)} ${did}`
+        : text(...EVEN_WORDS),
+    did,
+    count: pair && !trade ? pair.join("–") : null,
+  }
 }
 
 /** What was taken while a fight lasted, each with the team that took it, but the one a reader has just been told of. */

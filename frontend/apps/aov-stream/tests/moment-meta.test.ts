@@ -31,7 +31,7 @@ test("a seat without a name is the team's, and is linked by its side and lane", 
 
 test("a link to a teamfight tells when it was, who came out ahead, what it took and the kills after it", () => {
   const vi = meta("?game=3&fight=404")
-  assert.equal(vi.title, "Giao tranh 6:44: BBB có lợi 2–1, ván 3 AAA gặp BBB")
+  assert.equal(vi.title, "Giao tranh 6:44: BBB thắng 2–1, ván 3 AAA gặp BBB")
   assert.match(vi.description!, /Từ 6:44 đến 7:00 ở hang Rồng, AAA /i)
   assert.match(vi.description!, /Tỉ số mạng sau giao tranh AAA 1–3 BBB\. BBB thắng ván này sau 26:21\.$/)
   // The link keeps the second the fight begins at today, whichever second near it was asked for.

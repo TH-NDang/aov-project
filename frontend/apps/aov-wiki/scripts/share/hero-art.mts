@@ -14,10 +14,12 @@ export interface Art {
   focal?: SharedPicture["focalPoint"]
 }
 
-/** Where the hero's face is in the wide picture, beside the rows, and how far right the artwork may begin for it. */
-const WIDE_HERO = { x: 880, from: 440, latest: 600 }
-/** Where the wide picture's artwork comes out of the page's color, and where it is clear. */
-const WIDE_FADE = [520, 930] as const
+/**
+ * Where the artwork stands in a wide picture, beside the rows: the hero's face at `x`, the left edge at `from`, or as far
+ * right as `latest` for the face, and `fade` where it comes out of the page's color and where it is clear.
+ */
+export type WidePlace = { x: number; from: number; latest: number; fade: readonly [from: number, clear: number] }
+const WIDE_PLACE: WidePlace = { x: 880, from: 440, latest: 600, fade: [520, 930] }
 /** How wide an upright portrait stands at its edge: it is a small picture, which the whole width would blur. */
 const WIDE_PORTRAIT = 440
 /** Artwork at least this much wider than high is laid out by where the hero stands in it. */
@@ -92,12 +94,12 @@ export function drawPortrait(
 }
 
 /** The artwork at the right of a wide picture, whose rows stand at the left. */
-export function drawWideArt(context: SKRSContext2D, art: Art, page?: string) {
+export function drawWideArt(context: SKRSContext2D, art: Art, page?: string, place: WidePlace = WIDE_PLACE) {
   const { width, height } = SHARE_CARD
   if (!isLandscape(art.image)) return drawPortrait(context, art, width, height, WIDE_PORTRAIT, page)
-  const across = Math.max(width - WIDE_HERO.from, (art.image.width * height) / art.image.height)
+  const across = Math.max(width - place.from, (art.image.width * height) / art.image.height)
   // Artwork with the hero at its left begins further right, or the rows would stand on the face.
-  const x = between(WIDE_HERO.from, WIDE_HERO.x - across * (art.focal?.x ?? 0.5), WIDE_HERO.latest)
-  fill(context, art, { x, width: width - x, height }, WIDE_HERO.x)
-  fade(context, [Math.max(WIDE_FADE[0], x), 0], [WIDE_FADE[1], 0], width, height, page)
+  const x = between(place.from, place.x - across * (art.focal?.x ?? 0.5), place.latest)
+  fill(context, art, { x, width: width - x, height }, place.x)
+  fade(context, [Math.max(place.fade[0], x), 0], [place.fade[1], 0], width, height, page)
 }

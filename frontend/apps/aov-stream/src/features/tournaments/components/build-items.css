@@ -1,0 +1,122 @@
+/* The items a player held, two in a row where there is room: each large, its name over when it was bought. */
+.tn-held {
+  --reference-size: 46px;
+  --held-column: max(212px, calc(50% - 8px));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--held-column)), 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-held > li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.tn-held > li > span:last-child {
+  min-width: 0;
+}
+.tn-held b {
+  display: block;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-held li .tn-held-facts {
+  column-gap: 8px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-held time {
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+/*
+ * The order the items were bought in, a row for each part of the game: its name, then the items with their times under
+ * them. The only colours are those of the items the player kept.
+ */
+.tn-order {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-order > h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-order > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px 14px;
+}
+.tn-order > div > ol:only-child {
+  grid-column: 1 / -1;
+}
+.tn-order p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-order p > b {
+  display: block;
+  font-weight: 600;
+}
+.tn-order small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.tn-order ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-order li {
+  --reference-size: 38px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.tn-order-item {
+  display: flex;
+}
+.tn-order [data-gone] > .tn-order-item {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.tn-order time {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+@media (max-width: 599.98px) {
+  /* The name of a part of the game stands over its items. */
+  .tn-order > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tn-order p {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+}

@@ -19,14 +19,13 @@ import { findReference, hasLoadout, present, snapshotAt } from "./tournament-mod
 export type Fate = "HELD" | "UPGRADED" | "SOLD"
 /** An item with the game second it was bought, where that is known. */
 export type BuiltPart = { item: Selection; atSeconds: number | null }
-/** An item a player had, the earlier ones it grew from, and whether it was bought for protection. */
-export type BuiltItem = BuiltPart & { from: BuiltPart[]; protective: boolean }
-/** An item of the path with what became of it, and the earlier items sold for it. */
+/** An item a player had: the earlier ones it grew from, those sold for it, and whether it was bought for protection. */
+export type BuiltItem = BuiltPart & { from: BuiltPart[]; replaces: BuiltPart[]; protective: boolean }
+/** An item of the path with what became of it. */
 export type PathStep = BuiltItem & {
   fate: Fate
-  /** The later item it went into or was sold for, with its place in the path; null when nothing recorded follows it. */
-  next: (BuiltPart & { at: number }) | null
-  replaces: BuiltPart[]
+  /** The later item it went into or was sold for; null when nothing recorded follows it. */
+  next: BuiltPart | null
 }
 
 /** What a player had, the way a reader asks for it: what they ended with, and the path that led there. */
@@ -77,7 +76,7 @@ function fromSteps(steps: BuildStep[]): BuildView {
       from: partsOf(at, step.from),
       protective: step.role === "PROTECTIVE",
       fate: fate(at),
-      next: later ? { item: later.item, atSeconds: later.atSeconds ?? null, at: next[at]! } : null,
+      next: later ? { item: later.item, atSeconds: later.atSeconds ?? null } : null,
       replaces: partsOf(at, step.replaces),
     }
   })
@@ -101,7 +100,7 @@ function fromInventory(snapshot: EquipmentSnapshot, catalog: Catalog, whole: boo
   const shown = whole || held.every(lowest) ? held : held.filter((item) => !lowest(item))
   return {
     source: "INVENTORY",
-    end: shown.map((item) => ({ item, atSeconds: null, from: [], protective: false })),
+    end: shown.map((item) => ({ item, atSeconds: null, from: [], replaces: [], protective: false })),
     path: [],
     unread: Math.max(0, BUILD_ITEM_SLOTS - read.length),
     atSeconds: snapshot.atSeconds,
@@ -120,33 +119,28 @@ export function buildOf(participant: Participant, catalog: Catalog): BuildView |
   return last ? fromInventory(last, catalog, false) : null
 }
 
-/** Seconds between the marks on the time of a chart. */
-const TICK = 300
-/** The share of a chart at its end that holds the length of the game, so no other mark stands there. */
-const END_ROOM = 0.12
-
-/** One bar of a chart of the path, as shares of the game; `open` where the item was sold for nothing recorded. */
-export type PathBar = { from: number; to: number; open: boolean }
-export type PathChart = { bars: PathBar[]; ticks: number[] }
+/** The parts of a game its items are told by, with the second each begins at. */
+const PHASES = [
+  ["EARLY", 0],
+  ["MIDDLE", 480],
+  ["LATE", 960],
+] as const
+export type Phase = (typeof PHASES)[number][0]
 
 /**
- * The items of a path as bars over the minutes of a game, each from when it was bought until it went into another, was
- * sold or the game ended. Null where that cannot be drawn: the length of the game or the time of an item is not known.
+ * The items of a path by the part of the game they were bought in, in the order bought; a part without items is left
+ * out. An item whose time nobody wrote down stays with the one before it. Without any time they are one list.
  */
-export function pathChart(path: PathStep[], duration: number | null | undefined): PathChart | null {
-  if (!duration || path.length < 2) return null
-  if (path.some(({ atSeconds }) => atSeconds == null || atSeconds > duration)) return null
-  const share = (second: number) => Math.min(1, Math.max(0, second / duration))
-  const bars = path.map((step) => {
-    const from = share(step.atSeconds!)
-    return {
-      from,
-      to: Math.max(from, share(step.next?.atSeconds ?? duration)),
-      open: step.fate === "SOLD" && !step.next,
-    }
+export function pathPhases(path: PathStep[]): { phase: Phase | null; steps: PathStep[] }[] {
+  if (path.every((step) => step.atSeconds == null)) return path.length ? [{ phase: null, steps: path }] : []
+  let second = 0
+  const phases = path.map((step) => {
+    second = step.atSeconds ?? second
+    return PHASES.reduce<Phase>((phase, [later, start]) => (second >= start ? later : phase), "EARLY")
   })
-  const ticks = Array.from({ length: Math.floor((duration * (1 - END_ROOM)) / TICK) + 1 }, (_, at) => at * TICK)
-  return { bars, ticks }
+  return PHASES.map(([phase]) => ({ phase, steps: path.filter((_, at) => phases[at] === phase) })).filter(
+    ({ steps }) => steps.length,
+  )
 }
 
 /** What a player held at a second of the game: the inventory shown last by then, whole. */

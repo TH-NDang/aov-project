@@ -1,7 +1,7 @@
 /*
  * One player beside the video, in the column of its side: the hero, the MVP's plate under its middle, beside it who
  * played it over the spell, the main emblem and the arcana level ring, and under them the items, with every other item
- * recorded in a smaller, faded row below; a wide column has the items beside the name. The column on the right is
+ * recorded in a smaller, faded row below, heroes and items in plain squares; a wide column has the items beside the name. The column on the right is
  * mirrored, its hero at the outer edge. The room says how large the parts are by the height of its video (--room-seat,
  * --room-seat-pad, --room-kit, --room-name); the items share the width of the column, within bounds. The whole row is
  * the button that opens the card. A row taller than its neighbour of the other side keeps its hero level with it.
@@ -11,6 +11,7 @@
   --seat-face: var(--room-seat);
   --seat-kit: var(--room-kit);
   --seat-item: min(26px, (100cqi - 10px) / 6);
+  --aov-gear-corner: 0px;
   display: grid;
   width: calc(100% + 8px);
   min-width: 0;
@@ -88,11 +89,10 @@
 /* The hero in the ring of its side, the turn it was picked at on its outer corner. */
 .tn-seat-face {
   --reference-size: var(--seat-face);
-  --reference-radius: 6px;
+  --reference-radius: 0px;
   position: relative;
   display: flex;
   grid-area: face;
-  border-radius: 6px;
   box-shadow: 0 0 0 1.5px var(--side);
 }
 .tn-seat-turn {
@@ -106,7 +106,6 @@
   place-items: center;
   padding: 0 3px;
   border: 1px solid var(--hub-border-strong);
-  border-radius: 5px;
   background: var(--hub-raised);
   color: var(--hub-text);
   font: 700 10px/1 var(--hub-font);
@@ -178,19 +177,17 @@
 }
 .tn-seat-held {
   --reference-size: var(--seat-item);
-  --reference-radius: 4px;
   display: grid;
   grid-template-columns: repeat(6, var(--seat-item));
   gap: 2px;
 }
 /*
- * The other items: ten to the width of six, faded; what went into another item or was sold also greyed. Pointed at or
+ * The other items: eight to the width of six, faded; what went into another item or was sold also greyed. Pointed at or
  * opened, the row of the player brings them forward. Where more were recorded, the last place counts the rest.
  */
 .tn-seat-others {
-  --seat-other: calc(var(--seat-item) * 0.6 - 0.8px);
+  --seat-other: calc(var(--seat-item) * 0.75 - 0.5px);
   --reference-size: var(--seat-other);
-  --reference-radius: 3px;
   display: grid;
   grid-auto-columns: max-content;
   grid-auto-flow: column;
@@ -198,25 +195,23 @@
 }
 .tn-seat-others > span {
   display: flex;
-  opacity: 0.5;
+  opacity: 0.7;
   transition: opacity 120ms;
 }
 .tn-seat-others > span[data-gone] {
-  filter: grayscale(0.7);
+  filter: grayscale(1);
 }
 .tn-seat:is(:hover, [data-state="open"]) .tn-seat-others > span {
-  opacity: 0.85;
+  opacity: 1;
 }
 .tn-seat-others > small {
   display: grid;
-  min-width: var(--seat-other);
+  width: var(--seat-other);
   height: var(--seat-other);
   place-items: center;
-  padding: 0 2px;
-  border-radius: 3px;
   background: var(--room-fill);
   color: var(--hub-text-soft);
-  font: 700 9px/1 var(--hub-font);
+  font: 700 10px/1 var(--hub-font);
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
@@ -231,10 +226,8 @@
   width: var(--seat-kit);
   border-radius: 50%;
 }
-/* The shape of an item's socket, so an unread place lines up with the items beside it. */
 .tn-seat-held > i {
   width: var(--seat-item);
-  border-radius: 22%;
 }
 /* A wide column, as under the video of a tablet, has the items beside the name and the kit, as high as the hero. */
 @container tn-room-seat (min-width: 290px) {
@@ -317,7 +310,7 @@
     line-height: 18px;
   }
 }
-/* The card a row opens: as the lineup of a game opens it, wider where it draws the way the items were bought. */
+/* The card a row opens: as the lineup of a game opens it, wider where it has items, two in a row with their names. */
 .tn-seat-card {
   width: 392px;
   max-width: calc(100vw - 32px);
@@ -329,6 +322,8 @@
 .tn-seat-card:focus-visible {
   outline: none;
 }
-.tn-seat-card:has(.tn-path-chart) {
-  width: 600px;
+@media (min-width: 900px) {
+  .tn-seat-card:has(.tn-held) {
+    width: 560px;
+  }
 }

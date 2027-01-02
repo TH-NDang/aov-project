@@ -67,9 +67,10 @@ export function kdaWords({ seat }: GameSeat) {
   return kills == null || deaths == null || assists == null ? null : `${kills}/${deaths}/${assists}`
 }
 
-/** The round and the tournament a game was played in. */
-export const whereWords = ({ series, tournament }: PublishedGame, locale: string) =>
-  [seriesRound(series, locale), tournament.name].filter(Boolean).join(", ")
+/** The round and the tournament a game was played in, each where it is known. */
+export const whereParts = ({ series, tournament }: PublishedGame, locale: string) =>
+  [seriesRound(series, locale), tournament.name].filter((part): part is string => !!part)
+export const whereWords = (game: PublishedGame, locale: string) => whereParts(game, locale).join(", ")
 
 const facing = (shared: SharedGame, say: LocaleText) =>
   say(

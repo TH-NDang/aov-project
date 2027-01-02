@@ -25,6 +25,12 @@ export function periodName(
 
 export const laneName = (lane: Lane, text: Say) => text(LANE_NAMES[lane][0], LANE_NAMES[lane][1])
 
+/** The same inside a line of words, where Vietnamese keeps a capital to the lane's own name. */
+export const laneInline = (lane: Lane, text: Say) => {
+  const [vi, en] = LANE_NAMES[lane]
+  return text(vi.charAt(0).toLocaleLowerCase("vi-VN") + vi.slice(1), en)
+}
+
 /** A number of games in words. */
 export const gamesText = (count: number, text: Say, languageTag: string) => {
   const figure = count.toLocaleString(languageTag)

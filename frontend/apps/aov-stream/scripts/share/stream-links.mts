@@ -77,9 +77,9 @@ export function streamLinks({
           }),
         )
       if (moment.kind !== "FIGHT") return drawGame(shared, tools)
-      const { icons, whole } = await reads.objectives()
+      const { grown, whole } = await reads.objectives()
       if (!whole) lacking()
-      return drawFight(shared, moment.fight, tools, icons)
+      return drawFight(shared, moment.fight, tools, grown)
     })
   }
 

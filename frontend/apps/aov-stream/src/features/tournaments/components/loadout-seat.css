@@ -128,9 +128,11 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 .tn-loadout-who a {
   pointer-events: auto;
 }
-/* A card with a chart of the path needs room for the minutes. */
-.tn-loadout-panel:has(.tn-path-chart) {
-  width: 600px;
+/* A card with items holds two of them in a row, each with its name. */
+@media (min-width: 900px) {
+  .tn-loadout-panel:has(.tn-held) {
+    width: 560px;
+  }
 }
 .tn-loadout-panel {
   width: 392px;
