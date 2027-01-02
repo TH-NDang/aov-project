@@ -319,6 +319,21 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
         """, nativeQuery = true)
     List<String> allMedia();
 
+    /**
+     * Pages whose draft or published links lead to YouTube, those in the trash left out. Native: matches the links
+     * inside the jsonb documents.
+     */
+    @Query(value = """
+        SELECT * FROM community.page p
+        WHERE (jsonb_path_exists(content, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")')
+            OR jsonb_path_exists(published_content, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")')
+            OR jsonb_path_exists(presentation, '$.links[*].url ? (@ like_regex "^https?://((www|m)[.])?youtube[.]com/" flag "i")'))
+          AND NOT EXISTS (SELECT 1 FROM tournament.trashed_identity trashed
+                          WHERE trashed.kind = p.kind AND trashed.id = p.entity_id)
+        ORDER BY published_content IS NULL, updated_at DESC, id
+        """, nativeQuery = true)
+    List<PageRecord> linkingYouTube();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PageRecord p where p.id = :id")
     Optional<PageRecord> lock(UUID id);

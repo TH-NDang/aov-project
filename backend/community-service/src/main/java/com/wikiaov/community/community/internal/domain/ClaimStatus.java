@@ -1,6 +1,6 @@
 package com.wikiaov.community.community.internal.domain;
 
-/** Where a request to manage a page stands: waiting for review, approved or rejected. */
+/** Where a reader's request stands, to manage a page or to have a channel listed: waiting, approved or rejected. */
 public enum ClaimStatus {
     PENDING,
     APPROVED,

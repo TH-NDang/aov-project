@@ -14,6 +14,7 @@ import com.wikiaov.community.platform.PageSlice;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,9 +46,14 @@ public class PageNotifications {
 
     /** Sends a notification whose kind needs no parameters. */
     public void send(String actor, UUID pageId, NotificationKind kind) {
-        requireParameters(kind, Map.of());
+        send(actor, pageId, kind, Map.of());
+    }
 
-        save(actor, pageId, kind, Map.of());
+    /** Sends a notification with its parameters; {@code pageId} is null when no page is behind it. */
+    public void send(String actor, @Nullable UUID pageId, NotificationKind kind, Map<String, String> parameters) {
+        requireParameters(kind, parameters);
+
+        save(actor, pageId, kind, parameters);
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +81,7 @@ public class PageNotifications {
         row.setReadAt(Instant.now());
     }
 
-    private void save(String actor, UUID pageId, NotificationKind kind, Map<String, String> parameters) {
+    private void save(String actor, @Nullable UUID pageId, NotificationKind kind, Map<String, String> parameters) {
         notifications.save(PageNotification.of(actor, pageId, kind, parameters, Instant.now()));
     }
 

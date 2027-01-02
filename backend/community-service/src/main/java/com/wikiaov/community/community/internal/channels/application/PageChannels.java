@@ -44,8 +44,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * The YouTube channels pages link to, shown inside the site (ADR-034). Only a channel that a published page links to can
- * be read, so the quota is spent on the site's own channels. The newest uploads come from the free feed and are
+ * The YouTube channels pages link to, shown inside the site (ADR-034). Readers can only ask for
+ * a channel that a published page links to, so the quota is spent on the site's own channels. The newest uploads come from the free feed and are
  * completed by the Data API when it is on; older ones come from the Data API alone. Answers are kept: a channel's facts
  * for a day, lists of videos for half an hour; after that the kept answer is still given at once while a new one is
  * read behind it, so readers rarely wait for YouTube. The facts, the newest uploads and the start of each list outlive
@@ -149,6 +149,14 @@ public class PageChannels {
         }
     }
 
+    /**
+     * A channel no page links to yet, for an administrator who reviews it; null when YouTube cannot be read now or has
+     * no such channel.
+     */
+    public @Nullable Channel reviewed(ChannelAddress address) {
+        return readOrNone(address);
+    }
+
     private @Nullable Channel readOrNone(ChannelAddress address) {
         try {
             return read(address);
@@ -226,7 +234,7 @@ public class PageChannels {
     }
 
     /** The links a published page shows: on a community page, the ones its representatives chose. */
-    private static List<PageContent.Link> shownLinks(PageRecord page) {
+    public static List<PageContent.Link> shownLinks(PageRecord page) {
         var content = page.getPublishedContent();
         if (PageAccess.community(page)) {
             content = content.present(page.getPresentation());
