@@ -41,7 +41,10 @@ export function videoClock(seconds: number): string {
   return `${hours}:${minutes}:${rest}`
 }
 
-export function shortName(match: WatchMatch, team: WatchTeam): string {
+/** The teams of a match, all that the name of one is read from. */
+type Teams = Pick<WatchMatch, "teams">
+
+export function shortName(match: Teams, team: WatchTeam): string {
   return match.teams[team].shortName || match.teams[team].name
 }
 
@@ -118,7 +121,7 @@ function takenWords({ kind, count, grown }: Taken, text: Say): string {
 }
 
 /** What happened, with the team it belongs to; a note says its own words. */
-function doneWords(team: WatchTeam | null, title: string | null, taken: Taken[], match: WatchMatch, text: Say) {
+function doneWords(team: WatchTeam | null, title: string | null, taken: Taken[], match: Teams, text: Say) {
   if (title) return title
   const what = taken
     .map((item) => takenWords(item, text))
@@ -129,11 +132,7 @@ function doneWords(team: WatchTeam | null, title: string | null, taken: Taken[],
 }
 
 /** How a fight went: who came out ahead, or that it was even or a trade of skills, and the lives, the ahead side's first. */
-export function fightOutcome(
-  fight: WatchFight,
-  match: WatchMatch,
-  text: Say,
-): { outcome: string; count: string | null } {
+export function fightOutcome(fight: WatchFight, match: Teams, text: Say): { outcome: string; count: string | null } {
   const { team, lives, trade } = fight
   const other = (of: WatchTeam): WatchTeam => (of === "A" ? "B" : "A")
   const count = lives && !trade ? (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`) : null
@@ -145,18 +144,28 @@ export function fightOutcome(
   return { outcome, count }
 }
 
+/** What was taken while a fight lasted, each with the team that took it, but the one a reader has just been told of. */
+export function fightTook(
+  fight: WatchFight,
+  match: Teams,
+  text: Say,
+  { grown, told = null }: { grown?: Grown; told?: WatchTeam | null } = {},
+): string[] {
+  return fight.taken.map((item) => {
+    const what = takenWords({ ...item, grown: grown?.(item.kind, item.at) }, text)
+    return item.team && item.team !== told ? `${shortName(match, item.team)} ${what}` : what
+  })
+}
+
 /**
  * What a fight came to, its team ahead first: "FL came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon".
  * What the other team took there is said with its name.
  */
-export function fightWords(fight: WatchFight, match: WatchMatch, text: Say, grown?: Grown): string {
+export function fightWords(fight: WatchFight, match: Teams, text: Say, grown?: Grown): string {
   const { outcome, count } = fightOutcome(fight, match, text)
   const place = fightPlace(fight.place)
   const where = place ? text(` ở ${place.name}`, ` at ${place.en}`) : ""
-  const took = fight.taken.map((item) => {
-    const what = takenWords({ ...item, grown: grown?.(item.kind, item.at) }, text)
-    return item.team && item.team !== fight.team ? `${shortName(match, item.team)} ${what}` : what
-  })
+  const took = fightTook(fight, match, text, { grown, told: fight.team })
   return [`${outcome}${count ? text(` ${count} mạng`, ` ${count}`) : ""}${where}`, ...took].join(", ")
 }
 

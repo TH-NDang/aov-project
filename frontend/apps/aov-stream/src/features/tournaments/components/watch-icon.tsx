@@ -42,15 +42,26 @@ export function RoomEnds({ children }: { children: ReactNode }) {
   return <span className="tn-room-ends">{children}</span>
 }
 
-/** What can be done now, in words: going on past what is on (`skip`), staying with it (`stay`), or another thing. */
+/**
+ * What can be done now, in words: going on past what is on (`skip`), staying with it (`stay`), or another thing. `note`
+ * says what is on or how long it lasts, in small words under them.
+ */
 export function RoomPress({
   kind,
+  note,
   children,
   ...button
-}: Omit<ComponentProps<"button">, "type" | "className"> & { kind?: "skip" | "stay" }) {
+}: Omit<ComponentProps<"button">, "type" | "className"> & { kind?: "skip" | "stay"; note?: ReactNode }) {
   return (
     <button type="button" {...button} className={kind ? `tn-room-press tn-room-${kind}` : "tn-room-press"}>
-      {children}
+      {note ? (
+        <span className="tn-room-press-words">
+          {children}
+          <small>{note}</small>
+        </span>
+      ) : (
+        children
+      )}
       {kind === "skip" && <StreamIcon name="skip" size={15} />}
     </button>
   )

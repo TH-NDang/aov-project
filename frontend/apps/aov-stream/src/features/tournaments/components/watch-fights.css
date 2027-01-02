@@ -1,0 +1,195 @@
+/*
+ * The teamfights of a game beside its video: one card each, the whole of which plays it, with the share button at its
+ * corner. Both teams face each other in it as their lineups do, blue on the left.
+ */
+.tn-room-fights {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+.tn-room-fight {
+  --fight-pad: 9px;
+  position: relative;
+  min-width: 0;
+}
+.tn-room-fight-body {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--hub-radius-sm);
+  padding: var(--fight-pad) 12px calc(var(--fight-pad) + 1px);
+  background: var(--room-fill);
+  color: var(--hub-text);
+  text-align: left;
+  transition: background-color 120ms;
+}
+button.tn-room-fight-body:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 10%);
+}
+button.tn-room-fight-body:focus-visible {
+  outline-offset: -2px;
+}
+.tn-room-fight[data-on] > .tn-room-fight-body {
+  border-color: var(--hub-text-soft);
+  background: rgb(255 255 255 / 11%);
+}
+.tn-room-fight-parts {
+  display: grid;
+  gap: 7px;
+}
+/* The corner of the card is the share button's. */
+.tn-room-fight-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding-right: 30px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-room-fight-time {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-room-fight-time > svg {
+  fill: currentColor;
+}
+.tn-room-fight-place {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--hub-text-soft);
+}
+.tn-room-fight-place > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-room-fight-star {
+  display: inline-flex;
+  flex: none;
+  color: var(--aov-medal-gold);
+}
+.tn-room-fight-star > svg {
+  fill: currentColor;
+}
+.tn-room-fight-lives {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.tn-room-fight-team {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--hub-muted);
+}
+.tn-room-fight-team:last-child {
+  flex-direction: row-reverse;
+}
+.tn-room-fight-team > small {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-room-fight-team > b {
+  min-width: 1ch;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tn-room-fight-team[data-ahead] {
+  color: var(--hub-text);
+}
+.tn-room-fight-bar {
+  display: flex;
+  height: 5px;
+  gap: 2px;
+}
+.tn-room-fight-bar > i {
+  flex: 0 1 0;
+  border-radius: 3px;
+  background: var(--hub-muted);
+}
+.tn-room-fight-bar > [data-side="BLUE"] {
+  background: var(--hub-blue);
+}
+.tn-room-fight-bar > [data-side="RED"] {
+  background: var(--hub-red);
+}
+.tn-room-fight-said {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+/* What each took stands under its team. */
+.tn-room-fight-foot {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tn-room-fight-took {
+  display: flex;
+  gap: 6px;
+}
+.tn-room-fight-took > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.tn-room-fight-took small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-room-fight-board {
+  flex: none;
+  margin-left: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-room-fight > .tn-room-fight-share {
+  position: absolute;
+  top: calc(var(--fight-pad) + 10px - var(--room-target) / 2);
+  right: 2px;
+}
+.tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fights {
+  gap: 6px;
+}
+.tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fight {
+  --fight-pad: 6px;
+}
+.tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fight-parts {
+  gap: 4px;
+}
+/* Under the video of a wide window two stand side by side. */
+@container tn-room-side (min-width: 600px) {
+  .tn-room-fights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (forced-colors: active) {
+  .tn-room-fight-body {
+    border-color: CanvasText;
+  }
+  .tn-room-fight[data-on] > .tn-room-fight-body {
+    border-color: Highlight;
+  }
+  .tn-room-fight-bar > i {
+    forced-color-adjust: none;
+  }
+}

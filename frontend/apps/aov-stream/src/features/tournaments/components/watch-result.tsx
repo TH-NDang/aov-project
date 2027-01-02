@@ -11,6 +11,7 @@ import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
+import { seatKey } from "../../../lib/shared-moment"
 import { WatchSeat, type SeatParts } from "./watch-seat"
 import { WatchVersus } from "./watch-versus"
 import "./watch-result.css"
@@ -120,12 +121,16 @@ function Seats({
   turns,
   parts,
   mirrored,
+  open,
+  onSeen,
 }: {
   chapter: Chapter
   team: WatchTeam
   turns: Turns
   parts: SeatParts
   mirrored: boolean
+  open: string | undefined
+  onSeen: () => void
 }) {
   const side = sideOf(chapter, team)
   if (!side?.participants.length) return null
@@ -143,6 +148,8 @@ function Seats({
                 turn={turns.pick(side.side, seat.hero)}
                 parts={parts}
                 mirrored={mirrored}
+                open={!!open && seatKey({ side, seat }) === open}
+                onSeen={onSeen}
               />
             ) : (
               <span className="tn-room-blank" />
@@ -159,9 +166,19 @@ function Seats({
  * left, each with the side of the map it played and what it banned; between them what each took over the whole game;
  * then their players lane by lane, the two of a lane on one row, with what each picked, brought and ended with. Where
  * the draft's order is known, each ban and each pick wears the turn it was made at. The time of the game is left to
- * the video.
+ * the video. `open` names the player whose card stands open as the board comes in, until `onSeen` says it was closed.
  */
-export function ResultBoard({ match, chapter }: { match: WatchMatch; chapter: Chapter }) {
+export function ResultBoard({
+  match,
+  chapter,
+  open,
+  onSeen,
+}: {
+  match: WatchMatch
+  chapter: Chapter
+  open: string | undefined
+  onSeen: () => void
+}) {
   const { game } = chapter
   const counts = useMemo(() => {
     const all = countsAt(chapter, Number.POSITIVE_INFINITY)
@@ -179,7 +196,7 @@ export function ResultBoard({ match, chapter }: { match: WatchMatch; chapter: Ch
     <section className="tn-room-team" data-mirrored={mirrored || undefined} aria-label={shortName(match, key)}>
       <Head match={match} chapter={chapter} team={key} />
       <Tally chapter={chapter} team={key} name={shortName(match, key)} turns={turns} />
-      <Seats chapter={chapter} team={key} turns={turns} parts={parts} mirrored={mirrored} />
+      <Seats chapter={chapter} team={key} turns={turns} parts={parts} mirrored={mirrored} open={open} onSeen={onSeen} />
     </section>
   )
   return (

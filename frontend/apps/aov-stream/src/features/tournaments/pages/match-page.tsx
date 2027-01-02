@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { useArrived } from "@aov/ui/hooks/use-arrived"
-import { Link } from "react-router"
+import { Link, Navigate } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MatchTime } from "../../../components/match-time"
 import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
@@ -16,6 +16,7 @@ import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-
 import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
+import { TO_STAY } from "../../../lib/watch-routes"
 import { MatchCrew, MvpFact } from "../components/competition-people"
 import { MatchBar, MatchHead } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
@@ -77,8 +78,8 @@ export function MatchPage() {
         mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
-  const { film, coming, facts, address } = useMatchWatch(match, { up, mvp, honour })
-  const { room, none } = useRoom(film, address)
+  const { film, coming, facts, address, elsewhere } = useMatchWatch(match, { up, mvp, honour })
+  const { room, none, named } = useRoom(film, address)
   // A match with a video is watched in its room, which stands in place of its head.
   const shown = facts && !none ? film : null
   const place = useRef<HTMLDivElement>(null)
@@ -94,6 +95,7 @@ export function MatchPage() {
       after={step(beside.after)}
     />
   )
+  if (elsewhere) return <Navigate to={elsewhere} state={TO_STAY} replace />
   return (
     <StreamShell ownTop={match.loading || !!head}>
       <MatchGlances>
@@ -141,7 +143,7 @@ export function MatchPage() {
                     <>
                       <div ref={place} className="tn-match-room" data-place-head="">
                         {room && shown && facts ? (
-                          <WatchRoom match={shown} facts={facts} />
+                          <WatchRoom match={shown} facts={facts} named={named} />
                         ) : (
                           <RoomStandIn match={shown} />
                         )}

@@ -7,10 +7,13 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { isRecorded, shownBuild } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
+import { seatKey } from "../../../lib/shared-moment"
 import { referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
+import { focusCard } from "./card-focus"
 import { LoadoutCard } from "./loadout-card"
 import { isMvp, nicknameOf, SeatNames } from "./loadout-names"
 import { LoadoutItems, LoadoutKit } from "./player-loadout"
+import { useNamed } from "./use-named"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-seat.css"
 
@@ -23,7 +26,8 @@ export type Shown = "ITEMS" | "KIT" | "HEROES"
 /**
  * One player of a lane: the hero, who played it, the spell, the emblems and the items. The hero is named by its picture
  * when pointed at, and in the card the seat opens with all that is recorded of the player; the player's name is a link
- * of its own where there is room to press it apart. `at` is the second of the game whose inventory is shown instead of
+ * of its own where there is room to press it apart. The card of a player whose build the address names stands open as
+ * the page comes in. `at` is the second of the game whose inventory is shown instead of
  * the build.
  */
 export function LoadoutSeat({
@@ -55,6 +59,7 @@ export function LoadoutSeat({
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
+  const named = useNamed(game)
   const place = {
     "data-slot": slot,
     "data-shown": shown,
@@ -73,6 +78,7 @@ export function LoadoutSeat({
       : text(`${hero}, chưa rõ tuyển thủ`, `${hero}, player not known`)
   const mvp = isMvp(game, seat)
   const team = game.teams[side.teamId]
+  const open = !!named.player && seatKey({ side, seat }) === named.player
   const face = (
     <>
       <span className="tn-loadout-art">
@@ -95,7 +101,7 @@ export function LoadoutSeat({
   return (
     <div className="tn-loadout-seat" {...place} data-side={side.side}>
       {!wide || isRecorded(seat, catalog) || build ? (
-        <Popover>
+        <Popover defaultOpen={open} onOpenChange={(now) => !now && open && named.forget()}>
           <PopoverTrigger asChild>
             <button type="button" className="tn-loadout-open">
               <span className="sr-only">
@@ -116,6 +122,7 @@ export function LoadoutSeat({
             className="hub-popover tn-loadout-panel"
             drawerTitle={[laneName(seat.lane, text), team?.shortName || team?.name].filter(Boolean).join(", ")}
             aria-label={who}
+            onOpenAutoFocus={focusCard}
             side={slot === "a" ? "right" : "left"}
             align="start"
             sideOffset={14}

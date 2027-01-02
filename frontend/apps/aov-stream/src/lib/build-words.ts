@@ -3,6 +3,7 @@ import {
   arcanaStones,
   emblemSet,
   goneSteps,
+  seatBuild,
   type BuildView,
   type BuiltItem,
   type EmblemSet,
@@ -60,6 +61,23 @@ export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildVi
     ),
   ].filter(Boolean)
   return said.length ? `${said.join(". ")}.` : ""
+}
+
+/**
+ * A build in few words, for the preview of a link to it: the items the player ended with first, as a preview may cut the
+ * rest, then the spell and the main emblem. Its picture shows the arcana page and the rest of the emblems.
+ */
+export function buildLine(seat: Participant, catalog: Catalog, build: BuildView | null, text: Say): string | null {
+  const name = (kind: "spells" | "enchantments" | "items", selection: Selection) =>
+    referenceName(catalog, kind, selection, text(...UNKNOWN_REFERENCE))
+  const { held } = seatBuild(build)
+  const main = emblemSet(seat)?.main[0]
+  const said = [
+    held.length > 0 && `${text("Trang bị", "Items")}: ${held.map((built) => name("items", built.item)).join(", ")}`,
+    present(seat.spell) && `${text("Phụ trợ", "Spell")}: ${name("spells", seat.spell)}`,
+    main && `${text("Phù hiệu", "Enchantment")}: ${name("enchantments", main.selection)}`,
+  ].filter(Boolean)
+  return said.length ? said.join(". ") : null
 }
 
 /** What a line of the path says beside an item: its tier, what became of it, and what it came from. */

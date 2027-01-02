@@ -78,6 +78,22 @@
   flex: none;
   fill: currentColor;
 }
+.tn-room-press-words {
+  display: grid;
+  justify-items: end;
+  line-height: 17px;
+}
+.tn-room-press-words > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+@container tn-room-side (max-width: 330px) {
+  .tn-room-press-words + svg {
+    display: none;
+  }
+}
 @container tn-room-side (max-width: 310px) {
   .tn-room[data-phone] .tn-room-press > svg {
     display: none;

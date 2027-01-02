@@ -9,6 +9,7 @@ import { laneName } from "../../../lib/feed-words"
 import { present, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { ArcanaPeek } from "./arcana-peek"
 import { EmblemPeek } from "./emblem-set"
+import { focusCard } from "./card-focus"
 import { LoadoutCard } from "./loadout-card"
 import { isMvp, nicknameOf } from "./loadout-names"
 import { ReferenceArt } from "./reference-art"
@@ -118,6 +119,8 @@ export function WatchSeat({
   turn,
   parts,
   mirrored,
+  open = false,
+  onSeen,
 }: {
   game: PublishedGame
   side: GameSide
@@ -126,6 +129,9 @@ export function WatchSeat({
   parts: SeatParts
   /** Whether it stands in the column on the right, which faces the one on the left. */
   mirrored: boolean
+  /** Whether its card stands open as the row comes in, as a link to it asks; `onSeen` says that it was closed. */
+  open?: boolean
+  onSeen?: () => void
 }) {
   const { text } = useStreamLocale()
   const { catalog } = game
@@ -149,7 +155,7 @@ export function WatchSeat({
     loadoutWords(seat, catalog, build, text),
   ]
   return (
-    <Popover>
+    <Popover defaultOpen={open} onOpenChange={(now) => !now && open && onSeen?.()}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -222,6 +228,7 @@ export function WatchSeat({
         className="hub-popover tn-seat-card"
         drawerTitle={[lane, team?.shortName || team?.name].filter(Boolean).join(", ")}
         aria-label={who}
+        onOpenAutoFocus={focusCard}
         side="left"
         align="start"
         sideOffset={12}

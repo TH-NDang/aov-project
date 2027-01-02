@@ -15,6 +15,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { arcanaStones, emblemSet, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
+import { seatKey } from "../../../lib/shared-moment"
 import {
   clock,
   OBSERVATION_NAMES,
@@ -28,6 +29,7 @@ import { BuildPath } from "./build-path"
 import { heroHref, nicknameOf, SeatNames } from "./loadout-names"
 import { arcanaPageOf } from "./arcana-peek"
 import { EmblemCluster } from "./emblem-set"
+import { MomentShare } from "./moment-share"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-card.css"
 
@@ -211,7 +213,7 @@ function Doors({ game, seat, hero }: { game: PublishedGame; seat: Participant; h
 /**
  * Everything recorded of one player of a game: the hero, the spell, the enchantments by branch, the stones of the
  * arcana page with how many of each, and the path of the items built. `build` are the items the lineup shows at the
- * moment.
+ * moment. Its share button passes on this player's build of this very game.
  */
 export function LoadoutCard({
   game,
@@ -229,6 +231,7 @@ export function LoadoutCard({
   const { catalog } = game
   const team = game.teams[side.teamId]
   const stones = arcanaStones(seat, catalog)
+  const recorded = !!build || isRecorded(seat, catalog)
   return (
     <div className="tn-loadout-card">
       <header>
@@ -237,8 +240,15 @@ export function LoadoutCard({
         </span>
         <SeatNames game={game} seat={seat} linked={wide} mvp />
         {wide && <small>{[laneName(seat.lane, text), team?.shortName || team?.name].filter(Boolean).join(", ")}</small>}
+        {recorded && (
+          <MomentShare
+            game={game}
+            address={{ game: game.content.number, player: seatKey({ side, seat }) }}
+            label={text("Chia sẻ build này", "Share this build")}
+          />
+        )}
       </header>
-      {build || isRecorded(seat, catalog) ? (
+      {recorded ? (
         <dl>
           <Part label={text("Phụ trợ", "Spell")}>
             {present(seat.spell) ? (

@@ -31,6 +31,10 @@
 .tn-fight[data-highlight] {
   border-color: color-mix(in srgb, var(--aov-medal-gold) 50%, var(--hub-border));
 }
+.tn-fight[data-named] {
+  border-color: var(--hub-text-soft);
+  background: var(--hub-hover);
+}
 .tn-fight-head {
   --stream-image-size: 22px;
   --stream-image-radius: 6px;
@@ -51,6 +55,10 @@
 .tn-fight-head > small {
   color: var(--hub-muted);
   font-size: 13px;
+}
+/* The share button takes no height of its own. */
+.tn-fight-head > .tn-fight-share {
+  margin: -6px -6px -6px auto;
 }
 .tn-fight-lives {
   display: inline-flex;

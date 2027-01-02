@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { Link, Navigate, useParams } from "react-router"
+import { Link, Navigate, useLocation, useParams } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -17,7 +17,7 @@ import { gameWinner } from "../../../lib/series-model"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
 import { clock } from "../../../lib/tournament-model"
-import { watchHref } from "../../../lib/watch-routes"
+import { readWatch, watchHref } from "../../../lib/watch-routes"
 import { gameWatch } from "../../../lib/watch-story"
 import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
@@ -153,6 +153,7 @@ function PublishedGameView({
 export function GamePage() {
   const { text } = useStreamLocale()
   const { id = "" } = useParams()
+  const { search, state } = useLocation()
   const query = useQuery({ ...gameQuery(id), placeholderData: keepPreviousData })
   const seriesId = query.data?.content.seriesId
   const series = useQuery(matchGamesQuery(seriesId))
@@ -162,10 +163,13 @@ export function GamePage() {
   // A game being drafted while its match is played shows on the match's page alone, until every hero is picked.
   if (game?.drafting) return <Navigate to={watchHref(game.content.seriesId)} replace />
   // A game whose place in the video of its match is known is shown under that video, which the match's page holds:
-  // whether it is, the other games of the match tell.
+  // whether it is, the other games of the match tell. What of the game the address names goes with it.
   const sorted = !seriesId || !series.isPending
-  if (game && sorted && siblings.length && gameWatch(game, siblings) === "GAME")
-    return <Navigate to={watchHref(game.content.seriesId, { game: game.content.number })} replace />
+  const stays = (state as { stay?: boolean } | null)?.stay
+  if (game && sorted && !stays && siblings.length && gameWatch(game, siblings) === "GAME")
+    return (
+      <Navigate to={watchHref(game.content.seriesId, { ...readWatch(search), game: game.content.number })} replace />
+    )
   if (game && sorted) return <PublishedGameView game={game} siblings={siblings} busy={game.id !== id} key={game.id} />
   return (
     <StreamShell ownTop={query.isPending || !!game}>

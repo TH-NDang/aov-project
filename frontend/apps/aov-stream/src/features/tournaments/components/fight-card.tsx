@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { useEffect, useRef, type CSSProperties } from "react"
 import type { PublishedGame, Side, TeamContent } from "@aov/community-contracts"
 import { fightPlace } from "@aov/ui/lib/fight-places"
 import { ObjectiveMark, PlaceMark, useObjectiveNoun } from "../../../components/objective-mark"
@@ -8,6 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import type { FightRow } from "../../../lib/fight-story"
 import { clock } from "../../../lib/tournament-model"
 import { useTakenName } from "./game-track"
+import { MomentShare } from "./moment-share"
 import "./fight-card.css"
 
 /** The two sides of a game as its page orders them: the series' first team, then the other. */
@@ -74,19 +75,22 @@ const picture = (videoId: string) => `https://i.ytimg.com/vi/${encodeURIComponen
 /**
  * One teamfight: the team that came out ahead and by how many lives, where on the battlefield it happened, what it took
  * and what the editor noted. A highlight wears a star, and its Short, from the organizer's own channel, plays from the
- * card. `slot` is the half of the page of the team ahead, nothing for an even fight.
+ * card; its share button passes on this fight. `slot` is the half of the page of the team ahead, nothing for an even fight.
  */
 export function FightCard({
   game,
   row,
   sides,
   slot,
+  named = false,
   onShort,
 }: {
   game: PublishedGame
   row: FightRow
   sides: GameSides
   slot: "a" | "b" | null
+  /** The address of the page is a link to it: it comes into view, marked. */
+  named?: boolean
   onShort: (row: FightRow) => void
 }) {
   const { text } = useStreamLocale()
@@ -96,13 +100,19 @@ export function FightCard({
   const place = fightPlace(fight.place)
   const count = words.lives(row)
   const team = ahead ? sides.team[ahead] : undefined
+  const card = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (named) card.current?.scrollIntoView({ block: "center" })
+  }, [named])
   return (
     <article
+      ref={card}
       className="tn-fight"
       id={`${game.id}-fight-${row.number}`}
       data-slot={slot ?? undefined}
       data-side={ahead ?? undefined}
       data-highlight={fight.highlight || undefined}
+      data-named={named || undefined}
       aria-label={words.sentence(row)}
     >
       <p className="tn-fight-head">
@@ -129,6 +139,13 @@ export function FightCard({
             Highlight
           </span>
         )}
+        <MomentShare
+          game={game}
+          address={{ game: game.content.number, fight: fight.fromSeconds }}
+          label={text(`Chia sẻ giao tranh ${row.number}`, `Share fight ${row.number}`)}
+          className="hub-icon-button hub-share tn-fight-share"
+          size={16}
+        />
       </p>
       {(fight.place || row.objectives.length > 0) && (
         <p className="tn-fight-chips">

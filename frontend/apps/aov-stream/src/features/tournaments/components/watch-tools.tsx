@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react"
 import { useCallsOn } from "../../../components/objective-call"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -7,9 +7,9 @@ import { watch } from "../../../components/watch-session"
 import { clock } from "../../../lib/tournament-model"
 import { callSwitch } from "../../../lib/objective-calls"
 import { leftOf } from "../../../lib/watch-cuts"
-import { shareOf, watchHref } from "../../../lib/watch-routes"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { lengthRows, lengthWords } from "../../../lib/watch-words"
+import { RoomShare } from "./room-share"
 import { RoomIcon } from "./watch-icon"
 import { WatchLengths } from "./watch-lengths"
 import { WatchShortcuts } from "./watch-shortcuts"
@@ -17,39 +17,6 @@ import "./watch-tools.css"
 
 /** What is left of a length reads in seconds from here on. */
 const NEAR = 600
-
-/** Copies the address that plays from here; of a stream on now, whose seconds its recording will not have, its page. */
-export function CopyLink({ match, words = false }: { match: WatchMatch; words?: boolean }) {
-  const { text } = useStreamLocale()
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timer)
-  }, [copied])
-  const copy = () => {
-    const at = match.live && match.story.level !== "TIMED" ? {} : shareOf(watch.view())
-    const address = `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, "")}${watchHref(match.seriesId, at)}`
-    void navigator.clipboard
-      ?.writeText(address)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false))
-  }
-  const done = text("Đã sao chép liên kết", "Link copied")
-  return (
-    <>
-      <RoomIcon
-        icon={copied ? "check" : "link"}
-        label={copied ? done : text("Sao chép liên kết", "Copy link")}
-        words={words}
-        onClick={copy}
-      />
-      <span className="sr-only" role="status">
-        {copied && done}
-      </span>
-    </>
-  )
-}
 
 /** Opens over the companion, above what opened it; Escape and a press elsewhere close it, and the focus goes back. */
 function Panel({ opener, children }: { opener: RefObject<HTMLElement | null>; children: ReactNode }) {
@@ -127,7 +94,7 @@ function CallSwitch({ words }: { words: boolean }) {
   )
 }
 
-/** How the match is watched: how much of it, a link to this place, the keys. Their panels open over the companion. */
+/** How the match is watched: how much of it, the reminders, what to share of it, the keys. Their panels open over the companion. */
 export function WatchTools({ match, stacked, bare }: { match: WatchMatch; stacked: boolean; bare: boolean }) {
   const { text } = useStreamLocale()
   const panel = useWatch((view) => view.panel)
@@ -142,7 +109,7 @@ export function WatchTools({ match, stacked, bare }: { match: WatchMatch; stacke
       {!bare && (
         <span className="tn-room-tools-end">
           {timed && <CallSwitch words={stacked} />}
-          <CopyLink match={match} words={stacked} />
+          <RoomShare match={match} words={stacked} />
           <RoomIcon
             ref={keys}
             icon="keyboard"

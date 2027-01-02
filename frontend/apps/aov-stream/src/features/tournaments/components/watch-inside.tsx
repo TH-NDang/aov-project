@@ -1,24 +1,28 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { draftNow, spanGames } from "../../../lib/watch-place"
+import type { WatchAddress } from "../../../lib/watch-routes"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Chapter, Place, RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
+import { RoomShare } from "./room-share"
 import { StoryBar } from "./story-bar"
 import { StoryGames } from "./story-games"
 import { StoryTabs } from "./story-tabs"
 import { STAFF_HEAD, WatchStaff } from "./watch-staff"
 import { WatchAfter } from "./watch-after"
 import type { RoomFacts } from "./watch-facts"
+import { WatchFights } from "./watch-fights"
 import { RoomEnds } from "./watch-icon"
 import { useEdges } from "./use-edges"
 import { WatchBreak } from "./watch-next"
 import { ResultBoard } from "./watch-result"
 import { WatchNow } from "./watch-now"
-import { CopyLink, WatchTools } from "./watch-tools"
+import { WatchTools } from "./watch-tools"
 import { WatchTop } from "./watch-top"
 import { WatchUsed } from "./watch-used"
+import { WatchViews, type RoomView } from "./watch-views"
 import "./watch-inside.css"
 
 /** Where the video is, or that nobody knows. */
@@ -43,26 +47,57 @@ function useFact(state: Place["state"], chapter: Chapter | null, several: boolea
 }
 
 /**
- * What the companion shows of the game the video is in, or of the one that comes: its draft and lineups and how it
- * ended, whatever the video has told of it, as the bar under the video shows every mark at once. Past every game with
- * a time, a game being drafted while the match is played shows its draft as it is recorded. Under it, the heroes each
- * team played in the games before, which it may not pick again, then what the moment asks for: the way on to the next
- * game in a break, the whole match after the last.
+ * The game the companion tells of: the one the video is in, or the one that comes; past every game with a time, a game
+ * being drafted while the match is played. `several` where nobody knows which of more games the video is in.
  */
-function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
+function useTold({ story }: WatchMatch) {
   const state = useWatch(stateOf)
   const at = useWatch((view) => view.place?.chapter ?? view.place?.next ?? null)
-  const drafted = useWatch((view) => (view.failure ? null : draftNow(match.story, view.place)))
+  const drafted = useWatch((view) => (view.failure ? null : draftNow(story, view.place)))
   const chosen = useWatch((view) => view.chosen)
-  const edges = useEdges<HTMLDivElement>()
-  const { story } = match
   const chapter = drafted ?? (state === "UNKNOWN" ? (story.chapters[chosen] ?? null) : at)
   const several = !drafted && state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
+  return { state, chapter, several, drafted: !!drafted }
+}
+
+/**
+ * What the companion shows of the game it tells of: its draft and lineups and how it ended, whatever the video has told
+ * of it, as the bar under the video shows every mark at once, and under them the heroes each team played in the games
+ * before, which it may not pick again; or its teamfights. Then what the moment asks for: the way on to the next game in
+ * a break, the whole match after the last. `seat` is the player a link named, whose card stands open until it is closed.
+ */
+function Body({
+  match,
+  facts,
+  shape,
+  told: { state, chapter, several, drafted },
+  view,
+  seat,
+  onSeen,
+}: {
+  match: WatchMatch
+  facts: RoomFacts
+  shape: RoomShape
+  told: ReturnType<typeof useTold>
+  view: RoomView
+  seat: WatchAddress | null
+  onSeen: () => void
+}) {
+  const edges = useEdges<HTMLDivElement>()
   const fact = useFact(state, chapter, several)
+  const shown = several ? null : chapter
   return (
     <div ref={edges} className="tn-room-body">
-      {chapter && !several && <ResultBoard match={match} chapter={chapter} />}
-      {chapter && !several && shape.density !== "tight" && <WatchUsed match={match} chapter={chapter} />}
+      {shown && view === "FIGHTS" && <WatchFights match={match} chapter={shown} />}
+      {shown && view === "LINEUP" && (
+        <ResultBoard
+          match={match}
+          chapter={shown}
+          open={seat?.game === shown.number ? seat.player : undefined}
+          onSeen={onSeen}
+        />
+      )}
+      {shown && view === "LINEUP" && shape.density !== "tight" && <WatchUsed match={match} chapter={shown} />}
       {chapter && state === "BREAK" && !drafted && <WatchBreak chapter={chapter} />}
       {state === "AFTER" && <WatchAfter match={match} facts={facts} />}
       {fact && <p className="tn-room-fact">{fact}</p>}
@@ -71,26 +106,46 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
 }
 
 /**
- * Beside or under the video: what is on, and the draft, the lineups and the end of the game on it. Where the story of
- * the match runs under the video the games head it as tabs, but on a phone, whose bar has them already.
+ * Beside or under the video: what is on, and the draft, the lineups and the end of the game on it, or its teamfights
+ * where the match has any. Where the story of the match runs under the video the games head it as tabs, but on a phone,
+ * whose bar has them already. A link to a teamfight opens on them, one to a player's build on its card.
  */
 function Companion({
   match,
   facts,
   shape,
   kind,
+  named,
 }: {
   match: WatchMatch
   facts: RoomFacts
   shape: RoomShape
   kind: RoomBar
+  named: WatchAddress | null
 }) {
   const turned = shape.shape === "turned"
   const stacked = shape.shape === "stack"
+  const told = useTold(match)
+  const [chosen, setChosen] = useState<RoomView>(named?.fight == null ? "LINEUP" : "FIGHTS")
+  const [seat, setSeat] = useState(named?.player ? named : null)
+  const offered = !!told.chapter && !told.several && match.story.chapters.some(({ fights }) => fights.length)
+  const view = offered ? chosen : "LINEUP"
   return (
     <>
-      <WatchNow match={match} tabs={kind === "STORY" && !shape.phone} />
-      <Body match={match} facts={facts} shape={shape} />
+      <WatchNow
+        match={match}
+        tabs={kind === "STORY" && !shape.phone}
+        views={offered && <WatchViews view={view} fights={told.chapter!.fights.length} onView={setChosen} />}
+      />
+      <Body
+        match={match}
+        facts={facts}
+        shape={shape}
+        told={told}
+        view={view}
+        seat={seat}
+        onSeen={() => setSeat(null)}
+      />
       <WatchTools match={match} stacked={stacked} bare={turned || shape.density === "tight"} />
     </>
   )
@@ -99,7 +154,7 @@ function Companion({
 /**
  * What the room holds around its video: the line over it that says what match it is, what is happening beside it and
  * the story of the match under it. It comes with a file of its own, which the video does not wait for. Where the room
- * has nothing under the video, the line over it ends with the link to the moment.
+ * has nothing under the video, the line over it ends with the button that shares what is on.
  */
 export function WatchInside({
   match,
@@ -107,6 +162,7 @@ export function WatchInside({
   kind,
   shape,
   width,
+  named,
 }: {
   match: WatchMatch
   facts: RoomFacts
@@ -114,6 +170,8 @@ export function WatchInside({
   shape: RoomShape
   /** The window's. */
   width: number
+  /** What the link that led here named. */
+  named: WatchAddress | null
 }): ReactNode {
   const { text } = useStreamLocale()
   const video = useWatch((view) => view.video)
@@ -126,7 +184,7 @@ export function WatchInside({
         ends={
           lone && (
             <RoomEnds>
-              <CopyLink match={match} />
+              <RoomShare match={match} />
             </RoomEnds>
           )
         }
@@ -145,7 +203,7 @@ export function WatchInside({
   const barWidth = beside ? shape.video.width + shape.companion : width
   const companion = (
     <aside key="companion" className="tn-room-side" aria-label={text("Theo dõi trận", "Following the match")}>
-      <Companion match={match} facts={facts} shape={shape} kind={kind} />
+      <Companion match={match} facts={facts} shape={shape} kind={kind} named={named} />
     </aside>
   )
   const bar = (
