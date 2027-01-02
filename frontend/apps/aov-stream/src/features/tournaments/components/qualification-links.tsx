@@ -320,7 +320,7 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
     </ul>
   )
   return (
-    <Section title={text("Suất dự giải", "Qualification")} toc={text("Suất dự giải", "Qualification")}>
+    <Section title={text("Suất dự giải", "Qualification")}>
       <div className="tn-quals">
         {both ? (
           <>

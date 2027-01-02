@@ -116,6 +116,8 @@
 }
 .tn-block {
   min-width: 0;
+  /* Brought into view, it stops under the bars that stay at the top. */
+  scroll-margin-top: calc(var(--hub-stack, 0px) + 16px);
 }
 /* The tabs of a page stay in reach while its content scrolls, under the bar of the app. */
 .tn-sticky-tabs {
