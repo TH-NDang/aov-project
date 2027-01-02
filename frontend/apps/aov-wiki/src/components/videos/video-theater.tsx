@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@aov/ui/components/public-overlay"
+import { ValueReveal } from "@aov/ui/components/value-reveal"
+import { formatCalendarDate } from "@aov/ui/lib/time-zone"
+import { publishedAgo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
 import { scrollFade } from "../scroll-fade"
@@ -44,6 +47,24 @@ function useAutoNext() {
     }
   }
   return [enabled, update] as const
+}
+
+/** When a video went up, told as a video site tells it ("2 weeks ago"); pointing at it or a tap gives the date. */
+function Published({ day, at, locale }: { day: string; at?: string | null; locale: string }) {
+  if (at) return <LocalTime value={at} label={() => publishedAgo(at, locale)} locale={locale} />
+  const date = formatCalendarDate(day, PUBLISHED_DAY, locale)
+  return (
+    <ValueReveal
+      as="time"
+      dateTime={day}
+      className="local-time"
+      hiddenText={` (${date})`}
+      popupLabel={date}
+      popup={date}
+    >
+      {publishedAgo(day, locale)}
+    </ValueReveal>
+  )
 }
 
 /** Three bars that rise and fall: the mark of the video on screen. */
@@ -275,7 +296,7 @@ export function VideoTheater({
                         key: "day",
                         label: text("Ngày đăng", "Published"),
                         icon: <WikiIcon name="season" size={14} />,
-                        value: <LocalTime value={shown.publishedOn} format={PUBLISHED_DAY} locale={locale} />,
+                        value: <Published day={shown.publishedOn} at={shown.publishedAt} locale={locale} />,
                       },
                       shown.durationSeconds && {
                         key: "length",

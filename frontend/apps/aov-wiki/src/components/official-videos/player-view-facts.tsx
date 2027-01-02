@@ -1,14 +1,12 @@
 import { LocalTime } from "@aov/ui/components/local-time"
 import { playerViewTitle } from "@aov/ui/lib/player-view"
 import { playerName } from "@aov/ui/lib/player-name"
-import { libraryTitle, type LibraryVideo } from "@aov/ui/lib/video-library"
+import { libraryTitle, publishedAgo, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { STREAM_URL } from "../../lib/stream-posts-api"
 import { WikiIcon } from "../wiki-icon"
 import { ChannelVersions } from "./channel-versions"
 import "./player-view-facts.css"
-
-const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
 /**
  * What a player's-view video shows, under the name the Wiki gives it: the match by its teams and tournament, which opens
@@ -32,7 +30,8 @@ export function PlayerViewFacts({ video, onSelect }: { video: LibraryVideo; onSe
                 return logo && <img key={team.id} src={logo} alt="" loading="lazy" decoding="async" />
               })}
               <span>
-                {match.competitionName}, <LocalTime value={match.playedAt} format={DAY} locale={locale} />
+                {match.competitionName},{" "}
+                <LocalTime value={match.playedAt} label={() => publishedAgo(match.playedAt, locale)} locale={locale} />
               </span>
               <WikiIcon name="chevronRight" size={14} />
             </a>

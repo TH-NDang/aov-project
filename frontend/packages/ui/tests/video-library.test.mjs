@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { freshVideos, isRecentVideo, libraryTitle, videosByYear } from "../src/lib/video-library.ts"
+import { freshVideos, isRecentVideo, libraryTitle, publishedAgo, videosByYear } from "../src/lib/video-library.ts"
 
 const now = Date.parse("2026-12-09T12:00:00Z")
 const garena = { title: "Garena Liên Quân Mobile" }
@@ -61,4 +61,13 @@ test("a list is cut where its years change, in its own order", () => {
       [2025, ["c"]],
     ],
   )
+})
+
+test("a video's age is told in round words, and a day without its hour never in hours", () => {
+  const now = Date.parse("2027-01-02T13:00:00Z")
+  assert.equal(publishedAgo("2026-12-16T10:00:00Z", "vi-VN", now), "2 tuần trước")
+  assert.equal(publishedAgo("2026-07-19T06:00:00Z", "en-US", now), "5 months ago")
+  assert.equal(publishedAgo("2027-01-02T10:00:00Z", "vi-VN", now), "3 giờ trước")
+  assert.equal(publishedAgo("2027-01-02", "vi-VN", now), "Hôm nay")
+  assert.equal(publishedAgo("2026-12-29", "vi-VN", now), "4 ngày trước")
 })

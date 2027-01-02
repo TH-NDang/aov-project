@@ -1,4 +1,4 @@
-/* Videos that follow a player through a match: pictures in a row, each with its match and heroes under it. */
+/* Videos that follow a player through a match: pictures in a row, the heroes on them, three lines under each. */
 .pov {
   display: grid;
   min-width: 0;
@@ -19,14 +19,13 @@
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: 6px;
+  gap: 4px;
 }
 .pov-picture {
   position: relative;
-  display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   border-radius: var(--hub-radius-sm);
   background: var(--hub-raised);
 }
@@ -35,11 +34,18 @@
   height: 100%;
   object-fit: cover;
 }
-.pov-length {
+/* The foot of every picture: the heroes keep its left corner, the length its right one. */
+.pov-corners {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  inset: auto 6px 6px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.pov-length {
+  flex: none;
   padding: 1px 6px;
+  margin-left: auto;
   border-radius: var(--aov-radius-control);
   background: rgb(0 0 0 / 0.78);
   color: #fff;
@@ -64,12 +70,15 @@
   border-radius: var(--aov-radius-control);
   font-size: 9px;
 }
-.pov-name > a {
-  display: -webkit-box;
+.pov-name > a,
+.pov-about {
   overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pov-name > a {
   color: var(--hub-text);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 /* The whole card opens the video; the links to other channels lie over it. */
 .pov-name > a::after {
@@ -90,19 +99,17 @@
   outline-offset: 3px;
 }
 .pov-facts {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
   margin: 0;
   color: var(--hub-muted);
   font-size: 12px;
-  line-height: 17px;
+  line-height: 18px;
 }
-/* The channel's own title is as long as the channel likes. */
-.pov-facts[data-own] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
-  clip-path: inset(0 0 1px);
+.pov-facts > * {
+  position: relative;
+  white-space: nowrap;
 }
 .pov-other {
   position: relative;
@@ -110,27 +117,42 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A finger has more room than two letters. */
+.pov-other::after {
+  position: absolute;
+  inset: -8px -4px;
+  content: "";
+}
+/* Over the link of the card, so that each hero can say its name; beside a long length they are drawn a little smaller. */
 .pov-heroes {
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  min-width: 0;
+  gap: 2px;
   margin: 0;
   padding: 0;
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 17px;
   list-style: none;
 }
-/* Over the link of the card, so that each hero can say its name. */
 .pov-heroes > li {
-  position: relative;
-}
-.pov-heroes img {
-  display: block;
   width: 24px;
-  height: 24px;
+  min-width: 0;
+}
+.pov-heroes :is(img, span) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: var(--aov-radius-control);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
   object-fit: cover;
+}
+.pov-heroes span {
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
 }
 @media (max-width: 899.98px) {
   .pov-cards {
