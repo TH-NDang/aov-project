@@ -1,15 +1,19 @@
 import type { WikiPatch } from "../context/wiki-context"
+import { playedSince } from "./home-version.ts"
 import { patchPath } from "./patch-address.ts"
 import type { PatchRelease } from "./updates-api"
 
 /**
  * A patch on the game's test server as the version a page is read at (ADR-052). The market has not reached it, so it
- * has no day and no season of its own here, and it comes after every version that is out.
+ * has no day and no season of its own here, and it comes after every version that is out. Where the reader's own market,
+ * `homeMarket`, plays it already, it has the day it came out there (ADR-105).
  */
 export function testBuildPatch(
-  release: Pick<PatchRelease, "id" | "variantId" | "code" | "title">,
+  release: Pick<PatchRelease, "id" | "variantId" | "code" | "title" | "markets">,
   rulesetId: string,
+  homeMarket?: string,
 ): WikiPatch {
+  const day = homeMarket && playedSince(release, homeMarket)
   return {
     id: release.variantId,
     patchId: release.id,
@@ -19,9 +23,11 @@ export function testBuildPatch(
     rulesetId,
     ordinal: Number.MAX_SAFE_INTEGER,
     published: false,
-    unknownDate: true,
+    regionalDate: day,
+    unknownDate: !day,
     isCurrent: false,
     onTest: true,
+    playedIn: day ? homeMarket : undefined,
   }
 }
 

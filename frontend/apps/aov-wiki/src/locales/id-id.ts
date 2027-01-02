@@ -302,6 +302,7 @@ export const phrases: Phrases = {
   "Contact & image sources": "Kontak & sumber gambar",
   "Section icons from ": "Ikon bagian dari ",
   Current: "Saat ini",
+  "Current in {0}": "Saat ini di {0}",
   "Choose application": "Pilih aplikasi",
   "Open app": "Buka aplikasi",
   Settings: "Pengaturan",

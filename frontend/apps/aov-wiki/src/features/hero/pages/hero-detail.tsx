@@ -26,6 +26,7 @@ import {
   resolveHeroRoute,
   selectedForm,
 } from "../../../lib/hero-forms"
+import { useVersionHolding } from "../../../lib/use-version-holding"
 import { heroAppearance } from "../model/hero-appearance"
 import { HeroHandbook, HeroStage } from "../components/hero-handbook"
 import { HeroSpotlight } from "../components/hero-video-hub"
@@ -341,6 +342,11 @@ export function HeroDetailPage() {
     if (early) void client.prefetchQuery(heroDetailQuery(early, currentScope({ region, locale })))
   }, [client, early, region, locale])
   const route = catalog.data ? resolveHeroRoute(catalog.data.items, heroCode, formKey) : undefined
+  // A link to a hero this version does not have opens at one that does.
+  const seeking = useVersionHolding(route?.kind === "missing" && heroCode ? heroCode : "", async (reader, version) => {
+    const { items } = await reader.fetchQuery({ ...heroCatalogQuery(version), meta: undefined })
+    return resolveHeroRoute(items, heroCode, formKey).kind !== "missing"
+  })
   const previous = (location.state as { from?: unknown } | null)?.from
   const returnTo = typeof previous === "string" && /^\/hero(?:\?|$)/u.test(previous) ? previous : "/hero"
 
@@ -348,7 +354,7 @@ export function HeroDetailPage() {
     return <Navigate to={`${route.path}${location.search}${location.hash}`} state={location.state} replace />
   if (route?.kind === "hero")
     return <HeroArtwork key={route.hero.id} hero={route.hero} form={route.form} returnTo={returnTo} />
-  if (catalog.isPending) return <HeroDetailLoading heroCode={heroCode} />
+  if (catalog.isPending || seeking) return <HeroDetailLoading heroCode={heroCode} />
 
   return (
     <HeroDetailLayout meta={notFoundMeta(locale, location.pathname, "heroes")}>

@@ -44,10 +44,10 @@ export function warehousePath(tab: string, entry?: string | null) {
   return `/warehouse/${tab}${entry ? `/${encodeURIComponent(entry)}` : ""}`
 }
 
-/** The same page without an open armory entry; every other path is returned unchanged. */
+/** The same page without an open armory entry; every other path is returned unchanged, the Build page's hero too. */
 export function warehouseListPath(pathname: string) {
   const [, root, tab, entry] = pathname.split("/")
-  return root === "warehouse" && tab && entry ? warehousePath(tab) : pathname
+  return root === "warehouse" && tab && tab !== "builds" && entry ? warehousePath(tab) : pathname
 }
 
 /** Links from before the tab and entry moved into the path keep opening the same view. */

@@ -301,6 +301,7 @@ export const phrases: Phrases = {
   "Contact & image sources": "聯絡與圖片來源",
   "Section icons from ": "分區圖示來自 ",
   Current: "目前",
+  "Current in {0}": "{0}目前版本",
   "Choose application": "選擇應用程式",
   "Open app": "開啟應用程式",
   Settings: "設定",

@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { marketName } from "@aov/ui/lib/locale-text"
 import { ChangeKindLabel } from "../../components/patch-changes-row"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { changeKind, publishedNotesForSubject } from "../../lib/published-change-subjects"
@@ -34,7 +35,11 @@ export function WarehouseUpdates({ entry }: { entry: PublishedWarehouseRecord })
               <LocalTime value={variant.regionalDate} locale={scope.locale} fallback={variant.title || variant.code} />
             </Link>
             <small>
-              {variant.onTest ? t("Máy chủ thử nghiệm", "Test server") : seasons.get(variant.seasonId)?.displayName}
+              {variant.playedIn
+                ? marketName(variant.playedIn, scope.locale)
+                : variant.onTest
+                  ? t("Máy chủ thử nghiệm", "Test server")
+                  : seasons.get(variant.seasonId)?.displayName}
             </small>
           </h4>
           <ul>
