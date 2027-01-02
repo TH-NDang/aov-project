@@ -1,13 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CollectionItem, CommunityPost, PageSlice } from "@aov/community-contracts"
-import {
-  collectionTotal,
-  itemAfter,
-  itemTile,
-  movedItem,
-  pastedLinks,
-} from "../src/features/community/model/collection-model.ts"
+import { collectionTotal, itemAfter, itemTile, movedItem } from "../src/features/community/model/collection-model.ts"
 
 const item = (id: string, more: Partial<CollectionItem> = {}) =>
   ({ id, kind: "IMAGE", post: null, url: `https://img.test/${id}.webp`, caption: null, ...more }) as CollectionItem
@@ -18,25 +12,6 @@ const pages = (...rows: string[][]) =>
     (ids, page) => ({ items: ids.map((id) => item(id)), page, size: 2, totalElements: 5 }) as PageSlice<CollectionItem>,
   )
 const ids = (slices: PageSlice<CollectionItem>[]) => slices.map(({ items }) => items.map(({ id }) => id))
-
-test("a pasted text gives its links in order, each once, with what they are", () => {
-  const text = `Xem nhé: https://youtu.be/dQw4w9WgXcQ,
-    https://img.test/a.JPG?w=2 https://youtu.be/dQw4w9WgXcQ
-    https://www.tiktok.com/@aov/video/1; https://cdn.test/clip.mp4 ftp://img.test/b.png`
-  assert.deepEqual(pastedLinks(text), [
-    { url: "https://youtu.be/dQw4w9WgXcQ", kind: "VIDEO", sure: true },
-    { url: "https://img.test/a.JPG?w=2", kind: "IMAGE", sure: true },
-    { url: "https://www.tiktok.com/@aov/video/1", kind: "VIDEO", sure: true },
-    { url: "https://cdn.test/clip.mp4", kind: "VIDEO", sure: true },
-  ])
-})
-
-test("an address that says neither is taken for a picture, and says it is a guess", () => {
-  assert.deepEqual(pastedLinks("https://photos.test/abc"), [
-    { url: "https://photos.test/abc", kind: "IMAGE", sure: false },
-  ])
-  assert.deepEqual(pastedLinks("chưa có link nào"), [])
-})
 
 test("a linked video shows its poster where the platform has one, and names the platform", () => {
   const youtube = itemTile(item("v", { kind: "VIDEO", url: "https://youtu.be/dQw4w9WgXcQ", caption: "Ván 7" }))

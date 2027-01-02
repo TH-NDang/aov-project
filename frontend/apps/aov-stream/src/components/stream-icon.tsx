@@ -58,6 +58,8 @@ const paths = {
   layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
   /** A picture: a frame with the sun over a hill. */
   image: "M4 5h16v14H4V5Zm0 11 4.5-4.5 4 4 3-3L20 17M15.5 9.5a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Z",
+  /** What was copied, to put in here. */
+  paste: "M9 5H6v16h12V5h-3M9 3h6v4H9V3Zm3 7v7m-3-3 3 3 3-3",
   /** Seen by its owner alone. */
   lock: "M5 11h14v10H5V11Zm3 0V7.5a4 4 0 0 1 8 0V11m-4 4v2",
   table: "M4 5h16v14H4V5Zm0 5h16M4 15h16M10 5v14",

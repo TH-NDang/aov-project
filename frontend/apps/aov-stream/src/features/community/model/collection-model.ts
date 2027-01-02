@@ -44,33 +44,6 @@ function postTile(post: Pick<CommunityPost, "title" | "body" | "videoUrl" | "ima
   }
 }
 
-/** A link somebody pasted, and what it most likely is. `sure` is false for an address that says neither. */
-export type PastedLink = { url: string; kind: "VIDEO" | "IMAGE"; sure: boolean }
-
-const PLATFORMS = new Set(["YouTube", "Facebook", "TikTok", "Twitch"])
-const VIDEO_FILE = /\.(mp4|webm|mov|m3u8)$/i
-const IMAGE_FILE = /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i
-
-/** The links in a pasted text, one per line or apart by spaces, each once and in order; other words are left out. */
-export function pastedLinks(text: string): PastedLink[] {
-  const seen = new Set<string>()
-  return text.split(/\s+/).flatMap((word) => {
-    const link = pastedLink(word.replace(/[,;]+$/, ""))
-    if (!link || seen.has(link.url)) return []
-    seen.add(link.url)
-    return [link]
-  })
-}
-
-function pastedLink(url: string): PastedLink | null {
-  const embed = videoEmbed(url)
-  if (!embed) return null
-  if (embed.kind === "youtube" || PLATFORMS.has(embed.platform)) return { url, kind: "VIDEO", sure: true }
-  const { pathname } = new URL(url)
-  if (VIDEO_FILE.test(pathname)) return { url, kind: "VIDEO", sure: true }
-  return { url, kind: "IMAGE", sure: IMAGE_FILE.test(pathname) }
-}
-
 /**
  * The loaded pages with `item` right before `before`, or at the end when that is null, each page as long as it was. Shown
  * while the move is on its way, so that the tile lands where it was let go.

@@ -1,67 +1,58 @@
-/* The pasted links as they will stand in the collection: picture, what it is, a line about it. */
+/* The fields for links, one link each, over the two ways to get more of them. */
 .cl-links {
+  gap: 12px;
+}
+.cl-links > ol {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.cl-links > li {
+.cl-links-more {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* What came of a paste and the button that adds stay in reach under many links. */
+.cl-links-foot {
+  --foot-edge: 20px;
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--foot-edge));
+  display: grid;
   gap: 12px;
+  margin-bottom: calc(-1 * var(--foot-edge));
+  padding-bottom: var(--foot-edge);
+  background: var(--hub-surface);
 }
-.cl-link-picture {
-  display: grid;
-  overflow: hidden;
-  width: 88px;
-  height: 64px;
-  flex: none;
-  place-items: center;
-  border-radius: var(--aov-radius-control);
-  background: var(--hub-raised);
+.cl-links-foot::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 12px;
+  background: linear-gradient(to top, var(--hub-surface), transparent);
+  content: "";
+  pointer-events: none;
+}
+.cl-links-told {
+  margin: 0;
   color: var(--hub-muted);
-}
-.cl-link-picture > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.cl-link-words {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 4px;
-}
-.cl-link-words > input {
-  height: 36px;
-  padding-block: 0;
-  border-color: var(--hub-border);
-  font-size: 14px;
-}
-.cl-link-kind {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--hub-text-soft);
   font-size: 13px;
-  font-weight: 600;
   line-height: 18px;
 }
-.cl-link-kind > em {
-  color: var(--hub-danger);
-  font-style: normal;
+.cl-links-send {
+  min-height: 44px;
+  font-size: 15px;
 }
-.cl-link-kind > button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.cl-link-out {
-  border-color: transparent;
+@media (max-width: 899.98px) {
+  .cl-links-foot {
+    --foot-edge: 16px;
+  }
+  /* The two ways share a phone's width. */
+  .cl-links-more > button {
+    flex: 1 0 auto;
+    min-height: 44px;
+  }
 }

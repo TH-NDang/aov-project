@@ -24,8 +24,11 @@ thành viên chỉ có danh sách bài theo ngày; video và ảnh chỉ đi kè
    mục đã có.
 6. **Báo cáo và gỡ.** Người đã đăng nhập báo cáo được một bộ sưu tập; báo cáo vào hàng chờ chung của Admin. Ẩn một bộ thì người
    khác không mở được nữa và chủ không tự đổi lại thành công khai. Chủ thấy dấu "Đã bị gỡ".
-7. **Ba lối thêm**: dán nhiều link một lúc hoặc chọn bài ở trang bộ sưu tập, chọn bộ trong menu của bài, chọn bộ ngay lúc viết
+7. **Ba lối thêm**: dán link hoặc chọn bài ở trang bộ sưu tập, chọn bộ trong menu của bài, chọn bộ ngay lúc viết
    bài. Bài đã đăng mà chưa vào được bộ thì nói riêng, không báo là đăng hỏng.
+   Mỗi link một ô, "Thêm ô" thêm đúng một ô. Dán nhiều link thì mỗi link tự vào một ô, dù giữa chúng là xuống dòng, khoảng
+   trắng, dấu phẩy, chấm phẩy, gạch đứng, danh sách đánh số, Markdown, HTML hay dính liền. Nút "Dán link đã sao chép" đọc bộ nhớ
+   tạm khi trình duyệt cho. Hai địa chỉ của cùng một video YouTube tính là một link.
 8. **Công cụ tìm kiếm không lập chỉ mục**, giống trang thành viên.
 
 ## Phương án đã cân nhắc
@@ -47,5 +50,5 @@ thành viên chỉ có danh sách bài theo ngày; video và ảnh chỉ đi kè
 
 - `CollectionApiIntegrationTest`: tạo, sửa, xóa, thứ tự, trùng, giới hạn, riêng tư, trang ẩn, bài nháp và bài bị ẩn, người khác,
   báo cáo và gỡ. `ItemKindTest`, `ItemOrderTest`: loại của mục và phép chuyển chỗ.
-- Stream: `collection-model.test.ts` (đọc link dán vào, ô của từng loại, chuyển chỗ khi danh sách tải dở).
+- Stream: `pasted-links.test.ts` (tách link dán vào, chia vào các ô), `collection-model.test.ts` (ô của từng loại, chuyển chỗ khi danh sách tải dở).
 - Admin: `community-inbox-model.test.ts` (các báo cáo về một bộ gộp làm một).

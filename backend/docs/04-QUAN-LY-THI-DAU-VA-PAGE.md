@@ -1830,8 +1830,8 @@ Chủ sở hữu yêu cầu 02/01/2027: người dùng gom bài đăng, video đ
   xem thấy.
 - Trang của bộ: bấm bài thì mở bài; ảnh mở trong khung xem ảnh, lướt qua các ảnh của bộ; video YouTube phát ngay trên trang, có
   nút sang video kế; video nền tảng khác mở ở tab mới.
-- Chủ thêm bằng cách dán nhiều link một lúc, chọn bài đã đăng, menu "Thêm vào bộ sưu tập" của bài, hoặc chọn bộ khi viết bài. Đổi
-  chỗ bằng kéo thả trên máy tính hoặc menu của từng mục trên mọi máy.
+- Chủ thêm bằng cách dán link (mỗi link một ô, dán nhiều link thì tự tách), chọn bài đã đăng, menu "Thêm vào bộ sưu tập" của bài,
+  hoặc chọn bộ khi viết bài. Đổi chỗ bằng kéo thả trên máy tính hoặc menu của từng mục trên mọi máy.
 - Người đã đăng nhập báo cáo được bộ của người khác. Admin → Cộng đồng xếp các báo cáo về một bộ làm một; "Ẩn" gỡ bộ đó xuống, chủ
   thấy dấu "Đã bị gỡ" và không tự mở lại được.
 
