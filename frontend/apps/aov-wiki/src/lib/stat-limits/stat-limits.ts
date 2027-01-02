@@ -65,7 +65,7 @@ export const STAT_LIMITS: readonly StatLimit[] = [
       },
       {
         words: [
-          "Phép bổ trợ và trang bị kích hoạt không hồi nhanh hơn.",
+          "Phụ trợ và trang bị kích hoạt không hồi nhanh hơn.",
           "Battle spells and active items do not come back any faster.",
         ],
       },

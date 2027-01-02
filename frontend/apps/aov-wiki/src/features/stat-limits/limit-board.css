@@ -55,6 +55,7 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-limit-none {
+  text-wrap: balance;
   font: var(--wiki-type-body);
   color: var(--aov-muted);
 }
