@@ -33,6 +33,8 @@
   --side: var(--hub-red);
 }
 .tn-loadout-card > dl {
+  --aov-arcana-card-width: 100%;
+  --aov-arcana-card-gap: 8px;
   margin: 0;
   padding: 0 16px 6px;
 }

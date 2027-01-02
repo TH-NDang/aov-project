@@ -325,6 +325,10 @@
   padding: 0;
   overflow-y: auto;
 }
+/* The card itself takes the focus as it opens, to be read from its top; it is nothing to press. */
+.tn-seat-card:focus-visible {
+  outline: none;
+}
 .tn-seat-card:has(.tn-path-chart) {
   width: 600px;
 }

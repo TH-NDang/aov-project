@@ -139,6 +139,10 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   padding: 0;
   overflow-y: auto;
 }
+/* The card itself takes the focus as it opens, to be read from its top; it is nothing to press. */
+.tn-loadout-panel:focus-visible {
+  outline: none;
+}
 /* Six items in a row leave no room for a name: two rows of three. */
 @media (max-width: 1159.98px) {
   .tn-loadout-seat {
