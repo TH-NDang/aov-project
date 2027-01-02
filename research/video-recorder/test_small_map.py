@@ -3,7 +3,7 @@ import unittest
 import cv2
 import numpy as np
 
-from small_map import RADII, RIVER, find_map, heroes, meeting, place
+from small_map import RADII, RIVER, find_map, heroes, meeting, place, usual
 
 COLOURS = {"BLUE": (225, 150, 30), "RED": (25, 25, 200), "CAMERA": (40, 210, 110)}
 
@@ -39,6 +39,32 @@ class SmallMapTest(unittest.TestCase):
         for team, x, y in drawn:
             self.assertTrue(any(h[0] == team and abs(h[1] - x) < 2 and abs(h[2] - y) < 2 for h in found), (team, x, y))
 
+    def test_an_arc_of_a_ring_is_a_portrait_only_beside_the_usual_map(self):
+        square = (70, 98, 276)
+        picture = corner(*square, [("RED", 46, 42)])
+        centre = (70 + round(0.46 * 276), 98 + round(0.42 * 276))
+        cv2.ellipse(picture, centre, (17, 17), 0, 40, 340, (150, 190, 220), 4)  # others cover the rest of the ring
+
+        alone = heroes(picture, square)
+        compared = heroes(picture, square, usual([corner(*square)] * 12))
+
+        self.assertEqual(([h[0] for h in alone], [h[0] for h in compared]), ([], ["RED"]))
+
+    def test_a_red_plate_along_the_edge_is_no_portrait(self):
+        picture = corner(70, 98, 276)
+        picture[80:98, 70:400] = COLOURS["RED"]
+        picture[98:200, 346:360] = COLOURS["RED"]
+
+        self.assertEqual(heroes(picture, (70, 98, 276)), [])
+
+    def test_a_portrait_hanging_over_the_edge_is_found(self):
+        found = heroes(corner(70, 98, 276, [("RED", 3, 40)]), (70, 98, 276))
+
+        self.assertEqual([(h[0], round(h[1] / 3), round(h[2] / 10)) for h in found], [("RED", 1, 4)])
+
+    def test_too_few_frames_tell_no_usual_map(self):
+        self.assertIsNone(usual([corner(70, 98, 276)] * 3))
+
 
 class PlaceTest(unittest.TestCase):
     def test_places_follow_the_game_map(self):
@@ -58,6 +84,12 @@ class MeetingTest(unittest.TestCase):
         x, y, blue, red, _ = meeting(seen)
 
         self.assertEqual((round(x), round(y), blue, red), (62, 39, 1, 2))
+
+    def test_a_team_back_in_its_own_base_is_no_fight(self):
+        base = [("RED", 93, 6, 1), ("RED", 90, 8, 1), ("RED", 95, 10, 1), ("CAMERA", 91, 5, 1)]
+
+        self.assertIsNone(meeting(base))
+        self.assertIsNotNone(meeting([("BLUE", *h[1:]) for h in base[:3]]))
 
     def test_the_followed_hero_stands_in_for_the_team_that_lacks_one(self):
         self.assertEqual(meeting([("CAMERA", 50, 50, 1), ("RED", 55, 52, 1)])[2:4], (1, 1))

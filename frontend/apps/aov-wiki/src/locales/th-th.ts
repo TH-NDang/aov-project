@@ -1664,6 +1664,8 @@ export const phrases: Phrases = {
   empty: "ว่าง",
   "Add an item here": "เพิ่มไอเทมที่นี่",
   "Slot {0}: {1}": "ช่อง {0}: {1}",
+  "Parts of the video": "ช่วงต่าง ๆ ของวิดีโอ",
+  "Game {0}, from {1}": "เกมที่ {0} เริ่มที่ {1}",
   "Parts of the build": "ส่วนของบิลด์",
   "Six item slots": "หกช่องไอเทม",
   None: "ไม่เลือก",

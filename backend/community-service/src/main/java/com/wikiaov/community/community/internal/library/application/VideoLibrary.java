@@ -180,8 +180,8 @@ public class VideoLibrary {
             var reading = reading();
             row.setCategory(TitleReading.category(row.getTitle()));
             row.setCategoryByEditor(false);
-            row.setHeroIds(new ArrayList<>(reading.heroes(row.getTitle())));
             row.setHeroesByEditor(false);
+            HeroTags.read(row, reading);
         }
         if (edit.category() != null) {
             row.setCategory(edit.category());
@@ -367,7 +367,7 @@ public class VideoLibrary {
         var form = row.getForm() == VideoForm.SHORT ? VideoForm.SHORT : VideoForm.VIDEO;
         return new LibraryVideo(row.getYoutubeId(), form, row.getCategory(), row.getTitle(),
                 row.getPublishedAt(), row.getDurationSeconds(), row.getViewCount(), row.getHeroIds(),
-                channel == null ? new LibraryChannel("", "", null, null, null, "") : channel);
+                row.getGames(), channel == null ? new LibraryChannel("", "", null, null, null, "") : channel);
     }
 
     private static AdminVideo admin(LibraryVideoRecord row, Map<UUID, String> titles) {

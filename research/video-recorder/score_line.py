@@ -14,6 +14,7 @@ GROWTH = 0.04  # cost of each kill
 LEAP = 0.25  # cost of each kill beyond FAST in one step
 FAST = 5
 BELIEVED = 0.5  # a frame whose reading holds the line's number at no more than this cost shows it
+LATE = 45  # seconds before the end of the game within which its last kills may have gone unseen
 FINAL = 2.0  # cost of a line that does not end at the team's known kills
 
 
@@ -49,8 +50,13 @@ def fit(readings: list[dict[int, float]], final: int | None = None) -> list[int]
 
 
 def kills(side: str, clocks: list[float], readings: list[dict[int, float]], line: list[int],
-          start: float = 0.0) -> list[tuple[str, str, int, float, float]]:
-    """(KILL, side, how many, last second with the old number, first second with the new one) of every growth."""
+          start: float = 0.0, end: float | None = None,
+          final: int | None = None) -> list[tuple[str, str, int, float, float]]:
+    """(KILL, side, how many, last second with the old number, first second with the new one) of every growth.
+
+    The last frame often comes before the fight that ends the game: with the game's `end` and the team's `final` kills
+    known, those it lacks were taken between the two.
+    """
     out = []
     known, at = 0, start  # the newest frame whose own reading lies on the line
     for clock, reading, v in zip(clocks, readings, line):
@@ -59,4 +65,6 @@ def kills(side: str, clocks: list[float], readings: list[dict[int, float]], line
         if v > known:
             out.append(("KILL", side, v - known, at, clock))
         known, at = v, clock
+    if end is not None and final is not None and 0 < final - known <= FAST and 0 < end - at <= LATE:
+        out.append(("KILL", side, final - known, at, end))
     return out

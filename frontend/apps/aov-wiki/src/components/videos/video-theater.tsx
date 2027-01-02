@@ -12,11 +12,13 @@ import {
   formatDuration,
   kindGroups,
   neighbours,
+  partAt,
   providerName,
   purposeLabel,
   videoPlayback,
   videoWatchUrl,
   type PublicVideo,
+  type VideoPart,
 } from "./video-model"
 // The player and the stills are drawn by the galleries' sheet, which a page may not have loaded before the theater.
 import "./subject-videos.css"
@@ -59,6 +61,7 @@ function PlayingMark({ children }: { children?: ReactNode }) {
 }
 
 const SHORT_LIST = 3
+const NO_PARTS: readonly VideoPart[] = []
 
 /** Something the reader can reach: still in the page and drawn, not inside a hidden tab. */
 function onScreen(element: Element | null | undefined): element is HTMLElement {
@@ -91,6 +94,7 @@ export function VideoTheater({
   heading,
   patchName,
   label,
+  parts,
   outdated,
   onSelect,
   onClose,
@@ -101,6 +105,8 @@ export function VideoTheater({
   patchName?: (video: PublicVideo) => ReactNode
   /** What kind of video a row is; the purpose an editor gave it when left out. */
   label?: (video: PublicVideo) => string
+  /** The parts of a video under its title, each a jump to where it starts. */
+  parts?: (video: PublicVideo) => readonly VideoPart[]
   /** Why a video shows its hero as it no longer is, or null; those are gathered under a heading of their own. */
   outdated?: (video: PublicVideo) => string | null
   onSelect: (video: PublicVideo) => void
@@ -116,6 +122,12 @@ export function VideoTheater({
   // The title stays readable while the dialog animates away, after the player itself has gone.
   const [shown, setShown] = useState(video)
   if (video && video !== shown) setShown(video)
+
+  const shownParts = (shown && parts?.(shown)) || NO_PARTS
+  // Where the reader jumped to, and the part on screen since; a new video starts over at its own start.
+  const [place, setPlace] = useState({ id: "", jumps: 0, from: 0, part: -1 })
+  if (shown && place.id !== shown.id)
+    setPlace({ id: shown.id, jumps: 0, from: shown.startSeconds, part: partAt(shownParts, shown.startSeconds) })
 
   // The list is shown gathered by kind and played in that order, so the steps follow the rows on screen.
   const groups = useMemo(
@@ -172,6 +184,7 @@ export function VideoTheater({
         className="wiki-video-theater"
         data-single={!many || undefined}
         data-short={(many && playlist.length <= SHORT_LIST) || undefined}
+        data-parts={shownParts.length > 0 || undefined}
         showCloseButton={false}
         onOpenAutoFocus={() => {
           opener.current = document.activeElement
@@ -215,9 +228,14 @@ export function VideoTheater({
             <div className="wiki-video-theater-stage" data-portrait={portrait || undefined}>
               {video && (
                 <VideoPlayer
-                  key={video.id}
-                  video={video}
+                  // A jump starts the player again at the part, as a new source would add a step to the history.
+                  key={`${video.id}:${place.jumps}`}
+                  video={{ ...video, startSeconds: place.from }}
                   fill
+                  onTime={(seconds) => {
+                    const part = partAt(shownParts, seconds)
+                    setPlace((now) => (now.part === part ? now : { ...now, part }))
+                  }}
                   onEnded={() => {
                     if (autoNext && next) onSelect(next)
                   }}
@@ -228,6 +246,15 @@ export function VideoTheater({
             <div className="wiki-video-theater-now">
               {shownKind && <span className="wiki-video-theater-kind">{shownKind}</span>}
               <DialogTitle className="wiki-video-theater-title">{shown.title}</DialogTitle>
+              {shownParts.length > 0 && (
+                <TheaterParts
+                  parts={shownParts}
+                  current={place.part}
+                  onJump={(part) =>
+                    setPlace((now) => ({ ...now, jumps: now.jumps + 1, from: shownParts[part]!.seconds, part }))
+                  }
+                />
+              )}
               <DialogDescription asChild>
                 <div className="wiki-video-theater-facts">
                   <MetaFacts
@@ -267,7 +294,12 @@ export function VideoTheater({
                 </p>
               )}
               {shown.note && <p className="wiki-video-theater-note">{shown.note}</p>}
-              <a className="wiki-video-theater-open" href={videoWatchUrl(shown)} target="_blank" rel="noreferrer">
+              <a
+                className="wiki-video-theater-open"
+                href={videoWatchUrl({ ...shown, startSeconds: place.from })}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <WikiIcon name="external" size={14} />
                 {provider ? `${text("Mở trên", "Open on")} ${provider}` : text("Mở liên kết gốc", "Open original link")}
               </a>
@@ -287,6 +319,32 @@ export function VideoTheater({
         )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The parts of the video on screen, each with its picture and where it starts; the one playing is lit. */
+function TheaterParts({
+  parts,
+  current,
+  onJump,
+}: {
+  parts: readonly VideoPart[]
+  current: number
+  onJump: (index: number) => void
+}) {
+  const text = useWikiText()
+  return (
+    <ol className="wiki-video-theater-parts" aria-label={text("Các phần của video", "Parts of the video")}>
+      {parts.map((part, index) => (
+        <li key={part.seconds}>
+          <button type="button" aria-current={index === current || undefined} onClick={() => onJump(index)}>
+            {part.face && <img src={part.face} alt="" loading="lazy" decoding="async" />}
+            {part.name}
+            <span>{formatDuration(part.seconds)}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
   )
 }
 

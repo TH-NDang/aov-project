@@ -29,6 +29,20 @@ class ClocksTest(unittest.TestCase):
         self.assertEqual(seconds, [680, 695, 710])
 
 
+class StraysTest(unittest.TestCase):
+    def strays(self, *read):
+        rows, expected = [clock(c) for c in read], [20.0 + 15 * i for i in range(len(read))]
+        seconds, _ = run_fights.clocks(rows, expected)
+        return run_fights.strays(rows, expected, seconds, [3000 + e for e in expected])
+
+    def test_a_clock_that_runs_on_elsewhere_tells_of_a_missing_pause(self):
+        self.assertEqual(self.strays(160, 175, None, 205, 80, 95, 110, 125, 140),
+                         [{"from": 3020, "to": 3065, "off": 140}])
+
+    def test_a_replay_does_not(self):
+        self.assertEqual(self.strays(20, 35, 50, 30, 80, 60, 110), [])
+
+
 class FinalKillsTest(unittest.TestCase):
     def test_a_team_without_all_five_players_has_no_total(self):
         full = [{"stats": {"kills": k}} for k in (1, 2, 3, 0, 4)]

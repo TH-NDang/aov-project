@@ -204,15 +204,16 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
     people = games.participants(content)
     begin, end = games.video_span(content)
     to_game = games.video_to_game(content)
-    seconds = list(np.arange(begin + 20, end - 2, step))
+    seconds = list(np.arange(begin + 20, end - 2, step)) + kept_frames.closing(end)
     t0 = time.perf_counter()
     got = cached_keyframes(source, game, seconds)
     frames = [(t, f) for t, f in got if begin + 5 <= t <= end]
     fetched = time.perf_counter() - t0
     if not (content.get("timeline") or {}).get("fights"):
         # run_fights.py reads the teamfights from these later.
-        for t, frame in frames:
-            kept_frames.keep(game["id"], t, frame)
+        for t, frame in got:
+            if begin + 5 <= t <= end + 5:
+                kept_frames.keep(game["id"], t, frame)
     strips, how = lattice(kit, frames, game.get("_lattice"))
     if strips is None:
         return {"gameId": game["id"], "status": "NO_PANEL", "frames": len(frames)}

@@ -1678,6 +1678,8 @@ export const phrases: Phrases = {
   empty: "kosong",
   "Add an item here": "Tambah item di sini",
   "Slot {0}: {1}": "Slot {0}: {1}",
+  "Parts of the video": "Bagian video",
+  "Game {0}, from {1}": "Game {0}, mulai {1}",
   "Parts of the build": "Bagian build",
   "Six item slots": "Enam slot item",
   None: "Tidak ada",
