@@ -85,7 +85,7 @@
   width: 100%;
   height: 100%;
   padding: 8px;
-  border: 0;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
   color: var(--aov-text);

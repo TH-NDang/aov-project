@@ -14,6 +14,7 @@
   --rail-room: 112px;
   min-width: 0;
   flex: var(--things, 1) 1 max(200px, var(--things, 1) * 90px + 36px);
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 14px 18px 18px;
   background: var(--aov-surface);
@@ -23,6 +24,7 @@
 }
 /* What has its own blocks stands straight on the page. */
 .wiki-patch-zone:is([data-part="hero"], [data-size="many"], [data-size="sorted"]) {
+  border: 0;
   padding: 0;
   margin-bottom: 8px;
   background: none;

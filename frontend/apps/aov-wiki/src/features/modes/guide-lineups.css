@@ -16,6 +16,7 @@
   gap: 14px;
   min-width: 0;
   padding: 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }

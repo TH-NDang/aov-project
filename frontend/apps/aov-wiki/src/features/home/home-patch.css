@@ -6,6 +6,7 @@
 .wiki-home-patch {
   display: grid;
   gap: 14px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 16px 18px;
   background: var(--aov-surface);
@@ -168,6 +169,7 @@
   .wiki-home-patch {
     gap: 12px;
     margin-inline: calc(-1 * var(--wiki-gutter));
+    border-inline: 0;
     border-radius: 0;
     padding: 16px var(--wiki-gutter);
   }

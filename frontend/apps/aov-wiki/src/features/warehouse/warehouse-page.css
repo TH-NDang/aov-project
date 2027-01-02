@@ -261,6 +261,7 @@
   justify-content: space-between;
   gap: 6px 16px;
   margin-bottom: 16px;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 10px 14px;
   background: var(--aov-surface);
@@ -417,12 +418,9 @@
   max-height: calc(100svh - var(--wiki-header-height) - 24px);
   flex-direction: column;
   overflow: hidden;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
-}
-/* Beside the board the detail is a framed pale area, like the cards it tells about. */
-[data-detail="items"] > .wiki-warehouse-panel {
-  border: 1px solid var(--aov-line);
 }
 /* The detail's place while the items load: its picture, its figures, then its effects. */
 .wiki-item-detail-waiting {

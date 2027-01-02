@@ -11,6 +11,7 @@
   min-height: 196px;
   min-width: 0;
   overflow: hidden;
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
