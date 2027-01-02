@@ -26,6 +26,7 @@
   .wiki-links-rows {
     margin-top: 12px;
     overflow: clip;
+    border: 1px solid var(--aov-line);
     border-radius: var(--aov-radius-card);
     background: var(--aov-surface);
   }
