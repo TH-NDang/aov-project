@@ -6,7 +6,6 @@ import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import com.wikiaov.community.community.internal.library.persistence.LibraryVideoRecord;
 import com.wikiaov.community.community.internal.library.persistence.LibraryVideoRepository;
 import java.time.Clock;
-import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -72,11 +71,7 @@ public class TitleRereading {
                 touched |= category != row.getCategory();
                 row.setCategory(category);
             }
-            if (!row.isHeroesByEditor()) {
-                var heroes = reading.heroes(row.getTitle());
-                touched |= !heroes.equals(row.getHeroIds());
-                row.setHeroIds(new ArrayList<>(heroes));
-            }
+            touched |= HeroTags.read(row, reading);
             if (touched) {
                 row.setUpdatedAt(clock.instant());
                 changed++;
