@@ -49,7 +49,7 @@
   width: 100%;
   height: 100%;
   place-items: center;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: color-mix(in srgb, var(--tone) 38%, #0b1222);
   box-shadow:
     0 0 0 1px var(--tone),

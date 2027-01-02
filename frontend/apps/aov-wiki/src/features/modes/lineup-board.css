@@ -118,7 +118,7 @@
     display: block;
     padding: 8px 2px 1px;
     overflow: hidden;
-    border-radius: 0 0 calc(var(--aov-radius-control) - 2px) calc(var(--aov-radius-control) - 2px);
+    border-radius: 0 0 var(--aov-radius-mark) var(--aov-radius-mark);
     background: linear-gradient(transparent, rgb(0 0 0 / 78%));
     color: #fff;
     text-align: center;

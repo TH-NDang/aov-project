@@ -243,7 +243,7 @@
 .wiki-new-hero-switch > button {
   font: var(--wiki-type-category);
   min-height: 40px;
-  border-radius: calc(var(--aov-radius-control) - 2px);
+  border-radius: var(--aov-radius-mark);
   padding: 4px 10px;
   color: var(--aov-text-soft);
 }

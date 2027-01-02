@@ -35,7 +35,7 @@
   grid-column: 1 / -1;
   grid-template-columns: 32px 1fr 32px;
   align-items: center;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
 }
 .wiki-map-clock-speed output {
@@ -48,7 +48,7 @@
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: none;
   color: var(--aov-text-soft);
   cursor: pointer;

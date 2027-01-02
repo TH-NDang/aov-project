@@ -6,7 +6,7 @@
   width: 22px;
   height: 15px;
   flex: none;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--aov-line-strong);
 }

@@ -55,7 +55,7 @@
 .wiki-kit-tab-icon {
   width: 48px;
   height: 48px;
-  border-radius: var(--aov-radius-pill);
+  border-radius: 50%;
 }
 /* The pictures of an ability with several lie one over another, a gap in the ground's colour round each. */
 .wiki-kit-tab-art:not([data-pictures="1"]) > .wiki-kit-tab-icon {
@@ -92,7 +92,7 @@
   content: "";
   position: absolute;
   inset: 0 18%;
-  border-radius: 1px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-accent);
 }
 @media (prefers-reduced-motion: reduce) {

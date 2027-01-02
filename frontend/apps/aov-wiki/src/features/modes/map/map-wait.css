@@ -25,7 +25,7 @@
   position: relative;
   overflow: hidden;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   background: rgb(255 255 255 / 0.14);
 }
 .wiki-map-wait i::before {

@@ -110,7 +110,7 @@
   height: 32px;
   padding: 0 8px;
   border: 0;
-  border-radius: calc(var(--aov-radius-control) - 2px);
+  border-radius: var(--aov-radius-mark);
   background: none;
   color: var(--aov-muted);
   white-space: nowrap;

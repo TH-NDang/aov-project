@@ -7,6 +7,7 @@ import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-mark
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
+import { cornerOffenders } from "../../../packages/ui/lint/corners.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 import { COMPETITION_NAME_HINT, competitionNameOffenders } from "./competition-names.ts"
 import { TEAM_NAME_HINT, teamNameOffenders } from "./team-names.ts"
@@ -149,18 +150,6 @@ const rules: Rule[] = [
     offenders: () => restyles.stale.map((key) => ` ${key}`),
   },
 ]
-
-/** The corners a stylesheet writes as a length of its own instead of a shared value. */
-function cornerOffenders(text: string) {
-  return [...text.matchAll(/(?<![\w-])(border(?:-[a-z]+)*-radius|--[a-z-]*radius):\s*([^;]+);/g)]
-    .filter(([, , value]) =>
-      value!
-        .replace(/var\(--[\w-]+(?:, (?:0|var\(--[\w-]+\)))?\)/g, "")
-        .split(/\s+/)
-        .some((part) => part && !/^(0|0px|50%|inherit)$/.test(part)),
-    )
-    .map(([, property, value]) => ` sets ${property} to ${value}`)
-}
 
 let failed = false
 for (const rule of rules) {

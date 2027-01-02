@@ -38,13 +38,13 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: var(--aov-radius-pill);
+  border-radius: 50%;
 }
 .wiki-ability-from {
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: var(--aov-radius-pill);
+  border-radius: 50%;
   opacity: 0.7;
 }
 .wiki-ability-version h4 {

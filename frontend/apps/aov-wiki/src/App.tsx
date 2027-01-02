@@ -140,7 +140,7 @@ export default function App() {
   return (
     <>
       <a
-        className="fixed -top-25 left-4 z-100 rounded-[4px] bg-primary px-4 py-2.5 text-primary-foreground focus:top-2.5"
+        className="fixed -top-25 left-4 z-100 bg-primary px-4 py-2.5 text-primary-foreground focus:top-2.5"
         href="#main"
       >
         {wikiText(locale, "Đến nội dung chính", "Skip to content")}

@@ -10,7 +10,6 @@
   height: 0;
 }
 .wiki-hero-pin {
-  --pin-cut: 8px;
   position: absolute;
   top: 8px;
   right: 0;
@@ -27,16 +26,6 @@
   opacity: 0;
   pointer-events: none;
   transform: translateY(-6px);
-  clip-path: polygon(
-    var(--pin-cut) 0,
-    calc(100% - var(--pin-cut)) 0,
-    100% var(--pin-cut),
-    100% calc(100% - var(--pin-cut)),
-    calc(100% - var(--pin-cut)) 100%,
-    var(--pin-cut) 100%,
-    0 calc(100% - var(--pin-cut)),
-    0 var(--pin-cut)
-  );
   transition:
     opacity 160ms ease-out,
     transform 160ms ease-out;

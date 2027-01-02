@@ -52,23 +52,13 @@
   --aov-gear-well: var(--aov-wiki-panel-deep);
   --aov-gear-rim-lit: var(--aov-wiki-gold);
   --aov-gear-lit-filter: none;
-  /* What a lettered mark (LabelMark of @aov/ui) opens: a panel with the cut corners and the grey line of the frames. */
+  /* What a lettered mark (LabelMark of @aov/ui) opens: a panel with the grey line of the frames. */
   --aov-mark-panel-ground: var(--aov-wiki-panel);
   --aov-mark-panel-ink: var(--aov-wiki-text);
   --aov-mark-panel-soft: var(--aov-wiki-text-soft);
   --aov-mark-panel-edge: color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   --aov-mark-panel-ring: var(--wiki-edge-bright);
   --aov-mark-panel-radius: 0px;
-  --aov-mark-panel-clip: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px),
-    0 10px
-  );
   /* The words in which a version of an ability differs from its first one take a light highlight. */
   --wiki-skill-mark: color-mix(in srgb, var(--aov-text) 14%, transparent);
   /*

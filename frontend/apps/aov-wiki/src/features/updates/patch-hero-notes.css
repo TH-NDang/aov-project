@@ -60,7 +60,7 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
   object-fit: cover;
 }

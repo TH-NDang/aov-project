@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react"
 
-/** A panel in the Wiki's game frame (`src/styles/game-frame.css`): cut corners, one quiet grey line, a flat panel. */
+/** A panel in the Wiki's game frame (`src/styles/game-frame.css`): square, one quiet grey line, a flat panel. */
 export function GameFrame({
   as: Tag = "div",
   selected = false,

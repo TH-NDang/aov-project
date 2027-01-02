@@ -83,7 +83,7 @@
   flex: none;
   place-items: center;
   border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  border-radius: 0 5px 5px 0;
+  border-radius: 0 var(--aov-radius-mark) var(--aov-radius-mark) 0;
 }
 .wiki-skin-filter-clear:hover {
   background: color-mix(in srgb, var(--aov-text) 10%, transparent);

@@ -10,7 +10,7 @@
 .wiki-map-views > div {
   gap: 2px;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: rgb(13 17 24 / 0.92);
 }
 .wiki-map-views > div > button {
@@ -19,7 +19,7 @@
   height: 34px;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: none;
   color: var(--aov-text-soft);
   cursor: pointer;

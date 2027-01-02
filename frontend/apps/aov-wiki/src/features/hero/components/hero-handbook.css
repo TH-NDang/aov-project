@@ -418,7 +418,7 @@
   display: block;
   flex: 1;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: var(--aov-radius-mark);
   background: var(--aov-raised);
   transform: skewX(-24deg);
 }

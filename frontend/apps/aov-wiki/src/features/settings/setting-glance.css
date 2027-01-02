@@ -80,7 +80,7 @@
   align-self: end;
   height: var(--height);
   min-height: 6px;
-  border-radius: 3px 3px 1px 1px;
+  border-radius: var(--aov-radius-mark);
   background: color-mix(in srgb, var(--aov-text) 22%, transparent);
 }
 .wiki-scale-steps li[data-default] .wiki-scale-bar {

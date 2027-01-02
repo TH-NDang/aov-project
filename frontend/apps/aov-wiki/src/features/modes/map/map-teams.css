@@ -14,7 +14,7 @@
   align-items: center;
   padding: 10px 14px 12px;
   border-top: 1px solid var(--aov-line-strong);
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--aov-radius-card) var(--aov-radius-card) 0 0;
   background: var(--aov-surface);
   color: var(--aov-text);
   cursor: auto;
@@ -48,7 +48,7 @@
   min-height: 32px;
   padding: 0 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: none;
   color: var(--edge);
 }
@@ -138,7 +138,7 @@
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--aov-line);
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: transparent;
   color: var(--aov-text);
 }

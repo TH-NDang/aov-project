@@ -128,7 +128,7 @@
   height: 48px;
   place-items: center;
   border: 1px solid var(--aov-line);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   /* See-through like the header's round buttons: the page shows behind it, blurred so the mark stays readable. */
   background: color-mix(in srgb, var(--aov-popover) 50%, transparent);
   backdrop-filter: blur(8px);

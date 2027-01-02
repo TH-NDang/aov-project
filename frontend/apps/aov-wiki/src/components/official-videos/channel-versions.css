@@ -24,7 +24,7 @@
   color: inherit;
   text-align: left;
   border: 1px solid color-mix(in srgb, currentcolor 24%, transparent);
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   background: none;
   cursor: pointer;
 }

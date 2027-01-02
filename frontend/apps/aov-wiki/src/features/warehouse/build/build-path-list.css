@@ -152,7 +152,7 @@
   align-items: center;
   gap: 6px;
   border: 1px dashed var(--aov-line-strong);
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   padding: 3px 12px 3px 4px;
   background: none;
   color: inherit;

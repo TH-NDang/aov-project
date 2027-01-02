@@ -34,7 +34,7 @@
   flex: none;
   height: 36px;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   padding: 0 14px;
   background: none;
   color: var(--aov-text);

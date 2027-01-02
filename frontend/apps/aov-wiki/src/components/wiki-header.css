@@ -70,7 +70,7 @@
   height: auto;
   aspect-ratio: 10 / 7;
   flex-shrink: 0;
-  border-radius: 2px;
+  border-radius: var(--aov-radius-mark);
   box-shadow: var(--wiki-flag-edge, none);
   object-fit: cover;
 }
@@ -338,7 +338,7 @@
   position: absolute;
   z-index: -1;
   inset: 3px;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
 }
 .wiki-compact-button:is(:hover, [data-state="open"]) {
   color: var(--aov-text);

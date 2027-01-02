@@ -1,5 +1,5 @@
 /*
- * Filter tiles for a finger in a bottom sheet, in the look of the sidebar's tiles: a flat tile with cut corners, the
+ * Filter tiles for a finger in a bottom sheet, in the look of the sidebar's tiles: a flat square tile, the
  * mark beside the name and the count at the end. A chosen tile stands out by a light grey 1px rim, a faint gold panel
  * and a gold mark. Three across, which the five lanes and the six roles both fill without one choice alone on a row.
  */
@@ -10,7 +10,6 @@
   gap: 8px;
 }
 .wiki-hero-filter-tile {
-  --tile-cut: 6px;
   --tile-rim: transparent;
   --tile-panel: var(--aov-wiki-panel);
   --wiki-hero-glyph-size: 20px;
@@ -30,16 +29,6 @@
   font-weight: 400;
   text-align: left;
   touch-action: manipulation;
-  clip-path: polygon(
-    var(--tile-cut) 0,
-    calc(100% - var(--tile-cut)) 0,
-    100% var(--tile-cut),
-    100% calc(100% - var(--tile-cut)),
-    calc(100% - var(--tile-cut)) 100%,
-    var(--tile-cut) 100%,
-    0 calc(100% - var(--tile-cut)),
-    0 var(--tile-cut)
-  );
   transition:
     color 150ms ease-out,
     background-color 150ms ease-out;

@@ -24,7 +24,6 @@
 /* Wide: the viewer is one game frame (styles/game-frame.css); its parts sit inside the rim. */
 /* The frame kit makes a panel relative; the dialog stays fixed in the middle of the window. */
 .wiki-skin-preview.wiki-frame[data-slot="dialog-content"] {
-  --wiki-frame-cut: 18px;
   position: fixed;
   border-radius: 0;
   padding: 1px;

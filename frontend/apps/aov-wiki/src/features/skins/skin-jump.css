@@ -47,7 +47,7 @@
   grid-template-rows: auto 1fr;
   overflow: hidden;
   border: 1px solid var(--aov-line-strong);
-  border-radius: 6px;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
   text-align: center;
 }

@@ -36,7 +36,7 @@
   right: -2px;
   bottom: 1px;
   display: grid;
-  border-radius: 3px;
+  border-radius: var(--aov-radius-mark);
   box-shadow: 0 0 0 2px var(--aov-wiki-bar);
 }
 .wiki-user-trigger-flag > img {

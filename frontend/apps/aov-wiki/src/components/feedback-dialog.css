@@ -201,7 +201,7 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: rgb(12 14 18 / 80%);
   color: #fff;
 }

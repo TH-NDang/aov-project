@@ -7,7 +7,7 @@
   left: 50%;
   margin: 0;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--aov-radius-control);
   background: rgb(13 17 24 / 0.86);
   color: var(--aov-text);
   white-space: nowrap;

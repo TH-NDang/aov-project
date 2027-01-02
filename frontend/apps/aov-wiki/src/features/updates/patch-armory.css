@@ -1,6 +1,6 @@
 /*
  * What a patch changed in the armory: a zone for each kind of change, on one quiet ground (patch-kind.css). New entries
- * and changed ones stand in it as cards by group and tier, the new ones with cut corners and all they give, the removed
+ * and changed ones stand in it as cards by group and tier, the new ones larger with all they give, the removed
  * ones as dashed tiles with their names struck. A stat is a chip: its label muted, the old value struck, the new one alone in the colour of what it does (a buff
  * reads red and a nerf green, as players here read rises and falls).
  */
@@ -193,9 +193,8 @@ a.wiki-armory-art:hover {
   background: none;
   box-shadow: none;
 }
-/* New entries: cards with cut corners, the picture on a light of its own, then all they give across the whole card. */
+/* New entries: square cards, the picture on a light of its own, then all they give across the whole card. */
 .wiki-armory-new {
-  --cut: 12px;
   position: relative;
   display: flex;
   min-width: 0;
@@ -205,16 +204,6 @@ a.wiki-armory-art:hover {
   background:
     radial-gradient(150px 130px at 44px 44px, color-mix(in srgb, var(--aov-text) 11%, transparent), transparent 72%),
     var(--card-ground);
-  clip-path: polygon(
-    var(--cut) 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut)),
-    0 var(--cut)
-  );
   scroll-margin-top: calc(var(--wiki-header-height) + 68px);
 }
 .wiki-armory-new > header {
@@ -433,7 +422,7 @@ a.wiki-armory-art:hover {
   width: 104px;
   height: 104px;
   margin: 4px;
-  border-radius: 12px;
+  border-radius: var(--aov-radius-card);
 }
 [data-part="item"] .wiki-armory-large .wiki-armory-art {
   rotate: -5deg;
@@ -445,7 +434,7 @@ a.wiki-armory-art:hover {
   outline-offset: 7px;
 }
 [data-part="spell"] .wiki-armory-large .wiki-armory-art {
-  border-radius: 26px;
+  border-radius: var(--aov-radius-card);
 }
 .wiki-armory-large[data-kind="REMOVED"] .wiki-armory-art {
   filter: grayscale(0.85);

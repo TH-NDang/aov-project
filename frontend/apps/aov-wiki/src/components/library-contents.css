@@ -25,7 +25,7 @@
   width: 40px;
   height: 40px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   color: var(--aov-text-soft);
 }
 .wiki-library-sheet-close:hover {

@@ -14,7 +14,7 @@
 .wiki-build-shop-groups > button {
   height: 34px;
   border: 1px solid var(--aov-line);
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   padding: 0 12px;
   background: none;
   color: var(--aov-text-soft);
@@ -39,7 +39,7 @@
   min-width: 0;
   max-width: 240px;
   border: 1px solid var(--aov-line);
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   padding: 0 12px;
   background: var(--aov-sunken);
   color: var(--aov-muted);
@@ -69,7 +69,7 @@
   height: 24px;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   margin-inline-end: -6px;
   padding: 0;
   background: none;
@@ -88,7 +88,7 @@
   height: 34px;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--aov-radius-pill);
   padding: 0;
   background: none;
   color: var(--aov-text-soft);

@@ -1,15 +1,15 @@
 /*
- * The Wiki's game frames, the Wiki's exception to the no-frames rule in frontend/docs/DESIGN-TOKENS.md, kept to their
- * cut shapes since 19/12/2026: one quiet 1px grey line and a flat panel, with no second line, gems, light or gold.
+ * The Wiki's game frames, the Wiki's exception to the no-frames rule in frontend/docs/DESIGN-TOKENS.md, kept plain
+ * since 19/12/2026 and square since 02/01/2027: one quiet 1px grey line and a flat panel, with no second line, gems,
+ * light or gold.
  *
- * - .wiki-frame: a panel with cut corners. Its own background is the line; ::before is the panel 1px inside it.
+ * - .wiki-frame: a square panel. Its own background is the line; ::before is the panel 1px inside it.
  *   data-selected brightens the line and gives the panel the faint gold of what is chosen; .wiki-frame-hover brightens
  *   the line under the pointer.
  * - .wiki-frame-socket: a hexagonal socket for an icon or a small picture, a flat fill; data-lit marks the chosen one.
  * - .wiki-frame-plate: a title bar with angled ends, a flat fill.
  */
 :root {
-  --wiki-frame-cut: 10px;
   /* The line of a frame and, lit, of the chosen frame. Both are plain colours drawn as a background behind the panel. */
   --wiki-frame-rim: color-mix(in srgb, var(--wiki-edge) 26%, transparent);
   --wiki-frame-rim-lit: var(--wiki-edge-bright);
@@ -17,21 +17,9 @@
 }
 
 .wiki-frame {
-  --frame-cut: var(--wiki-frame-cut);
-  --frame-shape: polygon(
-    var(--frame-cut) 0,
-    calc(100% - var(--frame-cut)) 0,
-    100% var(--frame-cut),
-    100% calc(100% - var(--frame-cut)),
-    calc(100% - var(--frame-cut)) 100%,
-    var(--frame-cut) 100%,
-    0 calc(100% - var(--frame-cut)),
-    0 var(--frame-cut)
-  );
   position: relative;
   isolation: isolate;
   background: var(--wiki-frame-rim);
-  clip-path: var(--frame-shape);
   transition: background-color 150ms ease-out;
 }
 .wiki-frame::before {
@@ -40,7 +28,6 @@
   z-index: -1;
   inset: 1px;
   background: var(--wiki-frame-panel);
-  clip-path: var(--frame-shape);
   pointer-events: none;
 }
 .wiki-frame[data-selected] {

@@ -109,7 +109,7 @@
   flex: none;
   place-items: center;
   border: 1px solid var(--aov-line);
-  border-radius: 50%;
+  border-radius: var(--aov-radius-control);
   background: var(--aov-surface);
   color: var(--aov-text-soft);
 }

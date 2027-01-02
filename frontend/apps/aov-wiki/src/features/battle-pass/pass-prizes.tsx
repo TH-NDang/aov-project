@@ -12,7 +12,7 @@ import "./pass-prizes.css"
 
 type OpenSkin = (skin: SkinEntry, row: readonly SkinEntry[]) => void
 
-/** A small dark tag with cut corners, a word over a number: the level that gives a prize, or the pass that gave it. */
+/** A small dark tag, a word over a number: the level that gives a prize, or the pass that gave it. */
 function NumberTag({ word, number, className }: { word: string; number: number; className?: string }) {
   return (
     <span className={className ? `wiki-pass-level ${className}` : "wiki-pass-level"}>

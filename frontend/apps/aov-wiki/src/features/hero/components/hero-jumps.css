@@ -1,5 +1,5 @@
 /*
- * The jumps under a hero's name on a phone (hero-jumps.tsx): one row of plates with the cut corners of the game's frames,
+ * The jumps under a hero's name on a phone (hero-jumps.tsx): one row of square plates,
  * each a gold mark and a word on the frames' dark metal. The plates share the width when they fit; otherwise the row
  * slides sideways from edge to edge and fades where more plates wait (SlideRow). Not pinned: it scrolls away with the
  * page.
