@@ -51,6 +51,16 @@
 .tn-room-versus[data-behind] > li > b {
   color: var(--hub-muted);
 }
+/* With the bosses of a late game there are five kinds, closer together so that they still share one line. */
+.tn-room-versus:where(:has(> :nth-child(5))) {
+  column-gap: 2px;
+}
+.tn-room-versus:where(:has(> :nth-child(5))) > li {
+  gap: 4px;
+}
+.tn-room-versus:where(:has(> :nth-child(5))) > li > b {
+  min-width: 1ch;
+}
 /* In the wide lineup of a game's page the kinds stand together in the middle, over the lane both sides meet at. */
 @container tn-lineup (min-width: 700px) {
   .tn-room-versus {

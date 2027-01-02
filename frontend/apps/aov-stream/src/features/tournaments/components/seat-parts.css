@@ -1,16 +1,18 @@
 /*
  * What a player brought and built, at a glance, in the watch room and in the lineup of a game's page. The seat it
  * stands in places the parts in its grid (kit, items) and says how large they are (--seat-kit, --seat-item), how far
- * apart its items stand (--seat-gap) and how far under the hero (--seat-items-above), the ground of an empty place (--seat-empty) and how bright the other items are
+ * apart they stand (--seat-kit-gap, --seat-gap), how high the kit's line is (--seat-kit-height), how far the items are
+ * under the hero (--seat-items-above), the ground of an empty place (--seat-empty) and how bright the other items are
  * (--seat-others). In a mirrored seat, whose hero stands at the right, all of it runs from the hero outwards.
  */
 .tn-seat-kit {
   --reference-size: var(--seat-kit);
   --reference-radius: 50%;
   display: flex;
+  height: var(--seat-kit-height, auto);
   align-self: start;
   align-items: center;
-  gap: 4px;
+  gap: var(--seat-kit-gap, 4px);
   grid-area: kit;
 }
 [data-mirrored] .tn-seat-kit {

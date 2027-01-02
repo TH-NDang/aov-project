@@ -289,14 +289,15 @@
         "name name face"
         "items items face";
     }
-    .tn-seat:not([data-itemless]) :is(.tn-seat-face, .tn-seat-name, .tn-seat-kit) {
+    .tn-seat:not([data-itemless]) {
+      --seat-kit-height: var(--seat-line);
+      --seat-kit-gap: 3px;
+    }
+    .tn-seat:not([data-itemless]) :is(.tn-seat-face, .tn-seat-name) {
       align-self: start;
     }
-    .tn-seat:not([data-itemless]) :is(.tn-seat-name, .tn-seat-kit) {
+    .tn-seat:not([data-itemless]) .tn-seat-name {
       height: var(--seat-line);
-    }
-    .tn-seat:not([data-itemless]) .tn-seat-kit {
-      gap: 3px;
     }
     /* The kit reaches the corner there, so the sign stands further out of it. */
     .tn-seat:not([data-itemless]) .tn-seat-more {
