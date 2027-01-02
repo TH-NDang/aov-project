@@ -14,6 +14,14 @@ export interface SharedLink {
   site?: string
 }
 
+/** One of the links a page offers to share, such as the whole match or the game on screen, under a name of its own. */
+export interface SharedChoice {
+  name: string
+  link: SharedLink
+  /** Shown as the panel opens; the first choice where none asks for it. */
+  first?: boolean
+}
+
 /** How long the copy button says the link was copied. */
 const COPIED_FOR = 1800
 
@@ -39,7 +47,8 @@ export function pageLink(url = window.location.href): SharedLink {
  * it on (the link to copy, the networks of SHARE_TARGETS, and the device's own share sheet where there is one). On a
  * phone it opens as a bottom sheet.
  * The children hold the button, a `ShareLinkTrigger`, so that an app can wrap it in its own tip. The link is read when
- * the panel opens, so a page whose head is still loading shares what it says by then.
+ * the panel opens, so a page whose head is still loading shares what it says by then. Where a page has more than one
+ * thing to share, `link` gives them as choices, and the panel shows the preview of the one that is chosen.
  */
 export function ShareLink({
   link,
@@ -47,12 +56,12 @@ export function ShareLink({
   align = "end",
 }: {
   /** The link to share, read when the panel opens; the page on screen by default. */
-  link?: () => SharedLink
+  link?: () => SharedLink | readonly SharedChoice[]
   children: ReactNode
   align?: "start" | "center" | "end"
 }) {
   const text = useLocaleText()
-  const [shown, setShown] = useState<SharedLink | null>(null)
+  const [shown, setShown] = useState<SharedLink | readonly SharedChoice[] | null>(null)
   return (
     <Popover open={!!shown} onOpenChange={(open) => setShown(open ? (link ?? pageLink)() : null)}>
       {children}
@@ -63,7 +72,7 @@ export function ShareLink({
         sideOffset={8}
         collisionPadding={8}
       >
-        {shown && <SharePanel link={shown} />}
+        {shown && ("url" in shown ? <SharePanel link={shown} /> : <ShareChoices choices={shown} />)}
       </PopoverContent>
     </Popover>
   )
@@ -101,6 +110,33 @@ export const deviceShare = (link: Pick<SharedLink, "title" | "url">) =>
     ? // A share the reader called off is not a failure.
       () => void navigator.share({ title: link.title, url: link.url }).catch(() => {})
     : undefined
+
+/** What of a page is shared, as a row over the panel of the one that is chosen. */
+function ShareChoices({ choices }: { choices: readonly SharedChoice[] }) {
+  const text = useLocaleText()
+  const [chosen, setChosen] = useState(() =>
+    Math.max(
+      0,
+      choices.findIndex((choice) => choice.first),
+    ),
+  )
+  const choice = choices[chosen]
+  if (!choice) return null
+  return (
+    <>
+      {choices.length > 1 && (
+        <div className="aov-share-choices" role="group" aria-label={text("Chia sẻ phần nào", "What to share")}>
+          {choices.map(({ name }, index) => (
+            <button key={name} type="button" aria-pressed={index === chosen} onClick={() => setChosen(index)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <SharePanel key={choice.link.url} link={choice.link} />
+    </>
+  )
+}
 
 export function SharePanel({ link }: { link: SharedLink }) {
   const text = useLocaleText()
