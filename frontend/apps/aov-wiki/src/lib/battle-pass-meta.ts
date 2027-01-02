@@ -1,5 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { passDays, passMonth, passShowcase, shownSkins, type BattlePass, type PassSkin } from "./battle-pass.ts"
+import { passMonth, passShowcase, seasonDays, shownSkins, type BattlePass, type PassSkin } from "./battle-pass.ts"
 import { PASS_NAMES } from "./battle-pass-seasons.ts"
 import type { BattlePassMetaSource, MediaLike } from "./seo/page-meta.ts"
 
@@ -42,7 +42,7 @@ export function passMetaSource(
   return {
     number: pass.number,
     theme: passTheme(pass, locale),
-    when: season ? passDays(season.from, season.to, locale) : firstAt ? passMonth(firstAt, locale) : null,
+    when: season ? seasonDays(season, locale) : firstAt ? passMonth(firstAt, locale) : null,
     hero: lead?.name ?? null,
     skins: skins.slice(0, NAMED_SKINS).map(({ name, heroName }) => ({ name, heroName })),
     again: season?.again && !pass.skins.length ? { from: season.again.from, to: season.again.to } : null,

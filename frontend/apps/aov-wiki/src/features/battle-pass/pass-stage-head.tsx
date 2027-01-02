@@ -2,12 +2,13 @@ import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { marketName } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiShareButton } from "../../components/wiki-share-button"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { passDays, passMonth, passShowcase, shownSkins, type BattlePass } from "../../lib/battle-pass"
+import { passMonth, passShowcase, seasonDays, shownSkins, type BattlePass } from "../../lib/battle-pass"
 import { passTitle } from "../../lib/battle-pass-meta"
 import { PASS_NOTES } from "../../lib/battle-pass-seasons"
 import type { HeroListItem } from "../../lib/hero-api"
@@ -92,6 +93,20 @@ function SceneHero({ hero }: { hero: HeroListItem }) {
   )
 }
 
+/** A word on the pass: that another market opens it first, else what set it apart; null when there is nothing to say. */
+function passNote(pass: BattlePass<SkinEntry>, locale: string, text: ReturnType<typeof useWikiText>) {
+  const market = pass.season?.market
+  if (market) {
+    const name = marketName(market.code, locale)
+    return text(
+      `${name} mở trước, máy chủ Việt Nam chưa công bố ngày.`,
+      `${name} opens it first; the Vietnam server has not named its days yet.`,
+    )
+  }
+  const note = PASS_NOTES[pass.number]
+  return note ? text(note[0], note[1]) : null
+}
+
 /** The days of a pass, or the month of its first video for one the season lists do not have yet. */
 function passTime(
   pass: BattlePass<SkinEntry>,
@@ -99,7 +114,7 @@ function passTime(
   text: ReturnType<typeof useWikiText>,
 ): { key: string; label: string; value: ReactNode } | null {
   const { season, firstAt } = pass
-  if (season) return { key: "days", label: text("Thời gian", "Dates"), value: passDays(season.from, season.to, locale) }
+  if (season) return { key: "days", label: text("Thời gian", "Dates"), value: seasonDays(season, locale) }
   if (!firstAt) return null
   const month = passMonth(firstAt, locale)
   return {
@@ -148,7 +163,7 @@ export function PassStageHead({
   const leadHero = lead.art?.currentVersion ? lead.hero : undefined
   const pictured = leadHero || lead.pending ? undefined : skins.find((skin) => skin.art?.currentVersion)
   const scene = (leadHero ? lead.art : pictured?.art)?.currentVersion?.url
-  const note = PASS_NOTES[pass.number]
+  const note = passNote(pass, locale, text)
   const name = text("Sổ sứ mệnh", "Battle Pass")
   return (
     <header className="wiki-pass-stage-head" data-scene={scene || lead.pending ? "" : undefined}>
@@ -175,7 +190,7 @@ export function PassStageHead({
           <WikiShareButton link={link} worded={wide} />
         </div>
         <MetaFacts className="wiki-pass-facts" look="pairs" facts={[passTime(pass, locale, text)]} />
-        {note && <p className="wiki-pass-note">{text(note[0], note[1])}</p>}
+        {note && <p className="wiki-pass-note">{note}</p>}
         {!showcase.length && !pass.season?.rewards.length && (
           <p className="wiki-pass-none">
             {text("Trang phục của mùa này chưa có trên Wiki.", "This pass's skins are not on the Wiki yet.")}

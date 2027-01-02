@@ -381,6 +381,7 @@ export const phrases: Phrases = {
   "Picks by level": "ตัวเลือกตามเลเวล",
   "Pass wheel": "วงล้อพาส",
   "Rewards from": "รางวัลอ้างอิงจาก",
+  "{0}'s announcement": "ประกาศของ {0}",
   "the Lien Quan Mobile wiki on Fandom": "วิกิ Lien Quan Mobile บน Fandom",
   "Not on the Wiki yet": "ยังไม่มีใน Wiki",
   "Previous and next pass": "พาสก่อนหน้าและถัดไป",
@@ -1798,6 +1799,8 @@ export const phrases: Phrases = {
     "เลือกสกิน เครื่องประดับ และเอฟเฟกต์ของพาส 73–83 ได้อีกครั้ง",
   "The APL 2026 pass: 20% of sales go to the teams.": "พาส APL 2026: 20% ของยอดขายมอบให้ทีม",
   "The AIC 2026 pass: 20% of sales go to the teams.": "พาส AIC 2026: 20% ของยอดขายมอบให้ทีม",
+  "{0} opens it first; the Vietnam server has not named its days yet.":
+    "{0}เปิดก่อน เซิร์ฟเวอร์เวียดนามยังไม่ประกาศวัน",
   "Memories 2024": "ความทรงจำ 2024",
   "Memories 2025": "ความทรงจำ 2025",
   Cinematic: "ภาพยนตร์สั้น",

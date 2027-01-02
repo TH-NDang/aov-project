@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { marketName } from "@aov/ui/lib/locale-text"
 import type { HeroFace } from "../../components/official-videos/use-hero-faces"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -128,7 +129,7 @@ function pickLabel(prizes: readonly PassPrize<SkinEntry>[], text: ReturnType<typ
 
 /**
  * The rest of what a pass held, from the season lists: the picks its levels offered, in level order, and the skins on
- * its wheel, then a line that credits the lists.
+ * its wheel, then a line that credits the lists, or the market's announcement for a pass that market opens first.
  */
 export function PassPrizes({
   season,
@@ -141,7 +142,9 @@ export function PassPrizes({
   peeks: Map<string, PeekHero>
   onOpenSkin: OpenSkin
 }) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
+  const garena = season.market && `Garena ${marketName(season.market.code, locale)}`
   const picks = season.picks.filter((pick) => pick.prizes.length > 0)
   const wheelSkins = prizeSkins(season.wheel)
   return (
@@ -192,8 +195,10 @@ export function PassPrizes({
         <WikiIcon name="external" size={12} />
         <span>
           {text("Phần thưởng theo", "Rewards from")}{" "}
-          <a href={PASS_SEASONS_SOURCE} target="_blank" rel="noreferrer">
-            {text("Wiki Liên Quân Mobile trên Fandom", "the Lien Quan Mobile wiki on Fandom")}
+          <a href={season.market?.source ?? PASS_SEASONS_SOURCE} target="_blank" rel="noreferrer">
+            {garena
+              ? text(`thông báo của ${garena}`, `${garena}'s announcement`)
+              : text("Wiki Liên Quân Mobile trên Fandom", "the Lien Quan Mobile wiki on Fandom")}
           </a>
         </span>
       </p>
