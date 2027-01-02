@@ -16,7 +16,19 @@
   color: var(--aov-wiki-text-muted);
   overflow-wrap: anywhere;
 }
-/* Where the match and the player are: two quiet links on one line, the logos of the teams before the tournament. */
+/* A team in the name of the video: its logo and its tag, never on two lines. */
+.wiki-pv-team {
+  white-space: nowrap;
+}
+.wiki-pv-team > img {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.25em;
+  object-fit: contain;
+  vertical-align: -0.28em;
+}
+/* Where the match and the player are: two quiet links on one line. */
 .wiki-pv-links {
   font: var(--wiki-type-meta);
   display: flex;
@@ -41,6 +53,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.wiki-pv-links time {
+  white-space: nowrap;
+}
 .wiki-pv-links a:hover > span {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -48,12 +63,6 @@
 .wiki-pv-links svg {
   flex: none;
   color: var(--aov-wiki-text-muted);
-}
-.wiki-pv-links img {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  object-fit: contain;
 }
 @media (max-width: 899.98px) {
   .wiki-pv-links a {

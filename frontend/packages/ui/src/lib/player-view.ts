@@ -12,15 +12,28 @@ import type { LibraryPlayedMatch, LibraryPlayedTeam, LibraryVersion, LibraryVide
 export const playedTeamTag = (team: Pick<LibraryPlayedTeam, "name" | "shortName">) =>
   team.shortName?.toLocaleUpperCase("en") || team.name
 
-/** "SGP vs FW", the player's team first; null for a match whose two teams are not both known. */
-export function playedTeams(match: Pick<LibraryPlayedMatch, "teams">, locale: string) {
-  const [own, other] = match.teams
-  if (!own || !other) return null
-  return localeText(locale)(
-    `${playedTeamTag(own)} gặp ${playedTeamTag(other)}`,
-    `${playedTeamTag(own)} vs ${playedTeamTag(other)}`,
-  )
+/** A line cut at the teams it names, so that a page can draw the logo of each right before its name. */
+export type TeamLine = readonly (string | LibraryPlayedTeam)[]
+
+/** The characters that hold the places of two teams while the line is put into the reader's language. */
+const PLACES = ["\uE000", "\uE001"] as const
+
+function teamLine(teams: readonly LibraryPlayedTeam[], words: (own: string, other: string) => string): TeamLine {
+  const pieces = words(...PLACES).split(/([\uE000\uE001])/)
+  return pieces.filter(Boolean).map((piece) => teams[PLACES.findIndex((place) => place === piece)] ?? piece)
 }
+
+const inWords = (line: TeamLine | null) =>
+  line && line.map((piece) => (typeof piece === "string" ? piece : playedTeamTag(piece))).join("")
+
+/** "SGP vs FW" cut at its teams, the player's team first; null for a match whose two teams are not both known. */
+export function playedTeamsLine({ teams }: Pick<LibraryPlayedMatch, "teams">, locale: string) {
+  if (teams.length < 2) return null
+  return teamLine(teams, (own, other) => localeText(locale)(`${own} gặp ${other}`, `${own} vs ${other}`))
+}
+
+export const playedTeams = (match: Pick<LibraryPlayedMatch, "teams">, locale: string) =>
+  inWords(playedTeamsLine(match, locale))
 
 const language = (locale: string) => locale.split("-")[0]
 
@@ -28,21 +41,27 @@ const language = (locale: string) => locale.split("-")[0]
 export const titledAbroad = (video: Pick<LibraryVideo, "channel">, locale: string) =>
   language(video.channel.locale) !== language(locale)
 
+type Named = Pick<LibraryVideo, "playerView" | "playerMatch" | "channel">
+
 /**
- * The name of a player's-view video by its player and match. While the player is not certain, one in another language
- * than the reader's is called by its kind; every other video keeps its title, which null says.
+ * The name of a player's-view video by its player and match, cut at the teams. While the player is not certain, one in
+ * another language than the reader's is called by its kind; every other video keeps its title, which null says.
  */
-export function playerViewTitle(video: Pick<LibraryVideo, "playerView" | "playerMatch" | "channel">, locale: string) {
+export function playerViewLine(video: Named, locale: string): TeamLine | null {
   const text = localeText(locale)
   const followed = video.playerMatch
   if (!followed)
-    return video.playerView && titledAbroad(video, locale) ? text("Góc nhìn tuyển thủ", "Player POV") : null
+    return video.playerView && titledAbroad(video, locale) ? [text("Góc nhìn tuyển thủ", "Player POV")] : null
   const player = playerName(followed.playerName)
-  const [own, other] = followed.match?.teams.map(playedTeamTag) ?? []
-  return own && other
-    ? text(`Góc nhìn ${player}: ${own} gặp ${other}`, `${player}'s POV: ${own} vs ${other}`)
-    : text(`Góc nhìn ${player}`, `${player}'s POV`)
+  const teams = followed.match?.teams ?? []
+  return teams.length > 1
+    ? teamLine(teams, (own, other) =>
+        text(`Góc nhìn ${player}: ${own} gặp ${other}`, `${player}'s POV: ${own} vs ${other}`),
+      )
+    : [text(`Góc nhìn ${player}`, `${player}'s POV`)]
 }
+
+export const playerViewTitle = (video: Named, locale: string) => inWords(playerViewLine(video, locale))
 
 /** Whether a row of a list plays this video: its own, or the version of another channel. */
 export const holdsVideo = (video: Pick<LibraryVideo, "id" | "versions">, id: string | null) =>

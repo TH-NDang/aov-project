@@ -1,5 +1,5 @@
 import { LocalTime } from "@aov/ui/components/local-time"
-import { playerViewTitle } from "@aov/ui/lib/player-view"
+import { playedTeamTag, playerViewLine, playerViewTitle } from "@aov/ui/lib/player-view"
 import { playerName } from "@aov/ui/lib/player-name"
 import { libraryTitle, publishedAgo, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -8,9 +8,25 @@ import { WikiIcon } from "../wiki-icon"
 import { ChannelVersions } from "./channel-versions"
 import "./player-view-facts.css"
 
+/** The name the Wiki gives a player's-view video, each team with its logo right before it; null for any other video. */
+export function PlayerViewName({ video }: { video: LibraryVideo }) {
+  const { locale } = useWikiContext()
+  return playerViewLine(video, locale)?.map((piece) => {
+    if (typeof piece === "string") return piece
+    // The Wiki is dark, so a team's logo for dark ground comes first.
+    const logo = piece.logoDarkUrl || piece.logoUrl
+    return (
+      <span key={piece.id} className="wiki-pv-team">
+        {logo && <img src={logo} alt="" decoding="async" />}
+        {playedTeamTag(piece)}
+      </span>
+    )
+  })
+}
+
 /**
- * What a player's-view video shows, under the name the Wiki gives it: the match by its teams and tournament, which opens
- * on Stream as the player does, the channel's own title, and the other channels that have the same.
+ * What a player's-view video shows, under the name the Wiki gives it: the tournament of the match, which opens on Stream
+ * as the player does, the channel's own title, and the other channels that have the same.
  */
 export function PlayerViewFacts({ video, onSelect }: { video: LibraryVideo; onSelect: (id: string) => void }) {
   const { locale } = useWikiContext()
@@ -24,11 +40,6 @@ export function PlayerViewFacts({ video, onSelect }: { video: LibraryVideo; onSe
         <p className="wiki-pv-links">
           {match && (
             <a href={`${STREAM_URL}/matches/${encodeURIComponent(match.seriesId)}`}>
-              {match.teams.map((team) => {
-                // The Wiki is dark, so a team's logo for dark ground comes first.
-                const logo = team.logoDarkUrl || team.logoUrl
-                return logo && <img key={team.id} src={logo} alt="" loading="lazy" decoding="async" />
-              })}
               <span>
                 {match.competitionName},{" "}
                 <LocalTime value={match.playedAt} label={() => publishedAgo(match.playedAt, locale)} locale={locale} />
